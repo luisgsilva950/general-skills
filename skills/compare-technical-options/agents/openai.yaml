@@ -1,0 +1,4 @@
+interface:
+  display_name: "Technical Decisions"
+  short_description: "Read-only comparison of technical options"
+  default_prompt: "Use $compare-technical-options to compare technical alternatives in read-only mode and return a recommendation without installing or prototyping."

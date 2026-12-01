@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design System Development"
+  short_description: "Read-only design-system review and proposals"
+  default_prompt: "Use $design-system-development to review the design system in read-only mode and propose tokens, components and verification plans without modifying or operating the interface."

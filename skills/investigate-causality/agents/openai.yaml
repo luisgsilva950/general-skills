@@ -1,0 +1,4 @@
+interface:
+  display_name: "Causal Investigation"
+  short_description: "Read-only causal investigation from existing evidence"
+  default_prompt: "Use $investigate-causality to investigate this problem in read-only mode, compare hypotheses and propose the next observation without changing state."

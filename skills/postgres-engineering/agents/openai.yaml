@@ -1,0 +1,4 @@
+interface:
+  display_name: "PostgreSQL Engineering"
+  short_description: "Read-only PostgreSQL query and schema review"
+  default_prompt: "Use $postgres-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."

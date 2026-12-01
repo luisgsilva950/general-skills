@@ -1,0 +1,4 @@
+interface:
+  display_name: "Queues and Background Jobs"
+  short_description: "Read-only queue, retry, and recovery design"
+  default_prompt: "Use $design-queues-and-jobs to review background work in read-only mode and propose job contracts without publishing, consuming or changing queues."

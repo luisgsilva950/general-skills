@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contracts and Invariants"
+  short_description: "Read-only review of contracts and invariants"
+  default_prompt: "Use $design-contracts-and-invariants to review contracts and invariants in read-only mode and return proposed specifications without writes or tests."
