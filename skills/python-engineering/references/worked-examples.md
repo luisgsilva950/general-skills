@@ -1,5 +1,7 @@
 # Python: direct code and explicit boundaries
 
+> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+
 Reviewed: 2026-11-30. Original examples. Resolve language and dependency APIs against the running interpreter and installed packages.
 
 ## Validate external data before relying on annotations
@@ -43,6 +45,8 @@ For a small bounded file, returning a list from within a `with` block may be the
 An `async def` declaration does not make a blocking call nonblocking. A semaphore around thousands of created tasks limits concurrent work but still creates thousands of tasks; for a large or unbounded stream, consider a bounded work queue or batches. Respect cancellation and always retrieve task outcomes. Check `TaskGroup` availability before recommending its syntax.
 
 ## Keep a collaborator simple
+
+The following is a non-executed design example with a delivery effect. Do not invoke the mailer, create an order, or send a message to verify it.
 
 ```python
 def send_receipt(order, mailer):

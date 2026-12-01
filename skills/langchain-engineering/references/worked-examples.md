@@ -1,5 +1,7 @@
 # LangChain and LangGraph: match orchestration to the job
 
+> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+
 Reviewed: 2026-11-30. Original decision examples. Pseudocode below describes application contracts, not executable package APIs. Inspect installed versions before choosing constructors, context types, stream modes or persistence adapters.
 
 ## Select the smallest mechanism
@@ -15,7 +17,7 @@ Avoid installing LangGraph to make one extraction call feel architectural. Conve
 
 ## Design recovery around one business operation
 
-Suppose a workflow produces an export and sends its location to a customer. A durable checkpoint can preserve workflow state, but an interrupted node may re-execute code. Treat external effects separately:
+Suppose a workflow produces an export and sends its location to a customer. A durable checkpoint can preserve workflow state, but an interrupted node may re-execute code. Treat external effects separately. This pseudocode is a non-executed design proposal: do not create exports, send notifications, or record outcomes under this skill:
 
 ```text
 operation_id = the durable identity of this requested export
@@ -35,16 +37,18 @@ Keep interruption points and effectful work in an order that can safely replay. 
 
 A conversation/thread ID identifies persisted state. It does not prove that the requester owns that state. Resolve the actor in trusted runtime context, authorize the selected thread or store namespace, and keep cross-tenant access checks in application code. Do not trust a model-generated user ID or allow a client to select any namespace without authorization.
 
-Define whether state is task-scoped, conversation-scoped or shared beyond a thread. Preserve only necessary information and respect deletion/retention requirements. An in-memory saver is useful for local development but is not evidence of restart recovery.
+Define whether state is task-scoped, conversation-scoped or shared beyond a thread. Review whether the proposed design preserves only necessary information and honors retention requirements. Report any required deletion as an operator responsibility; do not delete or persist memory during the review. An in-memory saver is useful for local development but is not evidence of restart recovery.
 
 ## Evaluate the actual failure question
 
-- For schema handling, use valid, invalid and semantically unsupported outputs; distinguish a parse success from a supported answer.
-- For tool authorization, submit real mismatched ownership fixtures at the application boundary.
-- For replay, stop after the external effect and before the local record/checkpoint, then examine repeated work and recovery.
-- For model quality, use representative held-out prompts and report task outcomes, tool choices, cost, latency and stop reasons relevant to the product.
+The following are verification designs for an operator, not actions to execute under this skill:
 
-Mocks can exercise application control flow. They cannot show that a live provider accepts the request or that a model chooses the correct operation. Run only the verification needed for the claim.
+- For schema handling, propose valid, invalid and semantically unsupported outputs; distinguish a parse success from a supported answer.
+- For tool authorization, describe mismatched-ownership fixtures at the application boundary without creating or submitting them.
+- For replay, describe interruption after the external effect and before the local record/checkpoint, with observations of repeated work and recovery. Do not invoke, interrupt, or resume the graph.
+- For model quality, propose representative held-out prompts and measures of task outcomes, tool choices, cost, latency and stop reasons. Do not call providers or evaluators.
+
+Mocks can exercise application control flow. They cannot show that a live provider accepts the request or that a model chooses the correct operation. Inspect existing verification results and state which proposed checks remain unexecuted.
 
 ## Primary sources
 

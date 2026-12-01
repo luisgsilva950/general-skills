@@ -1,5 +1,7 @@
 # React: state, requests and component boundaries
 
+> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+
 Reviewed: 2026-11-30. Original examples for supported React Hooks environments. Check the actual framework and existing data layer before adopting them.
 
 ## Remove state that can be calculated
@@ -16,7 +18,7 @@ Avoid an effect that copies this list into another state variable. It adds synch
 
 ## Associate asynchronous results with the current request
 
-For a small client-only screen with no established data loader, a request-scoped effect can be enough:
+For a small client-only screen with no established data loader, a request-scoped effect can be enough. The following is proposed application code, not a request to mount the component or issue its HTTP call:
 
 ```jsx
 function useProduct(productId) {
@@ -58,7 +60,7 @@ Import `useState` and `useEffect` from React. Assume `productId` is a present st
 
 Render loading, error and ready states explicitly, with a meaningful accessible message and a retry mechanism when needed. For the same ID after a mutation, use the application's invalidation mechanism or an explicit reload action. This small hook does not provide caching, deduplication, retries, SSR loading or invalidation automatically. Reuse the framework loader or existing query library when it already owns those responsibilities. Do not build a custom query framework from this example.
 
-Verify an old slow request followed by a new fast request, a late failure, unmount cleanup and development effect replay. Debouncing or `useMemo` does not establish response order. A Vite SPA does not need a Server Component boundary solely to use Hooks.
+An operator-run verification plan should cover an old slow request followed by a new fast request, a late failure, unmount cleanup and development effect replay. Inspect existing results if available; do not run the component, tests, or request sequence. Debouncing or `useMemo` does not establish response order. A Vite SPA does not need a Server Component boundary solely to use Hooks.
 
 ## Extract components around interaction meaning
 

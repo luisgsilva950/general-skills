@@ -1,4 +1,4 @@
 interface:
   display_name: "LangChain and LangGraph Engineering"
-  short_description: "Design agents, state, and recovery using evidence"
-  default_prompt: "Use $langchain-engineering to review this LangChain or LangGraph workflow."
+  short_description: "Read-only LangChain and LangGraph design review"
+  default_prompt: "Use $langchain-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."

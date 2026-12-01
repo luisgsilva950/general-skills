@@ -1,5 +1,7 @@
 # Investigation practices
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. Original synthesis, not a redistributed upstream skill.
 
 Record each important claim with source or command, environment, observed result and limit. Avoid collecting unnecessary sensitive data.

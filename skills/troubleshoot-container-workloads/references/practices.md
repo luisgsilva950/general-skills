@@ -1,5 +1,7 @@
 # Measurement principles and primary sources
 
+**Read-only scope:** Inspect existing artifacts and retained evidence only. Code, configuration, remediation and verification examples below are proposals for operator review, not instructions to execute. Do not change or delete resources, run checks, start profilers, or persist reports.
+
 Reviewed: 2026-11-30. This is original synthesis. Documentation linked through `current`, `latest` or a default branch is an entry point; select the version matching the actual workload before applying commands, fields or guarantees.
 
 ## Start with the question
@@ -33,11 +35,11 @@ Changing a request may change an HPA percentage without changing a single unit o
 
 ## Evidence quality
 
-- Preserve raw measurements only in the authorized, appropriate location; include bounded, redacted excerpts in shared reports.
+- Refer to existing raw measurements without copying or persisting them. Include bounded, redacted excerpts only in the response.
 - Label synthetic examples, missing historical evidence, estimates and proposed checks explicitly.
 - Treat public skills as workflow references, not proof of API or kernel semantics. Verify consequential rules against the responsible project's documentation or source.
 - Retain uncertainty when several mechanisms fit. An access denial, empty series or missing event is not automatically evidence that the underlying condition did not occur.
-- Validate a change against the original symptom and a plausible regression, then stop expanding the investigation once the task is sufficiently resolved.
+- Evaluate existing before/after evidence against the original symptom and a plausible regression. If no change has been tested, provide an unexecuted operator plan and keep the conclusion provisional.
 
 ## Source map
 

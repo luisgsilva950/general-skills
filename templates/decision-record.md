@@ -1,6 +1,6 @@
 # Decision record
 
-Use this template when a choice has lasting consequences or its rationale is likely to be needed later. Remove unnecessary sections; a trivial change can be explained in the pull request itself.
+Use this template in the response when a choice has lasting consequences or its rationale is likely to be needed later. Omit unnecessary sections. A catalog skill must not save this record, edit a file, or open/update a pull request; it returns an unapplied proposal under the [read-only policy](../instructions/read-only-operations.md).
 
 ## Decision and status
 
@@ -20,7 +20,7 @@ Explain which evidence supports the chosen option. For a new abstraction or comp
 
 ## Consequences
 
-Record benefits, costs, limitations, and who operates or maintains what has been introduced. Identify the conditions that would prompt reconsideration.
+Describe expected benefits, costs, limitations, and who would operate or maintain the proposed design. Identify the conditions that would prompt reconsideration. Separate an existing implementation from a proposal.
 
 ## Verification and reversal
 

@@ -1,5 +1,7 @@
 # Worked contracts and invariants
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. These are original examples of reasoning about boundaries. They do not claim an implementation was executed or a universal schema is appropriate.
 
 ## Contents
@@ -85,7 +87,7 @@ For a report export, a short transition table may reveal a missing recovery path
 
 Cancellation needs an additional state only if its semantics affect behavior. Specify whether it prevents starting work, stops between batches or merely suppresses delivery after an already-started operation. A UI label cannot cancel a provider request already accepted elsewhere.
 
-For streamed interfaces, persist authoritative results separately from transient chunks. A refreshed view should reconstruct the current state and available actions without re-executing a payment, export or tool call merely because the component renders again.
+For a proposed streamed-interface design, authoritative results should be persisted separately from transient chunks; this skill does not write either. A refreshed view should reconstruct the current state and available actions without re-executing a payment, export or tool call merely because the component renders again.
 
 ## Distinguish a complete result from a partial one
 
@@ -101,7 +103,7 @@ Specify:
 - Whether totals describe retrieved rows or the complete requested population.
 - Which units, grain and key uniqueness a consumer may rely on when joining data.
 
-A result that contains no matching rows after complete retrieval is different from a failed request that returned no rows. Validate both paths. Do not present a partial count as a complete business metric merely because the JSON is valid.
+A result that contains no matching rows after complete retrieval is different from a failed request that returned no rows. Inspect existing evidence for both paths or specify an unexecuted operator-run check. Do not present a partial count as a complete business metric merely because the JSON is valid.
 
 ## Change a contract without surprising old consumers
 
@@ -121,4 +123,4 @@ For a database migration, distinguish application rollback from data reversibili
 | A domain value remains valid after construction | Small cohesive object or functions with a clear boundary | Invalid construction and observable operations |
 | UI reconstruction is observational | Separate command handling from state rendering | Reload and repeated render without another command |
 
-Use [PostgreSQL isolation documentation](https://www.postgresql.org/docs/current/transaction-iso.html) for database-specific concurrency behavior. Record consequential boundary decisions using the lightweight context-and-consequences approach in [Michael Nygard's ADR article](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). Neither reference requires a new architectural layer.
+Use [PostgreSQL isolation documentation](https://www.postgresql.org/docs/current/transaction-iso.html) for database-specific concurrency behavior. Present consequential boundary decisions in the response using the lightweight context-and-consequences approach in [Michael Nygard's ADR article](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). Neither reference requires a new architectural layer.

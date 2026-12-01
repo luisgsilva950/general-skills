@@ -1,4 +1,4 @@
 interface:
   display_name: "Simple Code and Good Abstractions"
-  short_description: "Write direct code and abstractions with clear purpose"
-  default_prompt: "Use $write-simple-code to implement or review this code while preserving clarity, simplicity, and purposeful abstractions."
+  short_description: "Read-only code review and simple design proposals"
+  default_prompt: "Use $write-simple-code to review this code in read-only mode and propose the smallest clear design without editing files or running checks."

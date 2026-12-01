@@ -1,5 +1,7 @@
 # Worked transaction decisions
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. These are original design examples, not executed database tests. Adapt schema, authorization, syntax and transaction behavior to the project's versions. Examples deliberately expose assumptions instead of supplying a universal transaction wrapper.
 
 ## Contents
@@ -8,7 +10,7 @@ Reviewed 2026-11-30. These are original design examples, not executed database t
 - [Reserve inventory without a stale read](#reserve-inventory-without-a-stale-read)
 - [Commit and publication are separate outcomes](#commit-and-publication-are-separate-outcomes)
 - [Persist an intent when loss is unacceptable](#persist-an-intent-when-loss-is-unacceptable)
-- [Exercise a meaningful failure schedule](#exercise-a-meaningful-failure-schedule)
+- [Plan a meaningful failure schedule](#plan-a-meaningful-failure-schedule)
 - [Map the boundary to the stack](#map-the-boundary-to-the-stack)
 
 ## Choose a mechanism for one invariant
@@ -32,7 +34,7 @@ PostgreSQL checks can admit null values unless presence is separately constraine
 
 Assume one inventory row per item and a positive requested quantity. The authorized item has already been resolved. A read-then-write implementation can allow two requests to decide using the same available stock.
 
-For PostgreSQL, evaluate a bound-parameter statement such as:
+For PostgreSQL, review the following bound-parameter statement as unexecuted design material; do not send it to a database:
 
 ```sql
 UPDATE inventory
@@ -47,7 +49,7 @@ Define the zero-row result: reject a nonpositive quantity before this operation,
 
 For this single-row predicate, the conditional update can be simpler than application-managed locks. PostgreSQL's Read Committed update behavior includes rechecking a changed target row; consult the [versioned isolation documentation](https://www.postgresql.org/docs/18/transaction-iso.html). Do not generalize that behavior into safety for every multi-row decision.
 
-If the operation also creates a reservation, perform both writes in one transaction and raise on failure so they roll back together. If a domain method must inspect several attributes before the change, a Rails row lock may make the rule easier to express. The following is schematic Ruby, with application-specific exceptions and associations:
+If the proposed application operation also creates a reservation, its two writes must share one transaction and raise on failure so they roll back together. This is an application design requirement, not permission for the skill to execute writes. If a domain method must inspect several attributes before the change, a Rails row lock may make the rule easier to express. The following is schematic Ruby, with application-specific exceptions and associations:
 
 ```ruby
 Inventory.transaction do
@@ -62,7 +64,7 @@ end
 
 Choose one clear approach for the rule. The snippet assumes both models use the same transactional connection and that authorization and repeat-request handling have been addressed. It does not by itself make retrying a successful reservation safe. Add a stable reservation key and a unique constraint when repeated requests must represent one reservation.
 
-For a transfer involving two rows, acquire the relevant locks in a deterministic order and verify the complete business rule before changing either. If that adds needless complexity for the actual requirement, choose another representation. Lock ordering reduces one source of deadlocks; it is not a universal proof that deadlocks cannot occur. See [explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html).
+For a proposed transfer involving two rows, specify deterministic lock acquisition and complete business-rule checking before either change. Do not acquire those locks or perform the transfer during review. If that adds needless complexity for the actual requirement, choose another representation. Lock ordering reduces one source of deadlocks; it is not a universal proof that deadlocks cannot occur. See [explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html).
 
 ## Commit and publication are separate outcomes
 
@@ -83,7 +85,7 @@ Two databases on the same PostgreSQL server are different transactional resource
 
 Assume an order can be confirmed once, and confirmation must eventually trigger a receipt attempt. An outbox can be one ordinary table in the existing database, with a periodic dispatcher in the existing worker runtime. It need not introduce a new service or broker.
 
-Schematic Rails example:
+Schematic Rails example for static review only; do not execute or save it:
 
 ```ruby
 Order.transaction do
@@ -102,7 +104,7 @@ end
 
 The example requires `Order` and `DeliveryIntent` to participate in the exact same transaction, a unique operation key, and a contract for orders in other states. The key identifies the business operation, not a worker attempt. If an order can be reconfirmed, include a durable confirmation identity; changing `v1` on every retry would defeat deduplication. Choose snapshot data or a record ID according to whether the receipt describes confirmation-time or execution-time facts.
 
-Specify the rest of the design before calling the feature durable:
+Specify the rest of the proposed application design before calling the feature durable. These are dispatcher responsibilities to review, not steps for this skill to execute:
 
 1. Discover unhandled intent records after restarts. An optional after-commit wake-up may reduce latency; periodic discovery must recover missed wake-ups.
 2. Claim work with a bounded lease or another concurrency mechanism appropriate to the adapter. Define recovery when the claimant disappears.
@@ -112,18 +114,18 @@ Specify the rest of the design before calling the feature durable:
 
 If the contract only requires best-effort telemetry, this machinery may be unnecessary. If the existing queue can participate in the same supported transaction, evaluate that simpler implementation, verify enqueue deferral settings, and document the coupling. See the installed-version equivalent of [Active Job transactional integrity](https://guides.rubyonrails.org/active_job_basics.html#transactional-integrity-on-jobs).
 
-## Exercise a meaningful failure schedule
+## Plan a meaningful failure schedule
 
-For the inventory example, run two independent database connections against one remaining unit. Coordinate the operations so their checks overlap; expect only one reservation and no negative stock. A sequential request test cannot expose this race. Use the project's actual database engine when its locking semantics determine the result.
+An operator-run test plan for the inventory example would use two independent database connections against one remaining unit, coordinate overlapping checks, and expect only one reservation with no negative stock. A sequential request test cannot expose this race. Specify the actual database engine where locking semantics matter. Do not create test data, open write-capable sessions, acquire locks or run this plan.
 
-For durable dispatch, inject a failure immediately after business commit and before publication, restart the dispatcher and observe eventual discovery. Separately inject failure after the provider accepted the request but before local success was recorded. Verify the provider result or reconciliation, not just the final queue length.
+For durable dispatch, propose operator-controlled failure windows immediately after business commit/before publication and after provider acceptance/before local success recording. Specify evidence of eventual discovery and provider reconciliation, rather than queue length alone. Do not inject failures, restart dispatchers or invoke providers.
 
-Classify each result as a design review, a simulated fault test or an executed integration check. If the external provider is mocked, explicitly leave its idempotency semantics unverified. Do not run these scenarios against production merely because the examples describe them.
+Classify available historical results as design review, simulation or executed integration evidence and identify their provenance. If the existing provider evidence is mocked, leave its idempotency semantics unverified. Every new scenario remains unexecuted in all environments.
 
 ## Map the boundary to the stack
 
 - **Rails/Ruby:** inspect Active Record connection routing, locking and transaction callbacks, then Active Job and Solid Queue configuration. Nested blocks and savepoints do not create a distributed transaction.
 - **Django:** inspect [`transaction.atomic` and `on_commit`](https://docs.djangoproject.com/en/6.0/topics/db/transactions/), the database alias and supported locking behavior. Scope exception handling so failed transactions are exited before recovery work.
 - **SQLAlchemy:** use the application's [`Session.begin` or `AsyncSession.begin`](https://docs.sqlalchemy.org/en/20/orm/session_transaction.html) ownership boundary. Keep a session with its concurrency unit; do not make one mutable session a global service.
-- **Node/TypeScript:** with [node-postgres](https://node-postgres.com/features/transactions), check out one client, execute all transaction statements on that client and release it. Separate `pool.query` calls are not a substitute.
+- **Node/TypeScript:** with [node-postgres](https://node-postgres.com/features/transactions), review that the proposed application checks out one client, uses it for every transaction statement and releases it; do not execute those statements. Separate `pool.query` calls are not a substitute.
 - **All stacks:** write down which effect remains outside the database transaction. A shared helper should clarify this boundary, not conceal it.

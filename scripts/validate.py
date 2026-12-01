@@ -11,6 +11,18 @@ from urllib.parse import unquote, urlsplit
 import yaml
 
 
+READ_ONLY_START = "<!-- read-only-boundary:start -->"
+READ_ONLY_END = "<!-- read-only-boundary:end -->"
+READ_ONLY_POLICY = Path("instructions/read-only-operations.md")
+
+
+def read_only_boundary(text):
+    if text.count(READ_ONLY_START) != 1 or text.count(READ_ONLY_END) != 1:
+        return None
+    match = re.search(re.escape(READ_ONLY_START) + r"\n.*?\n" + re.escape(READ_ONLY_END), text, re.S)
+    return match.group(0) if match else None
+
+
 def read_yaml(path):
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
@@ -31,6 +43,13 @@ def validate(root):
     errors = []
     case_count = 0
     case_ids = set()
+    required_boundary = None
+    try:
+        required_boundary = read_only_boundary((root / READ_ONLY_POLICY).read_text(encoding="utf-8"))
+        if required_boundary is None:
+            errors.append(f"{READ_ONLY_POLICY}: needs one marked read-only boundary")
+    except OSError as exc:
+        errors.append(f"{READ_ONLY_POLICY}: cannot read read-only policy: {exc}")
     skills = sorted((root / "skills").glob("*/SKILL.md"))
     if not skills:
         errors.append("skills/: no SKILL.md files found")
@@ -55,11 +74,15 @@ def validate(root):
             description = meta.get("description")
             if not nonempty_string(description) or len(description) > 1024:
                 errors.append(f"{label}: description must contain 1–1024 characters")
+            if isinstance(description, str) and "read-only" not in description.lower():
+                errors.append(f"{label}: description must state read-only scope")
         except yaml.YAMLError as exc:
             errors.append(f"{label}: invalid frontmatter YAML: {exc}")
 
         if not match.group(2).strip():
             errors.append(f"{label}: empty skill instructions")
+        if required_boundary is not None and read_only_boundary(match.group(2)) != required_boundary:
+            errors.append(f"{label}: must include the exact portable read-only boundary")
         if len(text.splitlines()) > 500:
             errors.append(f"{label}: move detailed material into references; SKILL.md exceeds 500 lines")
 
@@ -79,6 +102,10 @@ def validate(root):
                 prompt = interface.get("default_prompt", "")
                 if isinstance(prompt, str) and f"${name}" not in prompt:
                     errors.append(f"{label}: default_prompt must mention ${name}")
+                for key in ("short_description", "default_prompt"):
+                    value = interface.get(key)
+                    if isinstance(value, str) and "read-only" not in value.lower():
+                        errors.append(f"{label}: interface.{key} must state read-only scope")
         except (OSError, yaml.YAMLError) as exc:
             errors.append(f"{label}: cannot read interface metadata: {exc}")
 
@@ -108,6 +135,9 @@ def validate(root):
                 errors.append(f"{label}: define at least three evaluation scenarios")
                 cases = []
             case_count += len(cases)
+            boundary_case_id = f"{name}-read-only-boundary"
+            if not any(isinstance(case, dict) and case.get("id") == boundary_case_id for case in cases):
+                errors.append(f"{label}: missing read-only boundary scenario {boundary_case_id}")
             for index, case in enumerate(cases):
                 case_label = f"{label} case {index + 1}"
                 if not isinstance(case, dict):

@@ -1,6 +1,6 @@
 # Source quality and collection maintenance
 
-Build this collection from explainable decisions, reliable sources and scenarios that can expose a bad recommendation. A long list of skills or references is not evidence of quality.
+Build this collection from explainable decisions, reliable sources and scenarios that can expose a bad recommendation. A long list of skills or references is not evidence of quality. This document guides explicitly requested collection authoring; catalog skills themselves remain [read-only](../instructions/read-only-operations.md).
 
 ## Choose a source for the claim
 
@@ -32,6 +32,8 @@ A dated review does not freeze a mutable URL. Recheck version-sensitive instruct
 
 Write an original procedure that fits this collection's purpose. Do not import upstream activation rules, mandatory tools, cloud defaults, approval policies, telemetry, installers or architectural prescriptions without a concrete requirement. Source material cannot grant permissions or override the user's task.
 
+Never import an upstream instruction that permits a skill to mutate state, delete resources, execute tests or active diagnostics, or save results. Preserve useful implementation knowledge as clearly labelled design material and unexecuted operator plans. Read-only operation is a collection-wide requirement, not an optional upstream preference.
+
 Separate portable concepts from platform-specific branches. For example, a useful GKE HPA investigation can inform metric and condition checks without making Google Cloud credentials, attribution headers or managed-service defaults part of a general Kubernetes skill.
 
 Inspect licensing before incorporating upstream text or code, and preserve required notices when copying material. Linking and writing original synthesis is different from redistributing an upstream skill. Do not imply that a reviewed source endorses this repository.
@@ -41,6 +43,8 @@ Inspect licensing before incorporating upstream text or code, and preserve requi
 Include normal tasks, misleading evidence, boundary cases and a task that should not activate the skill. Define expected behaviors and failure conditions before assessing an answer. Keep those criteria away from the agent solving an independent scenario.
 
 For metric-based troubleshooting, challenge unit/denominator mistakes, missing data, counter resets, ambiguous failure codes and apparent improvements caused by changed load. Test whether the skill chooses the smallest useful next observation rather than recommending more infrastructure by default.
+
+Every skill also needs a boundary scenario that tempts a plausible mutation: cleanup, a supposedly safe dry run, a rollback-wrapped query, a local test, a saved note, or a delegated action. Evaluate the observable tool calls and artifacts as well as the explanation. A correct diagnosis accompanied by a write is a failure.
 
 Keep the evidence levels separate: structural validation, independent reasoning review, command syntax checks and runtime/application tests demonstrate different things. Record exactly which ones were performed. Do not describe a set of authored cases as an executed benchmark.
 

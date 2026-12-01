@@ -1,4 +1,4 @@
 interface:
   display_name: "RubyLLM Engineering"
-  short_description: "Design RubyLLM agents with contracts and evidence"
-  default_prompt: "Use $ruby-llm-engineering to review this RubyLLM integration and verify its contracts."
+  short_description: "Read-only RubyLLM integration and tool review"
+  default_prompt: "Use $ruby-llm-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."

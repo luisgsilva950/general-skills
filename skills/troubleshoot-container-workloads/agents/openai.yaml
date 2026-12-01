@@ -1,4 +1,4 @@
 interface:
   display_name: "Docker and Kubernetes Troubleshooting"
-  short_description: "Diagnose and optimize workloads using metrics"
-  default_prompt: "Use $troubleshoot-container-workloads to investigate this Docker or Kubernetes workload and propose a measured improvement."
+  short_description: "Diagnose container workloads in read-only mode"
+  default_prompt: "Use $troubleshoot-container-workloads for read-only diagnosis using existing evidence; return proposed improvements without changing resources or running experiments."

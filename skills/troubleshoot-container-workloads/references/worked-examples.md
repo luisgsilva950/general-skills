@@ -1,6 +1,8 @@
 # Worked investigations and optimization decisions
 
-Reviewed: 2026-11-30. These are synthetic cases, not measurements from a real deployment. Use them to practice interpreting evidence and selecting a discriminating experiment. Adapt units, runtime semantics and operating constraints to the actual system.
+**Read-only scope:** Inspect existing artifacts and retained evidence only. Code, configuration, remediation and verification examples below are proposals for operator review, not instructions to execute. Do not change or delete resources, run checks, start profilers, or persist reports.
+
+Reviewed: 2026-11-30. These are synthetic cases, not measurements from a real deployment. Use them to practice interpreting evidence and designing an unexecuted discriminating experiment. Adapt units, runtime semantics and operating constraints to the actual system.
 
 ## Contents
 
@@ -19,11 +21,11 @@ Assume Linux Docker CLI accounting, eight logical CPUs visible to the daemon, an
 - Relative to the stated two-core quota, average use is approximately 92.5%.
 - Relative to eight logical CPUs, it is approximately 23.1%, but that host-relative number does not describe the container's quota headroom.
 
-None of those ratios proves the root cause. Inspect the workload's burst behavior, cgroup throttling counters, runnable work, request queueing and a suitable application profile. An average can conceal short quota exhaustion.
+None of those ratios proves the root cause. Inspect existing evidence of the workload's burst behavior, cgroup throttling counters, runnable work, request queueing and retained application profiles. An average can conceal short quota exhaustion.
 
 If 78 out of 100 measured enforcement periods experienced throttling, the ratio is 78% of periods. Do not translate it into 78% CPU time lost. Use duration accounting carefully and correlate it with the request timeline.
 
-If a CPU-heavy serialization path is measured, first consider reducing that work. If useful parallel work is constrained by a deliberately small quota and node capacity is available, a scoped quota experiment may fit. Compare tail latency, throughput, total CPU demand and neighbor impact at the same load. Avoid removing every limit or changing all process counts at once.
+If a CPU-heavy serialization path is measured, first consider reducing that work. If useful parallel work is constrained by a deliberately small quota and node capacity is available, a scoped quota experiment may be appropriate to propose. Specify how an operator would compare tail latency, throughput, total CPU demand and neighbor impact at the same load; do not change the quota or generate load. Avoid removing every limit or changing all process counts at once.
 
 Sources: [Docker stats](https://docs.docker.com/reference/cli/docker/container/stats/), [Docker CPU calculation](https://github.com/docker/cli/blob/master/cli/command/container/stats_helpers.go), [cgroup v2 CPU controller](https://docs.kernel.org/admin-guide/cgroup-v2.html).
 
@@ -33,7 +35,7 @@ Assume a Linux cgroup v2 container with a 2,048 MiB limit. At one instant, raw c
 
 The container still needs investigation if it approaches its effective memory boundary or users see failures. Inspect which memory is charged, what is reclaimable in practice, the workload phase and the actual enforcement events. Do not use the lower displayed number as proof of safety or subtract cache again from an already adjusted series.
 
-If raw usage grows while the adjusted figure is relatively stable, cache behavior is one hypothesis. If heap retained after comparable workload cycles grows, application retention becomes more plausible. Native allocations, thread stacks, process multiplication, tmpfs and allocator behavior can also matter. Choose a focused runtime measurement before declaring a leak or adding memory.
+If raw usage grows while the adjusted figure is relatively stable, cache behavior is one hypothesis. If heap retained after comparable workload cycles grows, application retention becomes more plausible. Native allocations, thread stacks, process multiplication, tmpfs and allocator behavior can also matter. Identify the missing runtime observation before proposing a leak diagnosis or memory change. Use an existing measurement if available; do not start a profile or change memory settings.
 
 Sources: [Docker stats memory note](https://docs.docker.com/reference/cli/docker/container/stats/), [cgroup v2 memory controller](https://docs.kernel.org/admin-guide/cgroup-v2.html).
 
@@ -61,7 +63,7 @@ Assume a Rails application uses four Puma worker processes, up to ten request th
 
 Suppose traces show slow requests spending most of their time waiting to check out a connection, while SQL execution itself is short and container CPU is low. Increasing replicas or request threads is not automatically an improvement. It may multiply database demand or deepen contention elsewhere.
 
-Check connection lifetime, transactions held while doing network work, active request distribution, job concurrency and the database's actual capacity. A smaller concurrency bound, shorter connection ownership, a query fix or a justified pool adjustment are different experiments. Choose the one supported by the wait evidence and verify request latency and the database budget together.
+Check connection lifetime, transactions held while doing network work, active request distribution, job concurrency and the database's actual capacity. A smaller concurrency bound, shorter connection ownership, a query fix or a justified pool adjustment are different experiments. Propose the experiment supported by the wait evidence and specify how an operator would compare request latency and the database budget together. Do not run it.
 
 The calculation is a capacity model, not a measurement of simultaneously open connections. Pools can allocate lazily, additional pools can exist, and deployment configuration can differ from a file's defaults.
 
@@ -83,7 +85,7 @@ Consider an illustrative steady-state baseline of 200 successful requests/second
 
 A candidate consumes 72 CPU seconds over the same minute but completes only 80 requests/second. It uses 1.2 average cores, but 0.015 CPU seconds per successful request. It has lower CPU utilization and worse work-normalized CPU demand. Inspect rejected, queued and retried work before making any efficiency claim.
 
-An experiment report should preserve enough context to interpret the result:
+A response analyzing existing experiment results, or describing an unexecuted experiment plan, should include enough context to interpret the comparison:
 
 | Record | Why it matters |
 | --- | --- |
@@ -94,6 +96,6 @@ An experiment report should preserve enough context to interpret the result:
 | Warm-up, cache state, test duration and dependency conditions | These can change the apparent result independently of the patch |
 | Prediction, observed mechanism, outcome and rollback decision | The experiment should test a causal explanation, not merely produce charts |
 
-Choose the smallest change that meets the actual service objective. A throughput tradeoff may be intentional, but state it rather than calling every lower resource number an improvement.
+Propose the smallest change supported by the actual service objective and available evidence. A throughput tradeoff may be intentional, but state it rather than calling every lower resource number an improvement.
 
 Sources: [Brendan Gregg — USE method](https://www.brendangregg.com/usemethod.html), [Google SRE — Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/).

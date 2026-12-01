@@ -1,12 +1,14 @@
 # Principles and sources
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed: 2026-11-30. These are original working guidelines informed by primary sources. They are not an official DHH or Sandi Metz skill, a transcription of their books, or a claim that the authors agree on every design choice. Follow the installed framework and language versions for APIs.
 
 ## What the primary sources support
 
 ### Sandi Metz: recover from a mistaken abstraction
 
-[The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction), 2016-01-20, describes shared code that accumulates caller-specific branches. Metz recommends recovering the separate implementations when an abstraction no longer represents their common meaning, then using the new evidence to find a better design. The concern is a mistaken abstraction, not all reuse. Preserve each caller's behavior while separating it.
+[The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction), 2016-01-20, describes shared code that accumulates caller-specific branches. Metz recommends recovering the separate implementations when an abstraction no longer represents their common meaning, then using the new evidence to find a better design. The concern is a mistaken abstraction, not all reuse. A proposed separation must preserve each caller's behavior; the skill does not perform that separation.
 
 ### Sandi Metz: objects, messages, and roles
 
@@ -32,13 +34,13 @@ The official [99 Bottles of OOP](https://sandimetz.com/99bottles) description em
 
 The following decisions are this repository's original synthesis and the user's explicit preference.
 
-**Keep a clear purpose as the threshold.** Require complete clarity about the abstraction's current purpose. Do not require certainty about the future. If the purpose needs speculative scenarios to sound useful, implement the current case directly and preserve the option to extract later.
+**Keep a clear purpose as the threshold.** Require complete clarity about the abstraction's current purpose. Do not require certainty about the future. If the purpose needs speculative scenarios to sound useful, propose a direct implementation of the current case and preserve the option to extract later.
 
 **Optimize for understandable change.** Shorter code can hide more work. Compare what a reader must know, which callers must coordinate, how failures travel, and where a rule can be safely changed. An extra named method may improve that cost; five delegating wrappers may worsen it.
 
 **Distinguish accidental similarity from shared policy.** Two data transformations may have the same syntax today but independent requirements. Conversely, two dissimilar implementations may enforce one policy that must never drift. Investigate meaning before deduplicating or duplicating.
 
-**Consider the cost of deletion.** A small local method is cheap to replace. A public plugin API, inherited base class, schema format, or package introduces consumers and compatibility. Demand stronger evidence as the cost of reversal increases.
+**Consider the compatibility cost of a proposed removal.** A small local method is cheap to replace. A public plugin API, inherited base class, schema format, or package introduces consumers and compatibility. Demand stronger evidence as the cost of reversal increases.
 
 **Keep correctness visible.** Simplifying a service does not mean removing its authorization checks, idempotency, transaction boundaries, cancellation handling, or validation. If one of those controls is unnecessary, demonstrate why against the actual system rather than treating it as boilerplate.
 

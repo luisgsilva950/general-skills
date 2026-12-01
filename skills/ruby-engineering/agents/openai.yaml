@@ -1,4 +1,4 @@
 interface:
   display_name: "Ruby Engineering"
-  short_description: "Review Ruby semantics, interfaces, and concurrency"
-  default_prompt: "Use $ruby-engineering to analyze this Ruby code and propose a verifiable change."
+  short_description: "Read-only Ruby semantics and code review"
+  default_prompt: "Use $ruby-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."

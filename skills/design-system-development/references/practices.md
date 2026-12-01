@@ -1,5 +1,7 @@
 # Design system practices and reference sources
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed: 2026-11-30. Inspect current sources and the actual product when executing this skill.
 The material here is original synthesis. Public references have different scopes and licenses.
 
@@ -24,7 +26,7 @@ Check assets and package licenses before reuse; no logos or proprietary assets a
 - Make density a conscious choice appropriate to content and frequency of use.
 - Design state combinations that can occur in the product, including loading and failure.
 - Favor a representative page plus component specimens over a disconnected collection of swatches.
-- Validate the system with realistic labels, empty data, long strings, and narrow viewports.
+- Review existing evidence with realistic labels, empty data, long strings and narrow viewports; specify missing runtime checks as unexecuted operator plans.
 - Preserve the existing renderer: shared tokens can serve React, HTML, ERB, or Hotwire.
 
 Example semantic roles: color-canvas, color-surface, color-text-primary, color-text-secondary,
@@ -64,7 +66,7 @@ These names illustrate original project conventions; they do not claim another b
   WCAG 2.2 AA covers 24 by 24 CSS pixels with specified spacing and other exceptions.
   Treat that as a minimum criterion, not the ideal size for every control.
 - [Modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/):
-  Verify focus placement, contained tab sequence, closing, and logical focus restoration.
+  Inspect existing evidence of focus placement, contained tab sequence, closing and logical focus restoration, or specify these as unexecuted operator-run checks.
 
 ## Inspiration gallery
 

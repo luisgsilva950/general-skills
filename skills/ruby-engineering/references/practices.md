@@ -1,16 +1,18 @@
 # Ruby practices and source map
 
+> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+
 Reviewed: 2026-11-30. Original synthesis. The versioned links below illustrate verified behavior; select the documentation version matching the project's runtime before applying APIs or syntax.
 
 ## Environment before syntax
 
-Read the declared and effective Ruby versions, engine, Bundler environment, and lockfile. A missing method may come from the wrong interpreter, an unrequired library, a different gem version, or a framework extension absent from plain Ruby. Identify which case holds before changing code.
+Read the declared and effective Ruby versions, engine, Bundler environment, and lockfile. A missing method may come from the wrong interpreter, an unrequired library, a different gem version, or a framework extension absent from plain Ruby. Identify which case holds before proposing a code change.
 
 Source: [RubyGems dependency management](https://guides.rubygems.org/dependency_management/). The lockfile captures resolved dependency choices; dependency changes should be deliberate and scoped.
 
 ## Interfaces and dispatch
 
-Treat positional values, keywords, and blocks as separate parts of an interface. When a wrapper fails, inspect the wrapper and callee signatures rather than converting every argument into a hash. Dynamic dispatch is observable: method metadata can identify ownership, parameters, and source location.
+Treat positional values, keywords, and blocks as separate parts of an interface. When a wrapper fails, inspect the wrapper and callee signatures rather than converting every argument into a hash. Existing method metadata can identify ownership, parameters, and source location. Inspect source or already captured metadata; do not boot the application or load a gem in a console to collect it.
 
 Sources:
 
@@ -42,7 +44,7 @@ Source: [Ruby 3.4 Thread](https://docs.ruby-lang.org/en/3.4/Thread.html), fiber/
 
 ## Testing without framework confusion
 
-Identify the actual framework and extensions. A Rails helper may add assertions absent in standalone Minitest, and test-unit and Minitest expose overlapping but different interfaces. Reuse the project's selection commands and lifecycle hooks instead of transplanting examples from another framework.
+Identify the actual framework and extensions. A Rails helper may add assertions absent in standalone Minitest, and test-unit and Minitest expose overlapping but different interfaces. Inspect the project's selection commands and lifecycle hooks instead of transplanting examples from another framework. Describe a fitting test in the response; do not run the runner or its hooks.
 
 Source: [Minitest documentation](https://docs.seattlerb.org/minitest/). Confirm installed-version behavior for any assertion or CLI flag before introducing it.
 

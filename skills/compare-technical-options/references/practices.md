@@ -1,12 +1,14 @@
 # Decision practices
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. Original guidance reflecting the user's explicit preference for simple, integrated stacks.
 
-Record problem, constraints, alternatives, decision, consequences, assumptions and revisit conditions. Retain superseded decisions when the project maintains ADRs.
+Present problem, constraints, alternatives, decision, consequences, assumptions and revisit conditions in the response. A proposed ADR should retain the history of superseded decisions; do not save or delete records.
 
 Count application processes, workers, databases, cache/broker, storage, identity, deployment and monitoring responsibilities. Shared technology reduces infrastructure variety without eliminating capacity and recovery work.
 
-Choose discriminating experiments: for queues, restart/retry and enqueue consistency; for UI, the interaction requiring client state; for storage, the query or invariant that could invalidate the simpler option. Keep conditions with measurements.
+Propose unexecuted discriminating experiments: for queues, restart/retry and enqueue consistency; for UI, the interaction requiring client state; for storage, the query or invariant that could invalidate the simpler option. Keep conditions with measurements.
 
 ## Sources
 

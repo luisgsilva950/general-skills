@@ -1,5 +1,7 @@
 # Worked queue decisions
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. Original scenarios for choosing and reviewing background work. Configuration and API details must match the installed backend. These examples were not executed against a live queue.
 
 ## Contents
@@ -58,7 +60,7 @@ For operation `export/483`, retry attempts might be `a1`, `a2` and `a3`. Logs ne
 
 For an external payment-like operation, defining the key also requires a payload contract. Reusing `operation_key` with a different amount or recipient must cause a conflict or follow another explicitly defined behavior. Scope and retention matter: a provider's finite deduplication window cannot establish permanent business uniqueness. See [AWS idempotent API design](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
 
-Schematic effect sequence:
+Schematic application effect sequence for static review only; do not execute, save or translate it into tool calls:
 
 ```text
 load durable operation and trusted context
@@ -99,12 +101,12 @@ Check the bottleneck before increasing concurrency:
 - If a few long jobs delay urgent short jobs, evaluate routing or separate worker capacity for those workloads.
 - If CPU is saturated, async syntax alone does not create CPU capacity.
 
-Observe oldest job age alongside queue length. Ten long-running jobs and ten tiny jobs imply different delays. Compare arrival rate, completion rate, execution time, retries and resource saturation over the same interval. Tune only enough to establish the required service behavior.
+Observe oldest job age alongside queue length. Ten long-running jobs and ten tiny jobs imply different delays. Compare arrival rate, completion rate, execution time, retries and resource saturation over the same interval. Propose only the tuning needed to establish the required service behavior; do not change settings or worker counts.
 
 ## Review migration and recovery
 
 Before changing backends, identify queued and scheduled jobs, serialized class names, payload versions, retries in flight and workers running old code. Define whether the old queue drains, is transformed or remains serviced during transition. Do not let both consumers execute the same logical work without a duplicate policy.
 
-For a focused validation, submit one realistic job, kill a worker at a chosen failure window in an isolated environment, restart and inspect the actual business result. Add duplicate-delivery and exhausted-retry cases where those properties matter. A fake adapter assertion establishes a call or payload contract; it does not establish persistence across a process crash.
+A focused operator-run validation plan could include one realistic job, a controlled worker-loss window, recovery, and observation of the business result, plus duplicate-delivery and exhausted-retry cases where relevant. Do not submit jobs, terminate or restart workers, consume/acknowledge messages, or execute this plan, even in an isolated environment. An existing fake-adapter assertion establishes a call or payload contract; it does not establish persistence across a process crash.
 
-Record what the test actually observed, then stop. Adding a broker, dashboard, event bus or distributed scheduler is not evidence that the original delivery problem is solved.
+Report what existing test artifacts actually observed and what remains unexecuted, then stop. Adding a broker, dashboard, event bus or distributed scheduler is not evidence that the original delivery problem is solved.

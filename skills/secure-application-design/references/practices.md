@@ -1,5 +1,7 @@
 # Application security practices
 
+**Read-only scope:** Inspect existing artifacts and retained evidence only. Code, configuration, remediation and verification examples below are proposals for operator review, not instructions to execute. Do not change or delete resources, run checks, start profilers, or persist reports.
+
 Reviewed: 2026-11-30. Verify framework and tool versions against the target project.
 This is an original synthesis for focused defensive engineering, not certification.
 
@@ -7,7 +9,7 @@ This is an original synthesis for focused defensive engineering, not certificati
 
 Describe who can invoke the operation, which asset is affected, which input is
 untrusted and where the effect occurs. Select relevant ASVS requirements. A local
-change usually needs focused denied/allowed cases rather than an application-wide scan.
+change usually calls for a focused denied/allowed verification plan rather than an application-wide scan. The skill describes that plan without running it.
 
 Authorization must apply to the action and object, including requests that bypass the
 UI. A known or guessed identifier must not permit access. Authentication alone does
@@ -35,7 +37,7 @@ and [Python typing limitations](https://docs.python.org/3/library/typing.html) f
 specific boundaries. Neither rendering convenience nor type annotations replace
 application-level security decisions.
 
-## Tool selection and interpretation
+## Interpret existing tool reports
 
 | Stack | Tool and primary documentation | What to interpret |
 | --- | --- | --- |
@@ -45,15 +47,16 @@ application-level security decisions.
 | Python | [Bandit](https://bandit.readthedocs.io/en/latest/) | AST-based findings that require application context. |
 | JavaScript | [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) | Dependency findings for the configured tree and registry. |
 
-Reuse configured tools and trusted project dependencies. Inspect a command before
-running it: dependency resolution can involve package processing and network access.
-In particular, do not assume auditing an arbitrary requirements file is safe merely
-because the command is named an audit. Prefer the project's established environment.
+Read existing reports and their configuration, provenance and timestamps. Do not run
+these tools, update advisory databases, resolve dependencies or install packages during
+the skill. Even a static audit command can process dependencies, contact a registry or
+write cache/report files. If fresh evidence is needed, describe an unexecuted operator
+check and its expected coverage.
 
 `npm audit fix` changes dependencies; `--force` may cross declared version ranges.
-Separate observation from remediation and validate compatibility of an authorized fix.
+Keep remediation unapplied and describe compatibility checks for an operator; do not execute a fix after approval.
 For each finding, assess affected version, reachable behavior, exposure and available
-correction. Document a justified suppression rather than hiding a real issue.
+correction. Explain any proposed suppression in the response; do not edit suppression files or hide a real issue.
 
 ## Six core primary references
 

@@ -1,5 +1,7 @@
 # Worked examples
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 These examples are original illustrations. They show decision criteria, not mandatory architecture. Adapt names, types, failure behavior, and tests to the application. The Ruby snippets were reviewed statically; no Ruby runtime was available in the authoring environment.
 
 ## Contents
@@ -145,7 +147,7 @@ The meaningful contract is normalized rows, including the specified encoding and
 
 If this wrapper simply forwards an identical `rows` method and provides no stable contract, normalization, or preview behavior, call the reader directly. An object should survive the purpose test even after it receives a convincing name.
 
-Exercise the real parsing contract with representative input and failures; use fakes only where they preserve that contract. A mock returning an invented shape cannot prove the actual parser fits.
+Specify an operator-run check of the real parsing contract with representative input and failures; any proposed fakes must preserve that contract. Do not execute the parser or tests. A mock returning an invented shape cannot prove the actual parser fits.
 
 ## 5. Apply the same reasoning to React and Python
 
@@ -159,9 +161,9 @@ Exercise the real parsing contract with representative input and failures; use f
 
 A useful change can say:
 
-- The two export policies now have separate entry points, so adding an audit column cannot silently expose it in the customer export.
+- The proposed export policies have separate entry points, so an audit-column change would not share the customer export's column selection.
 - The interval object prevents reversed windows and defines whether adjacent windows overlap.
-- Publishing has one domain entry point instead of three forwarding layers; its authorization and persistence checks remain exercised at their real boundaries.
+- The proposed publishing design has one domain entry point instead of three forwarding layers; its authorization and persistence checks must remain at their real boundaries.
 
 A cosmetic justification says only that code moved into more files, a class became shorter, every class now has an interface, or duplication dropped below a linter threshold. Those facts can accompany a good change, but do not establish its value.
 

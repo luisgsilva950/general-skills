@@ -1,5 +1,7 @@
 # Contract practices
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. Original engineering guidance.
 
 For external effects, distinguish rejected, completed and unknown outcomes. Deduplicate or reconcile at the effect boundary. A reused logical key with different intent needs explicit conflict behavior.

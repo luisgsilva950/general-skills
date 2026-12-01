@@ -1,5 +1,7 @@
 # Transaction mechanisms by stack
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed 2026-11-30. Original synthesis. Match APIs and defaults to installed versions.
 
 | Stack | Mechanisms to inspect | Important boundary |
@@ -7,7 +9,7 @@ Reviewed 2026-11-30. Original synthesis. Match APIs and defaults to installed ve
 | Rails / Ruby | Active Record transaction blocks, constraints, locking, after_commit; Active Job and Solid Queue when needed | Transactions are connection-scoped. Verify database/adapter configuration before claiming atomic enqueue. |
 | Python / Django | transaction.atomic, savepoints, on_commit, constraints, select_for_update where supported | on_commit defers work; it does not make an external broker part of the database commit. |
 | Python / SQLAlchemy | Session.begin / AsyncSession.begin, constraints, conditional statements and locks | Keep session ownership per concurrent unit; do not share one mutable AsyncSession among concurrent tasks. |
-| Node / TypeScript | node-postgres checked-out client and BEGIN/COMMIT/ROLLBACK; use existing ORM transaction API when present | Execute every statement on the same client and release it after completion. Independent pool.query calls are not one transaction. |
+| Node / TypeScript | node-postgres checked-out client and BEGIN/COMMIT/ROLLBACK; use existing ORM transaction API when present | The application design must use the same client for every statement and release it after completion. Inspect this statically; independent pool.query calls are not one transaction. |
 | PostgreSQL | Isolation, constraints, row locks, savepoints and bounded transaction retries | Choose the mechanism for the actual invariant. External effects remain outside a local database transaction. |
 
 ## Commit and publish example

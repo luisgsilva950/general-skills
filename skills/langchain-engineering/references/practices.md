@@ -1,5 +1,7 @@
 # LangChain and LangGraph practices
 
+> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+
 Reviewed: 2026-11-30. Confirm installed package versions before using linked examples.
 This reference is an original synthesis; public skills are inspiration, not dependencies.
 
@@ -32,11 +34,13 @@ Both need ownership and access decisions. An in-memory example is useful for loc
 execution but does not establish recovery after process loss.
 
 Retries rerun node code and do not guarantee that an external effect happens once.
-Persist or derive a stable operation identity before the effect; confirm the destination
-actually deduplicates that identity. A lost response leaves the outcome uncertain.
+In the proposed design, persist or derive a stable operation identity before the effect;
+inspect the destination's documented deduplication contract. Do not write state or retry
+the destination during diagnosis. A lost response leaves the outcome uncertain.
 
-Example: record a stable job identity before an effectful node, send that identity to
-a destination that supports deduplication, and test crash/resume around the response.
+Example design: an application would record a stable job identity before an effectful
+node and send that identity to a destination that supports deduplication. A crash/resume
+check belongs in an unexecuted operator verification plan, not this skill's actions.
 Do not generate a fresh identity on every retry.
 
 Interrupts use control flow that the runtime must observe. Avoid broad error handling
@@ -45,7 +49,7 @@ payload serialization compatible with the persistence mechanism.
 
 ## Evaluation focus
 
-Verify observable outcomes, not just the final text. Include changed contracts,
+Inspect existing evidence of observable outcomes, not just the final text. Do not run model calls, graph invocations, state updates, or resume/retry experiments. Include changed contracts,
 relevant failure paths, resume behavior and data isolation. Keep deterministic fixtures
 separate from provider integration evidence. Record package versions and stop reasons.
 

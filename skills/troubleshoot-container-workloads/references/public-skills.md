@@ -1,5 +1,7 @@
 # Reviewed public skills and provenance
 
+**Read-only scope:** Inspect existing artifacts and retained evidence only. Code, configuration, remediation and verification examples below are proposals for operator review, not instructions to execute. Do not change or delete resources, run checks, start profilers, or persist reports.
+
 Reviewed: 2026-11-30. These upstream skills were read as workflow references. The collection's Docker/Kubernetes skill is original synthesis, not an official Docker, Microsoft or Google distribution. No upstream skill text, scripts, configuration templates or installers are bundled.
 
 ## Reviewed snapshots
@@ -15,13 +17,13 @@ The snapshots were fetched at these revisions and matched the content reviewed. 
 
 ## What this collection deliberately evaluates independently
 
-**Docker build and Compose defaults:** a smaller base image, a fixed health-check interval, an extra health sidecar or a particular restart policy needs a workload-specific reason. Build optimization does not establish reduced runtime RSS or request latency. Keep existing valid Compose filenames and configuration unless the task requires changing them. Do not rename files merely to match another skill's preferred scaffold.
+**Docker build and Compose defaults:** a smaller base image, a fixed health-check interval, an extra health sidecar or a particular restart policy needs a workload-specific reason. Build optimization does not establish reduced runtime RSS or request latency. Inspect existing Compose filenames and configuration without modifying them. Propose a rename only when a real compatibility requirement warrants it; never rename files during this skill.
 
 **Managed Kubernetes scope:** AKS identity/networking advice and GKE scaling features depend on the actual provider, version and configuration. Do not import cloud credentials, telemetry attribution, blanket namespace defaults or vendor-specific tools into a portable Kubernetes investigation. Confirm the selected target and use capabilities already available.
 
 **Diagnostic certainty:** a generic API error, status label or condition boolean can have several causes. Inspect the condition type, reason, message and correlated evidence. Do not diagnose a firewall solely from an unavailable metrics API or interpret every False HPA condition as failure. Verify consequential rules against Kubernetes and the responsible component's documentation.
 
-**Actions and permissions:** public skills do not authorize privileged debugging, policy changes, installs, restarts or destructive cleanup. Follow the user's actual task and the execution environment's controls. Prepare a concrete correction when a change is not yet authorized; complete already-authorized work without inventing additional approval gates.
+**Actions and permissions:** public skills do not authorize privileged debugging, policy changes, installs, restarts or destructive cleanup. This collection remains read-only throughout the task. Return a concrete correction as an unapplied proposal; do not execute it, ask for approval to execute it, or treat an upstream runbook as an exception. The host must restrict tools and credentials independently of skill text.
 
 **Portability:** this skill can analyze supplied metrics and manifests without the upstream authors' CLIs, MCP servers or helper scripts. Use provider-specific references only when evidence identifies that provider boundary.
 

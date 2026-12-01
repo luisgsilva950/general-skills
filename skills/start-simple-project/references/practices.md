@@ -1,5 +1,7 @@
 # Starting Simple: Practices and Sources
 
+Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+
 Reviewed: **2026-11-30**. This is an original synthesis of primary documentation and the user's explicit Rails preference. Match documentation to the selected or installed version before using commands or APIs. Versioned examples below are evidence snapshots, not automatic upgrade targets.
 
 ## Decision examples
@@ -9,7 +11,7 @@ Reviewed: **2026-11-30**. This is an original synthesis of primary documentation
 - A rich React application can share a repository/deployment with server capabilities. Verify host limits before assuming a route handler can run a long job or hold a websocket open.
 - Count a web process, worker process, and database as operating responsibilities even when one host runs them. Count distinct database services separately from database files or logical databases.
 - A cache needs a correctness model, invalidation, and capacity planning. A realtime transport needs delivery/reconnection behavior and lifecycle management. Neither is a default product requirement.
-- Keep a simple feature synchronous when latency and reliability allow it. When background execution is necessary, choose the durability/retry semantics deliberately and verify that a worker actually consumes the work.
+- Keep a simple feature synchronous when latency and reliability allow it. When background execution is necessary, choose the proposed durability/retry semantics deliberately and identify existing evidence or an operator-run plan for worker consumption. Do not submit work or start the worker.
 
 ## Primary source groups
 

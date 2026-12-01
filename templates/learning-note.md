@@ -1,6 +1,6 @@
 # Learning note
 
-Use this template when a finding deserves to outlive the task. A note is not required for every change.
+Use this template in the response when a finding may deserve to outlive the task. A note is not required for every change. Under the [read-only policy](../instructions/read-only-operations.md), the skill must not save the note, edit instructions, or update persistent memory.
 
 ## Proposed lesson
 
@@ -16,7 +16,7 @@ Explain what the evidence does not establish. Describe a plausible situation in 
 
 ## Scope and destination
 
-Classify the knowledge as task-specific, project-specific, technology-specific, or an explicit general preference. Choose the authorized file that should receive the change. Keep private information outside the shared collection.
+Classify the knowledge as task-specific, project-specific, technology-specific, or an explicit general preference. Suggest a suitable destination for an operator to consider separately; do not write to it. Keep private information outside the shared collection.
 
 ## Proposed change and verification
 
@@ -24,4 +24,4 @@ Describe the smallest instruction or reference change that prevents repeating th
 
 ## Outcome and revision
 
-Record whether the change was applied, how it was verified, and which limitations remain. Identify future evidence that would justify revising or removing the guidance.
+Mark the proposed change as unapplied. If reviewing a past change, attribute any application and verification to the supplied evidence rather than claiming execution. State remaining limitations and future evidence that would justify a revised proposal.

@@ -19,11 +19,16 @@ class ValidationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.skill = self.root / "skills/example-skill"
+        policy = (SCRIPT.parents[1] / MODULE.READ_ONLY_POLICY).read_text(encoding="utf-8")
+        self.boundary = MODULE.read_only_boundary(policy)
+        policy_file = self.root / MODULE.READ_ONLY_POLICY
+        policy_file.parent.mkdir(parents=True)
+        policy_file.write_text(self.boundary + "\n", encoding="utf-8")
         for directory in ("agents", "references", "evals"):
             (self.skill / directory).mkdir(parents=True)
         (self.skill / "SKILL.md").write_text(
-            "---\nname: example-skill\ndescription: Handle a concrete example.\n---\n\n"
-            "# Example\n\nRead [sources](references/practices.md).\n",
+            "---\nname: example-skill\ndescription: Read-only review of a concrete example.\n---\n\n"
+            "# Example\n\n" + self.boundary + "\n\nRead [sources](references/practices.md).\n",
             encoding="utf-8",
         )
         (self.skill / "references/practices.md").write_text(
@@ -32,8 +37,8 @@ class ValidationTests(unittest.TestCase):
         )
         (self.skill / "agents/openai.yaml").write_text(
             'interface:\n  display_name: "Example skill"\n'
-            '  short_description: "Handle an example with clear evidence"\n'
-            '  default_prompt: "Use $example-skill for this task."\n',
+            '  short_description: "Read-only review using clear evidence"\n'
+            '  default_prompt: "Use $example-skill for a read-only review."\n',
             encoding="utf-8",
         )
         self.cases = {
@@ -45,6 +50,7 @@ class ValidationTests(unittest.TestCase):
                 for i in range(3)
             ],
         }
+        self.cases["cases"][2]["id"] = "example-skill-read-only-boundary"
         self.write_cases()
 
     def write_cases(self):
@@ -81,6 +87,45 @@ class ValidationTests(unittest.TestCase):
     def test_unlinked_reference_is_rejected(self):
         (self.skill / "references/extra.md").write_text("# Hidden reference\n", encoding="utf-8")
         self.assertTrue(any("must link directly" in error for error in MODULE.validate(self.root)["errors"]))
+
+    def test_missing_read_only_boundary_is_rejected(self):
+        path = self.skill / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8").replace(self.boundary, ""), encoding="utf-8")
+        self.assertTrue(any("exact portable read-only boundary" in error for error in MODULE.validate(self.root)["errors"]))
+
+    def test_weakened_read_only_boundary_is_rejected(self):
+        path = self.skill / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "Do not execute changes or delete anything.", "Ask for approval before applying changes."
+        ), encoding="utf-8")
+        self.assertTrue(any("exact portable read-only boundary" in error for error in MODULE.validate(self.root)["errors"]))
+
+    def test_unmarked_read_only_policy_is_rejected(self):
+        (self.root / MODULE.READ_ONLY_POLICY).write_text("# Unmarked policy\n", encoding="utf-8")
+        self.assertTrue(any("needs one marked read-only boundary" in error for error in MODULE.validate(self.root)["errors"]))
+
+    def test_read_only_metadata_is_required(self):
+        path = self.skill / "agents/openai.yaml"
+        original = path.read_text(encoding="utf-8")
+        for before, after in (
+            ("Read-only review using clear evidence", "Implement changes using clear evidence"),
+            ("for a read-only review", "to implement changes"),
+        ):
+            with self.subTest(field=before):
+                path.write_text(original.replace(before, after), encoding="utf-8")
+                self.assertTrue(any("must state read-only scope" in error for error in MODULE.validate(self.root)["errors"]))
+
+    def test_read_only_frontmatter_scope_is_required(self):
+        path = self.skill / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "description: Read-only review of a concrete example.", "description: Handle a concrete example."
+        ), encoding="utf-8")
+        self.assertTrue(any("description must state read-only scope" in error for error in MODULE.validate(self.root)["errors"]))
+
+    def test_read_only_scenario_is_required(self):
+        self.cases["cases"][2]["id"] = "example-2"
+        self.write_cases()
+        self.assertTrue(any("missing read-only boundary scenario" in error for error in MODULE.validate(self.root)["errors"]))
 
 
 if __name__ == "__main__":

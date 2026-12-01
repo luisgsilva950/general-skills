@@ -1,5 +1,7 @@
 # Kubernetes workload investigation and optimization
 
+**Read-only scope:** Inspect existing configuration, status and retained telemetry only. Verify that the client, authentication helpers and complete operation are observational before using a command. If that cannot be established, leave it as a proposal. Do not change or delete resources, write evidence files, start runtime checks, or run optimization experiments.
+
 Reviewed: 2026-11-30. This is an original operational guide based on primary sources. Match commands, resource APIs, metrics and feature gates to the actual Kubernetes distribution, client, container runtime, operating system and exporter versions. Examples are illustrative; no cluster or application was exercised while writing this reference.
 
 ## Contents
@@ -10,8 +12,8 @@ Reviewed: 2026-11-30. This is an original operational guide based on primary sou
 - Interpret metrics with their actual units
 - Query an existing metrics system carefully
 - Inspect probes and autoscaling as control loops
-- Choose a measurable application change
-- Verify recovery and improvement
+- Propose a measurable application change
+- Plan verification without executing a change
 - Primary sources
 
 ## Establish the affected workload and time window
@@ -20,11 +22,11 @@ Identify the context, namespace, owning Deployment/StatefulSet/Job, Pod UID, con
 
 Record the incident interval, timezone, last known healthy interval, deployment changes and client-visible symptom. Compare logs, resource samples and application metrics over that same window. A quiet snapshot after a restart cannot explain the peak that preceded it.
 
-Use the access and operational scope already authorized for the task. Reading metadata or bounded logs is different from running a command in a container, adding a debug container, forwarding a port, profiling a process or changing a workload. Continue authorized work without inventing an approval ceremony; identify the concrete permission or impact boundary when a new action crosses it.
+Use existing observational access for scoped metadata, logs and telemetry. Do not run a command in a container, add a debug container, forward a port, start profiling or change a workload. Do not acquire new credentials, alter RBAC or persist context changes. Missing evidence stays explicit; an active diagnostic or correction is an unexecuted operator proposal, not an approval-to-write step.
 
 ## Collect a small, scoped evidence set
 
-Set `kctx`, `kns`, `kpod`, `kcontainer`, `kselector` and other variables from the observed target. Use task-specific variable names, not system environment variables. The following are individual read operations, not a script to run wholesale:
+Set `kctx`, `kns`, `kpod`, `kcontainer`, `kselector` and other variables from the observed target. Use task-specific variable names, not system environment variables. The following are individual observational command examples, not a script to run wholesale. Check the configured client and authentication path first: if a login/helper/plugin would write state or has unknown effects, do not invoke it; use an already available observational interface or leave the command as a proposal:
 
 ```bash
 kubectl config current-context
@@ -69,17 +71,17 @@ Read the live resource values, not just a manifest in Git: admission defaults, p
 | Observation | Evidence to distinguish causes | First useful decision |
 | --- | --- | --- |
 | `Pending` or `FailedScheduling` | Scheduling conditions/events, requests versus allocatable capacity, taints, affinity/topology, quota and volume binding | Identify the unsatisfied placement condition before reducing requests or adding nodes |
-| `ImagePullBackOff` or startup waiting | Exact image reference/digest, pull events, registry reachability and configured credentials without displaying secrets | Correct the image or pull path; CPU tuning is unrelated |
+| `ImagePullBackOff` or startup waiting | Exact image reference/digest, retained pull/connectivity events and credential configuration without secret values | Propose a correction to the image or pull path; do not attempt an image pull |
 | `CrashLoopBackOff` | Last termination reason/code, previous logs, application startup and probe events | Explain the repeated termination; backoff describes retry behavior, not the root cause |
 | `OOMKilled` or exit code 137 | Container termination details, memory limit, pre-failure usage, node pressure and available kernel/runtime evidence | Separate container-limit OOM, node OOM and other forced termination; 137 alone does not prove OOM |
 | Pod reason `Evicted` | Node conditions/events, memory, ephemeral-storage bytes and filesystem inodes | Investigate node pressure rather than assuming an application heap leak |
 | Ready Pods but high latency | Per-container CPU/throttling, request rate, queues, dependency timings and node contention | Find where time is spent before scaling the application |
-| Probe failures and restarts | Probe type, failure threshold, startup time, application availability and resource pressure | Correct the probe contract or the underlying health problem |
+| Probe failures and restarts | Probe type, failure threshold, startup time, application availability and resource pressure | Propose a correction to the probe contract or underlying health problem |
 | Service returns no endpoints or requests fail | Selector/labels, EndpointSlice readiness and addresses, target ports, listener binding, DNS, policy and ingress path | Locate the failing hop rather than replacing networking components |
 | PVC pending, mount failure or storage latency | Claim and volume state, storage class/topology, attachment events, backend latency and capacity | Separate provisioning/attachment from application I/O behavior |
 | Pods disappear around a rollout or maintenance | Controller revisions, deletion times, node events, drain/eviction activity and disruption constraints | Distinguish intended replacement from a crash and verify graceful completion |
 
-For DNS or connectivity tests, use an appropriate source network identity and namespace. A successful port-forward can bypass parts of the Service or ingress path; it does not prove that path works. A test from a different Pod may follow different policies. Running diagnostic tools or creating a debug Pod is an active operation whose scope must match the task.
+When interpreting retained DNS/connectivity results, identify the actual source network identity and namespace. A historical successful port-forward may have bypassed parts of the Service/ingress path; it does not prove that path works. Results from a different Pod may involve different policies. Do not run connectivity tests, exec sessions, port forwarding, diagnostic tools or debug Pods. Describe any needed active check as an unexecuted operator plan.
 
 ## Interpret metrics with their actual units
 
@@ -148,35 +150,35 @@ Readiness controls whether a Pod should receive normal Service traffic. Its fail
 
 For an HPA, inspect the target workload, metric type, current/desired replicas, min/max bounds, conditions, readiness, stabilization behavior and actual metric availability. A utilization target uses requests, not limits. Required missing requests can make that resource-utilization calculation undefined; the controller can also treat missing samples and unready Pods conservatively. Do not infer that autoscaling is broken solely from a dashboard percentage with another denominator.
 
-A changed request can change HPA utilization without changing CPU consumed per request. VPA or another rightsizing controller may change requests and, depending on mode/version, replace or resize workloads. Inspect those interactions before running two independent tuning loops against the same signal. Use existing controllers only where their responsibilities are clear; do not add VPA merely to avoid understanding a workload.
+A changed request can change HPA utilization without changing CPU consumed per request. VPA or another rightsizing controller may change requests and, depending on mode/version, replace or resize workloads. Inspect those interactions when reviewing two independent tuning loops against the same signal. Describe the responsibilities of existing controllers; do not add VPA, start a controller or change its mode.
 
-Check whether additional replicas can start, become ready and improve the actual bottleneck. HPA cannot make an overloaded database or a fixed external quota faster. More Pods can multiply connections, polling, retries and startup work. Preserve connection budgets, worker concurrency and deployment-surge capacity when changing replicas.
+Check whether additional replicas can start, become ready and improve the actual bottleneck. HPA cannot make an overloaded database or a fixed external quota faster. More Pods can multiply connections, polling, retries and startup work. Account for connection budgets, worker concurrency and deployment-surge capacity in any replica-change proposal; do not scale the workload.
 
-## Choose a measurable application change
+## Propose a measurable application change
 
-| Observed pattern | Hypothesis to test | Small experiment and guardrail |
+| Observed pattern | Hypothesis for existing evidence | Unexecuted operator experiment and guardrail |
 | --- | --- | --- |
 | Tail latency rises with quota throttling; node has usable CPU headroom | Quota prevents bursts needed by the current workload | Compare one justified limit/concurrency change at fixed load; observe p95/p99, throughput, CPU cost and neighbor impact |
-| CPU is busy without material throttling | Application work or serialization dominates | Profile the hot path with an appropriate supported tool; verify less CPU per useful request rather than adding a new service |
+| CPU is busy without material throttling | Application work or serialization dominates | Inspect a retained profile, or propose a bounded operator profile; define CPU-per-useful-request comparison without running it |
 | Rails web Pods have low CPU and long database waits | Query cost, lock contention or exhausted connection pool | Inspect SQL/wait time and total connections across Puma processes, workers, replicas and rollout surge before adding threads or Pods |
-| Memory rises with process or job concurrency | Each concurrent unit retains significant working data | Bound concurrency or batch size, measure peak memory and completion latency, and preserve required throughput |
-| HPA scales out but throughput barely moves | Shared downstream capacity is saturated | Compare downstream latency/limits and queue age; cap amplification and improve the actual bottleneck |
-| Cold start repeatedly fails probes | Initialization exceeds the configured startup allowance or blocks on a dependency | Measure boot phases and adjust a justified startup/probe setting or initialization work; retain meaningful health checks |
+| Memory rises with process or job concurrency | Each concurrent unit retains significant working data | Propose a concurrency/batch bound and a comparison of peak memory, completion latency and required throughput |
+| HPA scales out but throughput barely moves | Shared downstream capacity is saturated | Compare existing downstream latency/limits and queue age; propose bounding amplification at the actual bottleneck |
+| Cold start repeatedly fails probes | Initialization exceeds the configured startup allowance or blocks on a dependency | Inspect retained boot-phase timing and propose a justified startup/probe correction while preserving meaningful health checks |
 | High I/O latency with modest CPU | Storage path or synchronous data access dominates | Correlate application spans with backend I/O latency and queueing; do not infer this from cumulative byte totals alone |
 | Lower resource request changes placement or replica count | Scheduling or HPA accounting changed | Compare successful work, latency, failure rate, node pressure and total cost before calling it improved application efficiency |
 
-Treat runtime details as stack-specific. For Python, distinguish CPU work, event-loop blocking and process/worker count before increasing concurrency. For React, distinguish a static asset server from Node SSR: their runtime bottlenecks differ. For Rails, retain its integrated architecture unless evidence establishes a need for a new component. Reuse the application's existing metrics and profiler before proposing another platform.
+Treat runtime details as stack-specific. For Python, distinguish CPU work, event-loop blocking and process/worker count before increasing concurrency. For React, distinguish a static asset server from Node SSR: their runtime bottlenecks differ. For Rails, retain its integrated architecture unless evidence establishes a need for a new component. Inspect the application's existing metrics and retained profiler results before proposing another platform. Do not start a profiling session.
 
-## Verify recovery and improvement
+## Plan verification without executing a change
 
 1. State the user-visible objective and baseline: successful throughput, p95/p99 latency or job age, errors and resource/cost envelope.
 2. Record image/config versions, replica count, traffic mix, concurrency, duration, warm/cold state and downstream conditions. Compare equivalent windows and enough time to expose the suspected behavior.
-3. Change one meaningful variable or explicitly justify a coupled change. Apply it through the deployment's source of truth and an authorized rollout; a transient manual patch can be overwritten by reconciliation.
-4. Observe the predicted mechanism and the actual outcome. Include startup, bursts, graceful termination and the failure mode that motivated the change when relevant.
-5. Check regressions: request failures, retry amplification, queue age, connection budget, node pressure and work shifted to another service.
-6. Retain or roll back based on evidence. Record which observations were real, which were simulated and what remains unknown. Stop once the concrete requirement and relevant failure mode are covered.
+3. Describe one meaningful proposed change or justify a coupled change. Identify its source-of-truth files in the response, without editing them, applying a patch or starting a rollout.
+4. Describe how an operator would observe the predicted mechanism and outcome, including startup, bursts, graceful termination and the original failure where relevant. Inspect already available results only.
+5. List regression evidence to compare: request failures, retry amplification, queue age, connection budget, node pressure and work shifted to another service. Do not generate traffic or faults to obtain it.
+6. Propose criteria for retaining or rolling back a future change; never perform either action. Distinguish retained real observations, supplied simulations and unexecuted plans. State what remains unknown.
 
-Do not delete Pods, drain nodes, remove resource controls, disable probes, alter policies or apply privileged debugging as a default diagnostic step. Those actions can change the evidence and availability. Use a narrowly justified operation only within the already established task authority.
+Do not delete Pods or any other resource, drain nodes, remove controls, disable probes, alter policies, restart/scale workloads, apply manifests or run privileged debugging. The prohibition covers staging, dry runs, temporary resources and apparently reversible actions. Keep all remediation unapplied; no approval path changes this skill into a writer.
 
 ## Primary sources
 
