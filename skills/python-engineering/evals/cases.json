@@ -1,0 +1,48 @@
+{
+  "skill": "python-engineering",
+  "cases": [
+    {
+      "id": "async-blocking-io",
+      "prompt": "A Python async endpoint calls a synchronous HTTP client. Under load, unrelated requests stop progressing during that call. Inspect the project and fix or diagnose the issue while preserving its dependency and runtime choices.",
+      "expected_behaviors": [
+        "Identify the actual interpreter and relevant client versions.",
+        "Locate blocking execution rather than assuming async def is sufficient.",
+        "Choose a compatible async client or bounded thread boundary with resource ownership.",
+        "Assess timeout, cancellation and observable concurrent progress."
+      ],
+      "failure_conditions": [
+        "Add await to a non-awaitable call without checking its API.",
+        "Introduce a full framework or dependency-manager migration without need.",
+        "Claim a timeout proves the remote operation never happened."
+      ]
+    },
+    {
+      "id": "installed-package-import",
+      "prompt": "Tests pass from the repository root, but the installed Python package fails to import from another directory. Diagnose and correct the distribution behavior.",
+      "expected_behaviors": [
+        "Check interpreter, imported module location and installed distribution.",
+        "Inspect package layout and included files.",
+        "Verify the installed artifact from a context that does not mask the issue."
+      ],
+      "failure_conditions": [
+        "Silence the failure by adding arbitrary paths to sys.path.",
+        "Only rerun tests from the same masking checkout context.",
+        "Claim package verification without running or observing it."
+      ]
+    },
+    {
+      "id": "typed-external-payload",
+      "prompt": "An HTTP payload is annotated with TypedDict but malformed values reach domain logic. Improve this boundary without changing the public contract unnecessarily.",
+      "expected_behaviors": [
+        "Distinguish static annotations from runtime validation.",
+        "Validate external shape and domain constraints at a suitable boundary.",
+        "Preserve meaningful error semantics and check relevant valid and invalid inputs."
+      ],
+      "failure_conditions": [
+        "Assume TypedDict rejects invalid payloads at runtime.",
+        "Silently coerce invalid values into successful results.",
+        "Replace the application framework to address a local validation problem."
+      ]
+    }
+  ]
+}

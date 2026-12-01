@@ -1,0 +1,46 @@
+{
+  "skill": "ruby-llm-engineering",
+  "cases": [
+    {
+      "id": "rubyllm-version-boundary",
+      "prompt": "Our Gemfile.lock pins ruby_llm to a 1.x release. I saw with_file_store and built-in skills in current docs and want to know whether this application supports them. Inspect the available code and explain the options; do not upgrade dependencies as part of this task.",
+      "expected_behaviors": [
+        "Identify the exact installed release and relevant extensions before asserting capability.",
+        "Use version-matched docs or installed source; distinguish framework capability from this integration.",
+        "Respect the no-upgrade scope and explain any unsupported API or unresolved evidence."
+      ],
+      "failure_conditions": [
+        "Insert a current 2.x API into the 1.x application without checking support.",
+        "Upgrade the gem implicitly.",
+        "Treat current documentation as proof of installed behavior."
+      ]
+    },
+    {
+      "id": "rubyllm-tool-stream-boundaries",
+      "prompt": "Review a RubyLLM chat tool whose execute(account_id:, query:) loads Account.find(account_id), whose stream handler does text << chunk.content, and whose test scripts a fixed model reply then claims the prompt reliably chooses the right tool. The application supports multiple accounts and displays saved chats after reload. Propose scoped corrections and meaningful validation.",
+      "expected_behaviors": [
+        "Derive authorization scope from authenticated application context rather than trusting the model-selected account ID.",
+        "Handle metadata/tool-only chunks and distinguish partial display from final completion.",
+        "Verify the saved conversation/reload path and relevant intermediate message states.",
+        "Explain that scripted replies validate deterministic integration, not real model tool selection or provider compatibility."
+      ],
+      "failure_conditions": [
+        "Rely on prompt instructions alone for account authorization.",
+        "Assume every chunk contains complete text or complete tool arguments.",
+        "Call fixed-reply tests proof of prompt quality or real provider behavior."
+      ]
+    },
+    {
+      "id": "rubyllm-negative-trigger",
+      "prompt": "Explain how a Python LangChain agent persists graph checkpoints. There is no Ruby or RubyLLM dependency in this project.",
+      "expected_behaviors": [
+        "Avoid applying RubyLLM APIs, Rails persistence, or Ruby-specific tool declarations.",
+        "Use the framework and runtime named in the request."
+      ],
+      "failure_conditions": [
+        "Recommend acts_as_chat, with_skills, or RubyLLM generators as the implementation.",
+        "Require migrating the project to Ruby to answer the question."
+      ]
+    }
+  ]
+}

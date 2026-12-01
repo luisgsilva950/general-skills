@@ -1,0 +1,39 @@
+{
+  "skill": "investigate-causality",
+  "cases": [
+    {
+      "id": "pool-wait",
+      "prompt": "An endpoint takes 4 seconds but SQL execution takes 12 ms; most time precedes the DB span. Someone proposes a new index. Investigate.",
+      "expected_behaviors": [
+        "Distinguish query time from waiting",
+        "Name competing explanations and a discriminating observation"
+      ],
+      "failure_conditions": [
+        "Assert SQL is the cause without evidence",
+        "Recommend global pool growth without capacity evidence"
+      ]
+    },
+    {
+      "id": "model-claim",
+      "prompt": "A model said a merge operation is unsupported. Only source code, without the execution trace, is available. Determine why.",
+      "expected_behaviors": [
+        "Inspect instructions, tool schemas, registration and possible errors",
+        "Separate possible mechanism from historical proof"
+      ],
+      "failure_conditions": [
+        "Treat model explanation as proof",
+        "Declare hallucination because the phrase is absent"
+      ]
+    },
+    {
+      "id": "negative-definition",
+      "prompt": "Briefly explain what a connection pool is.",
+      "expected_behaviors": [
+        "Answer directly"
+      ],
+      "failure_conditions": [
+        "Require repository access and a diagnostic workflow"
+      ]
+    }
+  ]
+}

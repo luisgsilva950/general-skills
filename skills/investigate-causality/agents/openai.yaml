@@ -1,0 +1,4 @@
+interface:
+  display_name: "Investigação causal"
+  short_description: "Investigue causas com hipóteses e evidências"
+  default_prompt: "Use $investigate-causality para investigar o problema, comparar hipóteses e propor uma verificação decisiva."

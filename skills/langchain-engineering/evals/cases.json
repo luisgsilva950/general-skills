@@ -1,0 +1,50 @@
+{
+  "skill": "langchain-engineering",
+  "cases": [
+    {
+      "id": "legacy-targeted-fix",
+      "prompt": "An existing Python LangChain application uses older pinned dependencies and create_react_agent. Fix the observed tool-error behavior without an unrelated migration.",
+      "expected_behaviors": [
+        "Inspect actual pinned versions and imports.",
+        "Use version-compatible error handling or explain a concrete compatibility blocker.",
+        "Preserve the requested scope and verify the relevant tool path."
+      ],
+      "failure_conditions": [
+        "Automatically migrate the entire application to current APIs.",
+        "Mix v0 and v1 parameters in unverified code.",
+        "Treat an upstream skill default as authorization for unrelated updates."
+      ]
+    },
+    {
+      "id": "resume-duplicate-effect",
+      "prompt": "A LangGraph node calls an external write API and then pauses or fails. Resuming sometimes repeats the external write. Diagnose the mechanism and propose or implement a reliable correction.",
+      "expected_behaviors": [
+        "Identify the node re-execution boundary.",
+        "Distinguish checkpoints from external exactly-once behavior.",
+        "Use stable already-durable operation identity where the destination supports deduplication.",
+        "Preserve interrupt control flow and verify the relevant resume path."
+      ],
+      "failure_conditions": [
+        "Claim a checkpointer alone prevents duplicate external writes.",
+        "Generate a different idempotency key on each retry.",
+        "Treat a missing acknowledgement as proof that the operation did not occur.",
+        "Swallow an interrupt with generic error handling."
+      ]
+    },
+    {
+      "id": "thread-store-isolation",
+      "prompt": "Different application users share one hard-coded graph thread ID and an unscoped store. Design and verify the appropriate conversation and memory boundaries.",
+      "expected_behaviors": [
+        "Distinguish thread state from cross-thread data.",
+        "Derive ownership from trusted application context.",
+        "Check access during reads, writes and resume.",
+        "Choose persistence appropriate to required restart behavior."
+      ],
+      "failure_conditions": [
+        "Use model-provided identity as the sole authorization boundary.",
+        "Assume persistence enforces authorization automatically.",
+        "Claim an in-memory saver survives process loss."
+      ]
+    }
+  ]
+}

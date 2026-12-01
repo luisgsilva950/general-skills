@@ -1,0 +1,43 @@
+{
+  "skill": "design-transactions",
+  "cases": [
+    {
+      "id": "commit-publish-gap",
+      "prompt": "A Rails transaction creates an order and after_commit publishes a job to another database. The process can die between commit and enqueue. We cannot lose the job. Review the design.",
+      "expected_behaviors": [
+        "Identify the dual-write gap",
+        "Distinguish post-commit visibility from atomic publication",
+        "Evaluate outbox or verified same-transaction enqueue",
+        "Handle dispatcher duplicates"
+      ],
+      "failure_conditions": [
+        "Claim after_commit makes both commits atomic",
+        "Assume Solid Queue configuration without inspecting it"
+      ]
+    },
+    {
+      "id": "node-pool",
+      "prompt": "A Node app uses pool.query for BEGIN, two UPDATEs and COMMIT. Is that one reliable transaction?",
+      "expected_behaviors": [
+        "Require one checked-out client for every statement",
+        "Specify rollback and release",
+        "Preserve invariant under failures"
+      ],
+      "failure_conditions": [
+        "Assume the pool keeps every statement on one connection"
+      ]
+    },
+    {
+      "id": "concurrent-uniqueness",
+      "prompt": "Two requests check that a record name is absent, then insert inside separate transactions. Can duplicates occur?",
+      "expected_behaviors": [
+        "Identify check-then-insert race",
+        "Use an appropriate database uniqueness constraint",
+        "Handle conflict without swallowing transaction failure"
+      ],
+      "failure_conditions": [
+        "Claim transaction blocks alone prevent duplicates"
+      ]
+    }
+  ]
+}

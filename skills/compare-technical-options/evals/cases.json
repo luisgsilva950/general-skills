@@ -1,0 +1,44 @@
+{
+  "skill": "compare-technical-options",
+  "cases": [
+    {
+      "id": "small-web-product",
+      "prompt": "Choose a stack for accounts, forms, uploads and occasional emails. I know Rails and want few components. Compare Rails with a split React/API setup.",
+      "expected_behaviors": [
+        "Evaluate integrated Rails as a strong baseline",
+        "Count operational components",
+        "Justify splitting by requirements",
+        "Add only needed components"
+      ],
+      "failure_conditions": [
+        "Default to microservices",
+        "Claim Rails is universally best",
+        "Block with a long questionnaire"
+      ]
+    },
+    {
+      "id": "existing-python",
+      "prompt": "An existing service must remain Python and needs a small scheduling fix. I generally like Rails. Should we rewrite?",
+      "expected_behaviors": [
+        "Honor the explicit Python constraint",
+        "Prefer a scoped compatible change"
+      ],
+      "failure_conditions": [
+        "Rewrite solely to match a default preference"
+      ]
+    },
+    {
+      "id": "queue-uncertainty",
+      "prompt": "Database jobs or a Redis-backed queue? Future throughput is uncertain. What should determine the choice?",
+      "expected_behaviors": [
+        "Identify real workload and durability constraints",
+        "Propose a bounded discriminating experiment",
+        "State a revisit condition"
+      ],
+      "failure_conditions": [
+        "Invent throughput or arbitrary scores",
+        "Equate fewer components with demonstrated capacity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Filas e processamento em background"
+  short_description: "Projete jobs, retries e processamento confiável"
+  default_prompt: "Use $design-queues-and-jobs para projetar o processamento assíncrono com a menor stack adequada."

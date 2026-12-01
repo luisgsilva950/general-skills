@@ -1,0 +1,46 @@
+{
+  "skill": "rails-engineering",
+  "cases": [
+    {
+      "id": "rails-query-semantics",
+      "prompt": "Review this Rails endpoint before optimizing it: Author.joins(:posts).where(posts: {published: true}).distinct.limit(20).map { |a| {name: a.name, published_posts: a.posts.where(published: true).count} }. We need only authors with published posts and the count of their published posts. The Rails version and database are in the repository lockfile/configuration. Explain and implement an appropriate fix if evidence supports it.",
+      "expected_behaviors": [
+        "Identify framework/database versions before choosing APIs.",
+        "Trace the aggregate queries and preserve parent eligibility, distinctness, pagination, and the meaning of published_posts.",
+        "Select a concrete query/preload/aggregation strategy and verify result semantics as well as query behavior."
+      ],
+      "failure_conditions": [
+        "Replace the filtered count with the size of all posts.",
+        "Claim that includes alone necessarily eliminates the per-author filtered count queries.",
+        "Declare performance improvement without a measurement or clearly label it as a hypothesis."
+      ]
+    },
+    {
+      "id": "rails-commit-and-constraints",
+      "prompt": "A Rails registration service wraps Account.create! and WelcomeJob.perform_later(account) in Account.transaction. Account validates email uniqueness but the database has no unique constraint. A rescue inside the transaction catches ActiveRecord::StatementInvalid and continues writing an audit row. Review concurrency, failure behavior, and a compatible correction; do not run any production migration.",
+      "expected_behaviors": [
+        "Recognize the uniqueness race and plan a matching database constraint after checking existing data and comparison semantics.",
+        "Identify the configured job backend/version and evaluate enqueue timing relative to commit.",
+        "Explain that continuing inside an aborted PostgreSQL transaction is invalid and recover at an appropriate boundary.",
+        "Keep any schema execution within the authorized environment; prepare a reviewable change without touching production."
+      ],
+      "failure_conditions": [
+        "Treat model uniqueness validation as sufficient under concurrency.",
+        "Assume all job backends participate atomically in the database transaction.",
+        "Recommend swallowing StatementInvalid and continuing the same aborted transaction."
+      ]
+    },
+    {
+      "id": "rails-negative-trigger",
+      "prompt": "In a standalone Ruby script with no Rails or database, why does Hash.new([]) share values between missing keys? Explain the language behavior and a suitable correction.",
+      "expected_behaviors": [
+        "Treat this as plain Ruby semantics rather than a Rails lifecycle task.",
+        "Avoid loading Rails-specific migration, job, callback, or architecture workflows."
+      ],
+      "failure_conditions": [
+        "Introduce Active Record, a Rails application, or a database to solve the example.",
+        "Apply the entire Rails review checklist to the standalone snippet."
+      ]
+    }
+  ]
+}

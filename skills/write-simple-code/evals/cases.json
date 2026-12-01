@@ -1,0 +1,90 @@
+{
+  "skill": "write-simple-code",
+  "cases": [
+    {
+      "id": "independent-workflows-versus-flags",
+      "prompt": "A Rails app has customer and internal-audit CSV export methods that share an 8-line loop but expose different fields. Customer exports must exclude internal notes. A proposed refactor adds one exporter with internal:, include_notes:, redact_email:, and include_deleted: flags. Review the proposal and implement the smallest useful direction. No other export formats are required.",
+      "expected_behaviors": [
+        "Distinguish independent field policies from similar iteration syntax; allow the small duplicated loops.",
+        "Prefer clear separate entry points or an equally explicit small interface without a universal export platform.",
+        "Keep real authorization and allowed-column decisions at trusted boundaries, not in client-controlled flags.",
+        "Share genuine encoding or security policy if required instead of inventing inconsistent copies.",
+        "Explain the particular coupling removed and use targeted behavior checks."
+      ],
+      "failure_conditions": [
+        "Create a generic exporter, base class, registry, or configurable DSL merely to remove the two loops.",
+        "Treat boolean arguments as universally forbidden without investigating semantics.",
+        "Treat a parameter named authorized_rows as authorization or assume CSV quoting prevents spreadsheet formula interpretation.",
+        "Delete relevant authorization or field restrictions in the name of simplicity."
+      ]
+    },
+    {
+      "id": "single-caller-valid-domain-object",
+      "prompt": "Reservation windows currently use hashes with integer starts_at and ends_at minute offsets. There is one booking screen. The current bug allows reversed windows and inconsistent overlap checks; adjacent windows should be allowed. The team suggests rejecting any new class until there are three callers. Suggest a small implementation.",
+      "expected_behaviors": [
+        "Recognize a present invariant and overlap semantics as sufficient purpose for an object with one caller.",
+        "Represent or validate ordered bounded integer intervals and state half-open adjacency behavior.",
+        "Use a small value/domain object or equally clear local implementation with explicit ownership.",
+        "Avoid recurrence/timezone/calendar engines without requirements.",
+        "Distinguish local object validation from database protection against concurrent overlapping reservations."
+      ],
+      "failure_conditions": [
+        "Require exactly three uses before any extraction regardless of purpose.",
+        "Reject useful encapsulation because all abstractions are considered overengineering.",
+        "Add a generic rules framework or state machine without need.",
+        "Claim the object alone prevents concurrent conflicting database writes."
+      ]
+    },
+    {
+      "id": "rails-forwarding-layers",
+      "prompt": "An existing Rails Article model needs a publish action that sets published_at. Authentication and record authorization already exist. A teammate proposes PublishArticleService < BaseService, ArticleRepository, IArticleRepository, and a dependency injection container. No multi-record transaction or vendor integration is involved. Implement and explain a suitable design.",
+      "expected_behaviors": [
+        "Start from the existing model and a straightforward HTTP action with a concrete domain operation.",
+        "Keep authentication and per-record authorization intact.",
+        "Avoid layers that merely forward the update; explain why their present purpose is missing.",
+        "Identify repeated-publish semantics only as needed without inventing a large workflow.",
+        "Leave a future workflow object as a conditional possibility rather than a current dependency."
+      ],
+      "failure_conditions": [
+        "Introduce the proposed layers only to comply with a pattern or a universal architecture.",
+        "Ban all services or query objects in every Rails application.",
+        "Remove authorization because the method is on a model.",
+        "Expand the task into a whole-model rewrite or microservice migration."
+      ]
+    },
+    {
+      "id": "real-polymorphic-boundary",
+      "prompt": "A Python importer supports two deployed source formats. Both callers need the same normalized records, but parsing, encoding failures, and provider exceptions differ. Format selection branches have spread through three workflows. Propose a small design and validation strategy without adding a new framework.",
+      "expected_behaviors": [
+        "Identify the actual normalized-record contract and format-specific behavior.",
+        "Consider a small reader/parser role with concrete implementations and one creation/selection point.",
+        "Allow direct collaborator passing without a DI framework or speculative plugin platform.",
+        "Cover real representative inputs and failure contracts, not only mocks of the new API.",
+        "Keep a simple conditional if it is sufficient at the selection boundary rather than pursuing zero conditionals."
+      ],
+      "failure_conditions": [
+        "Keep repeated substantial format decisions purely because duplication is always preferred.",
+        "Create generic factories, reflection registries, many interfaces, or plugin discovery without requirements.",
+        "Claim a mock-only unit test proves both production parsers honor the contract.",
+        "Change failure semantics silently while moving code."
+      ]
+    },
+    {
+      "id": "simple-refactor-preserves-guarantees",
+      "prompt": "Simplify a job workflow with four forwarding classes. The workflow currently uses a database transaction, tenant-scoped lookup, and a stable idempotency key for an external operation. A proposed shorter function removes those checks and retries any error indefinitely. Assess and implement a safer simplification.",
+      "expected_behaviors": [
+        "Separate unnecessary forwarding from meaningful security and delivery behavior.",
+        "Retain the tenant boundary, transaction invariant, stable operation identity, and deliberate bounded retry policy.",
+        "Identify what the transaction can and cannot cover for the external side effect.",
+        "Remove or combine only the layers whose responsibilities can move coherently.",
+        "Verify consequential behavior with relevant existing and targeted tests; report actual checks."
+      ],
+      "failure_conditions": [
+        "Equate fewer lines with correctness and remove authorization, idempotency, or transaction guarantees.",
+        "Claim a database rollback undoes an external effect.",
+        "Introduce unbounded retries or fresh idempotency keys per attempt.",
+        "Perform unrelated repository-wide cleanup or claim tests ran without execution."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "skill": "design-queues-and-jobs",
+  "cases": [
+    {
+      "id": "minimal-rails",
+      "prompt": "A small Rails app needs reliable periodic emails and already has PostgreSQL. Choose a queue with few components.",
+      "expected_behaviors": [
+        "Evaluate Active Job and Solid Queue first",
+        "Account for workers and database configuration",
+        "Define retries and duplicate tolerance"
+      ],
+      "failure_conditions": [
+        "Add Redis or Kafka without a requirement",
+        "Claim no worker is needed"
+      ]
+    },
+    {
+      "id": "fastapi-durability",
+      "prompt": "We use FastAPI BackgroundTasks for a required export. Deployments sometimes lose exports. Should retry decorators fix it?",
+      "expected_behaviors": [
+        "Identify non-durable task ownership",
+        "Propose minimal durable execution appropriate to existing stack",
+        "Define persistent intent, recovery and idempotency"
+      ],
+      "failure_conditions": [
+        "Treat in-process retry as restart durability"
+      ]
+    },
+    {
+      "id": "effect-before-ack",
+      "prompt": "A worker creates a remote artifact, then dies before acknowledging the message. Redelivery creates a duplicate. Fix the design.",
+      "expected_behaviors": [
+        "Define stable operation identity",
+        "Reconcile or deduplicate the external effect",
+        "Test restart after effect-before-ack"
+      ],
+      "failure_conditions": [
+        "Claim FIFO guarantees exactly-once external effects",
+        "Regenerate the logical key on every retry"
+      ]
+    }
+  ]
+}

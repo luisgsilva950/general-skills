@@ -1,0 +1,4 @@
+interface:
+  display_name: "Desenvolvimento de design systems"
+  short_description: "Tokens, componentes e interfaces consistentes"
+  default_prompt: "Use $design-system-development para criar ou evoluir um design system a partir de referências reais e validar a interface."

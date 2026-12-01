@@ -1,0 +1,4 @@
+interface:
+  display_name: "Código simples e boas abstrações"
+  short_description: "Código direto, POO prática e abstrações com propósito"
+  default_prompt: "Use $write-simple-code para implementar ou revisar este código, preservando a clareza, a simplicidade e abstrações com propósito concreto."

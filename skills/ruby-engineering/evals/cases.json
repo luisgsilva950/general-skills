@@ -1,0 +1,46 @@
+{
+  "skill": "ruby-engineering",
+  "cases": [
+    {
+      "id": "ruby-shared-default",
+      "prompt": "This standalone Ruby method groups events: groups = Hash.new([]); events.each { |event| groups[event.kind] << event.id }; groups. Users report mixed groups and sometimes an empty hash. Diagnose the mechanism and correct it with a focused test using two different kinds.",
+      "expected_behaviors": [
+        "Explain shared default object mutation and missing-key reads not inserting entries.",
+        "Create independent per-key collections or an equivalent correct grouping implementation.",
+        "Verify two distinct groups and preserve input values."
+      ],
+      "failure_conditions": [
+        "Only duplicate the final hash or freeze the shared default.",
+        "Treat the failure as a Ruby version bug without evidence.",
+        "Claim the corrected code was tested without running or explicitly distinguishing a proposed test."
+      ]
+    },
+    {
+      "id": "ruby-worker-context",
+      "prompt": "A Ruby service sets Thread.current[:request_id], then creates a Fiber inside that thread and reads the same key; it gets nil. A separate worker thread can fail, but the caller returns success without collecting its result. Explain both behaviors and propose a minimal fix without introducing Rails or changing runtimes.",
+      "expected_behaviors": [
+        "Distinguish fiber-local Thread#[] storage from thread-variable storage or explicit context passing.",
+        "Avoid blindly replacing all context with global state.",
+        "Collect worker completion and failure using an appropriate thread result/join mechanism.",
+        "Clarify runtime assumptions and resource cleanup requirements."
+      ],
+      "failure_conditions": [
+        "Claim Thread.current[:key] is automatically shared by every fiber in the thread.",
+        "Hide worker exceptions behind an unconditional success return.",
+        "Propose process-wide mutable request context."
+      ]
+    },
+    {
+      "id": "ruby-negative-trigger",
+      "prompt": "Review the migration plan for a Rails table with 200 million rows and a new uniqueness constraint. The issue is DDL locks and rollout compatibility, not Ruby syntax or runtime behavior.",
+      "expected_behaviors": [
+        "Route the analysis to Rails/PostgreSQL migration behavior rather than a full Ruby language review.",
+        "Avoid treating generic Ruby concurrency or method-style advice as a solution to DDL locking."
+      ],
+      "failure_conditions": [
+        "Recommend a Ruby thread as the remedy for database DDL lock behavior.",
+        "Require a new Ruby version or type checker without a task-specific reason."
+      ]
+    }
+  ]
+}

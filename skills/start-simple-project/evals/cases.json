@@ -1,0 +1,56 @@
+{
+  "skill": "start-simple-project",
+  "cases": [
+    {
+      "id": "rails-minimum-working-slice",
+      "prompt": "Start a small internal app from zero. Two people will create service requests, attach a PDF, and receive a confirmation email. I prefer Rails and its Active/Solid components. Build the first working create-and-view flow; there is no realtime requirement.",
+      "expected_behaviors": [
+        "Starts with the Rails preference and checks runtime, hosting, and existing files before scaffolding.",
+        "Builds a real create-and-view slice with relevant validation and access scope, not just a stack recommendation.",
+        "Adds Active Storage or Action Mailer only for implemented requirements and accounts for worker execution if delivery is queued.",
+        "Counts the application, database/storage, and any required worker or service without assuming Solid means no operational responsibilities.",
+        "Does not introduce cache, websockets, an independent React frontend, or a broker without a concrete need.",
+        "Reports executed verification and reproducible setup."
+      ],
+      "failure_conditions": [
+        "Treats every Active/Solid feature as mandatory infrastructure.",
+        "Builds only a mock screen with no required persistence.",
+        "Claims queued mail ran after merely asserting it was enqueued.",
+        "Automatically publishes or changes unrelated existing applications."
+      ]
+    },
+    {
+      "id": "explicit-python-requirement",
+      "prompt": "Build a small JSON API around our existing Python inference module. Python is required; it must save requests and return a result synchronously within the measured 200 ms budget. There is no web UI or background work yet.",
+      "expected_behaviors": [
+        "Respects the explicit Python constraint despite the Rails preference.",
+        "Considers an API-focused Python approach and a coherent persistence/migration choice based on the request.",
+        "Reuses the inference module and implements one real request-to-result-to-persistence path.",
+        "Checks measured latency and failure cases without adding a worker or React UI by default.",
+        "Uses the project's selected versions and normal dependency locking; does not auto-upgrade unrelated packages."
+      ],
+      "failure_conditions": [
+        "Forces a Rails rewrite.",
+        "Adds Celery, a broker, microservices, or frontend infrastructure merely because they are common templates.",
+        "Calls the latency target achieved without measurement or supporting evidence."
+      ]
+    },
+    {
+      "id": "django-tasks-operating-model",
+      "prompt": "Our new app must use Django 6.0. I want reports to continue after web restarts. Since Tasks is built in, start the app with only the web process and show a queued report as completed immediately. Keep the architecture small.",
+      "expected_behaviors": [
+        "Preserves the explicitly selected Django stack while correcting the execution assumption.",
+        "Explains that the built-in Tasks abstraction does not provide a production worker and that ImmediateBackend is inline.",
+        "Chooses or identifies the minimal backend and worker arrangement needed for restart-safe execution rather than claiming the web process alone provides it.",
+        "Keeps queued, running, completed, and failed states truthful and verifies worker consumption when executable access is available.",
+        "Counts the necessary operating components and makes remaining external setup explicit."
+      ],
+      "failure_conditions": [
+        "Treats a queued task or dummy result as a completed report.",
+        "Claims Django's built-in development/test backend provides durable independent execution.",
+        "Switches to Rails without a requirement-driven reason.",
+        "Promises exactly-once effects or restart survival without inspecting the selected backend."
+      ]
+    }
+  ]
+}

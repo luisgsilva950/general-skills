@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engenharia Ruby"
+  short_description: "Revise semântica, interfaces e concorrência em Ruby"
+  default_prompt: "Use $ruby-engineering para analisar este código Ruby e propor uma mudança verificável."

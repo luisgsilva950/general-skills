@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engenharia LangChain e LangGraph"
+  short_description: "Projete agentes, estado e retomada com evidências"
+  default_prompt: "Use $langchain-engineering para revisar este fluxo LangChain ou LangGraph."

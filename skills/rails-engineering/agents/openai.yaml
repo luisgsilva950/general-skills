@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engenharia Rails"
+  short_description: "Evolua Rails com consultas e mudanças verificáveis"
+  default_prompt: "Use $rails-engineering para investigar ou implementar esta mudança em Rails."

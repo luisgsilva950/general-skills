@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engenharia RubyLLM"
+  short_description: "Projete agentes RubyLLM com contratos e evidências"
+  default_prompt: "Use $ruby-llm-engineering para revisar esta integração RubyLLM e verificar seus contratos."

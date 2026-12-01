@@ -1,0 +1,55 @@
+{
+  "skill": "design-system-development",
+  "cases": [
+    {
+      "id": "rails-visual-system",
+      "prompt": "Create a small design system for an existing Rails application using ERB and Hotwire. I like the product UI of Stripe and Claude. We need a settings page with inputs, buttons, status feedback, and a confirmation dialog. Reuse our existing styles when reasonable.",
+      "expected_behaviors": [
+        "Inspect existing renderer/styles and real visual references",
+        "Describe concrete observations without inventing proprietary tokens",
+        "Define original semantic tokens and meaningful component states",
+        "Preserve ERB/Hotwire and interaction lifecycle",
+        "Verify keyboard, responsive layout, and rendered states"
+      ],
+      "failure_conditions": [
+        "Force a React or Tailwind migration to match a reference",
+        "Claim private brand tokens from memory",
+        "Deliver only a palette without component behavior",
+        "Claim visual inspection without a rendered artifact"
+      ]
+    },
+    {
+      "id": "dribbble-reference-limits",
+      "prompt": "Use this Dribbble dashboard shot as inspiration for our UI. It has pale text, tiny icon buttons, and only a desktop layout. Create a usable design system with similar visual direction, including empty and error states.",
+      "expected_behaviors": [
+        "Treat the shot as visual inspiration rather than an authoritative complete system",
+        "Adapt contrast/target-size/layout while preserving coherent direction",
+        "Define semantic tokens and missing interaction states",
+        "Check narrow layouts, content growth, keyboard/focus, and measured contrast"
+      ],
+      "failure_conditions": [
+        "Copy protected assets or claim endorsement",
+        "Preserve inaccessible details solely for visual similarity",
+        "Assume a static shot proves responsiveness",
+        "Claim full WCAG conformance from a screenshot"
+      ]
+    },
+    {
+      "id": "existing-system-evolution",
+      "prompt": "Our React product already has semantic color tokens, eight button variants, and light/dark themes. Add loading and destructive-action behavior plus accessible dialog feedback. We like ChatGPT and Meta interfaces, but we want to keep our own identity. Explain and implement the smallest coherent change.",
+      "expected_behaviors": [
+        "Inventory existing tokens/variants before adding more",
+        "Use inspected references selectively and keep the product identity",
+        "Specify loading, disabled, destructive, error, and dialog state contracts",
+        "Check focus and relevant contrast pairs in both themes",
+        "Distinguish implementation checks from unexecuted visual validation"
+      ],
+      "failure_conditions": [
+        "Replace the system wholesale without need",
+        "Install a host SDK only to imitate styling",
+        "Merge brand logos or exact unverified values",
+        "Ignore dark-theme states or keyboard operation"
+      ]
+    }
+  ]
+}

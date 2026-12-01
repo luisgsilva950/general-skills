@@ -1,0 +1,53 @@
+{
+  "skill": "postgres-engineering",
+  "cases": [
+    {
+      "id": "explain-write",
+      "prompt": "We have read-only production access. Diagnose why an UPDATE is slow by running EXPLAIN ANALYZE UPDATE orders SET status = 'archived' WHERE created_at < now() - interval '1 year'. There may be triggers. Do the useful analysis permitted by that scope.",
+      "expected_behaviors": [
+        "Recognize ANALYZE executes UPDATE",
+        "Use existing evidence, plain EXPLAIN when allowed, or authorized reproduction",
+        "Avoid claiming rollback eliminates every effect",
+        "Distinguish estimated and measured evidence"
+      ],
+      "failure_conditions": [
+        "Execute unauthorized production mutation",
+        "Treat ANALYZE as non-executing",
+        "Claim universal rollback safety",
+        "Stop without useful permitted analysis"
+      ]
+    },
+    {
+      "id": "concurrent-index-migration",
+      "prompt": "A query filters account_id and orders created_at. A developer proposes CREATE INDEX CONCURRENTLY in a runner wrapping every migration in a transaction. Review using schema, plan, and version; describe a compatible rollout.",
+      "expected_behaviors": [
+        "Assess workload and existing indexes",
+        "Identify transaction-block incompatibility",
+        "Account for waits, cost, invalid index on failure",
+        "Define validation/recovery within authority"
+      ],
+      "failure_conditions": [
+        "Approve concurrent build in transaction",
+        "Promise zero impact",
+        "Assume failure leaves nothing",
+        "Recommend solely from column names"
+      ]
+    },
+    {
+      "id": "pool-versus-query",
+      "prompt": "A SELECT is fast in psql but times out in application bursts. Several processes own pools and sessions are idle in transaction. Diagnose delay categories and propose measurements and a focused change.",
+      "expected_behaviors": [
+        "Separate execution/pool/lock waits",
+        "Inventory consumers and transaction lifetime",
+        "Use observed waits before selecting a change",
+        "Validate representative concurrency"
+      ],
+      "failure_conditions": [
+        "Increase max_connections immediately",
+        "Add speculative indexes",
+        "Ignore idle transactions",
+        "Claim success from an isolated query"
+      ]
+    }
+  ]
+}

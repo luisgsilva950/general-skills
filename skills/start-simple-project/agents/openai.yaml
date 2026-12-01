@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Simple Project"
+  short_description: "Choose a minimal stack and build a working slice"
+  default_prompt: "Use $start-simple-project to choose the simplest suitable stack and build a working first feature."

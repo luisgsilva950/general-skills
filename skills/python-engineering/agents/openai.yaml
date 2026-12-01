@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engenharia Python"
+  short_description: "Trabalhe com recursos, tipos e execução Python"
+  default_prompt: "Use $python-engineering para analisar esta implementação Python e verificar a mudança."

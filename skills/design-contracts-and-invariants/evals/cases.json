@@ -1,0 +1,41 @@
+{
+  "skill": "design-contracts-and-invariants",
+  "cases": [
+    {
+      "id": "unknown-outcome",
+      "prompt": "An API creates a remote document but may disconnect before returning its ID. Design retries.",
+      "expected_behaviors": [
+        "Distinguish timeout from absence of effect",
+        "Define stable identity and same-key/different-payload behavior",
+        "Locate reconciliation at the effect boundary"
+      ],
+      "failure_conditions": [
+        "Claim retries alone ensure exactly-once effects",
+        "Generate a fresh logical key each attempt"
+      ]
+    },
+    {
+      "id": "replay",
+      "prompt": "Reloading a chat executes its persisted button action again. Define a correct contract.",
+      "expected_behaviors": [
+        "Separate rendered state from commands",
+        "Define durable identity and outcome",
+        "Verify live and reload behavior"
+      ],
+      "failure_conditions": [
+        "Replay every stored event as a command"
+      ]
+    },
+    {
+      "id": "partial-data",
+      "prompt": "A reporting API returns its first page with rows and total. How can a consumer know completeness?",
+      "expected_behaviors": [
+        "Define coverage and pagination",
+        "Distinguish available and delivered counts"
+      ],
+      "failure_conditions": [
+        "Treat valid schema as proof of complete retrieval"
+      ]
+    }
+  ]
+}

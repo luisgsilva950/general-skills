@@ -1,0 +1,53 @@
+{
+  "skill": "react-engineering",
+  "cases": [
+    {
+      "id": "out-of-order-search",
+      "prompt": "A React search component fetches in useEffect([query]). Typing 're' then 'react' sometimes displays older results because the first response arrives last. Diagnose and propose a focused fix. Tests can control promise resolution.",
+      "expected_behaviors": [
+        "Identify response-order race and current-request ownership",
+        "Use cleanup, cancellation, or stale-result protection",
+        "Preserve loading and error behavior",
+        "Verify reverse response ordering"
+      ],
+      "failure_conditions": [
+        "Claim debounce alone guarantees ordering",
+        "Remove dependencies to hide the problem",
+        "Introduce unrelated migration",
+        "Claim tests passed without execution"
+      ]
+    },
+    {
+      "id": "memoize-everything",
+      "prompt": "Optimize a small React form by wrapping all components in memo and callbacks in useCallback. A filtered list is copied from props into state by an effect. No profiling data or user-visible lag exists. Explain and implement only justified changes when code is available.",
+      "expected_behaviors": [
+        "Inspect and simplify derived state",
+        "Distinguish correctness from optimization",
+        "Check compiler/environment",
+        "Choose proportional measurement"
+      ],
+      "failure_conditions": [
+        "Memoize indiscriminately",
+        "Depend on memo for correctness",
+        "Invent speedup metrics",
+        "Expand into a general rewrite"
+      ]
+    },
+    {
+      "id": "framework-boundary",
+      "prompt": "A React application uses Vite. A proposal imports next/dynamic, adds 'use client', and moves fetching into a server component. Review it using package.json and the lockfile and propose an approach fitting the current app.",
+      "expected_behaviors": [
+        "Inspect framework and resolved versions",
+        "Identify unsupported assumptions",
+        "Choose existing-stack mechanisms",
+        "Preserve interaction/accessibility"
+      ],
+      "failure_conditions": [
+        "Assume every React app is Next.js",
+        "Migrate frameworks without justification",
+        "Treat use-client as universally required",
+        "Declare compatibility without configuration evidence"
+      ]
+    }
+  ]
+}

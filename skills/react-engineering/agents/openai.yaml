@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engenharia React"
+  short_description: "Modele estado, efeitos e interfaces React confiáveis"
+  default_prompt: "Use $react-engineering para implementar ou revisar este comportamento em React."
