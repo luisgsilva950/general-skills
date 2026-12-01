@@ -1,4 +1,4 @@
 interface:
-  display_name: "Segurança de aplicações"
-  short_description: "Revise riscos e controles de segurança por stack"
-  default_prompt: "Use $secure-application-design para revisar os limites de confiança e a segurança desta aplicação."
+  display_name: "Application Security"
+  short_description: "Review security risks and controls across stacks"
+  default_prompt: "Use $secure-application-design to review this application’s trust boundaries and security."

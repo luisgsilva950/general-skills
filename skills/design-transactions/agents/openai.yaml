@@ -1,4 +1,4 @@
 interface:
-  display_name: "Transações e consistência"
-  short_description: "Modele atomicidade, isolamento e efeitos externos"
-  default_prompt: "Use $design-transactions para projetar as transações e a consistência deste fluxo."
+  display_name: "Transactions and Consistency"
+  short_description: "Model atomicity, isolation, and external effects"
+  default_prompt: "Use $design-transactions to design transactions and consistency for this workflow."

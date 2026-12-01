@@ -1,4 +1,4 @@
 interface:
-  display_name: "Engenharia Ruby"
-  short_description: "Revise semântica, interfaces e concorrência em Ruby"
-  default_prompt: "Use $ruby-engineering para analisar este código Ruby e propor uma mudança verificável."
+  display_name: "Ruby Engineering"
+  short_description: "Review Ruby semantics, interfaces, and concurrency"
+  default_prompt: "Use $ruby-engineering to analyze this Ruby code and propose a verifiable change."

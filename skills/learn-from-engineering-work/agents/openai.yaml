@@ -1,4 +1,4 @@
 interface:
-  display_name: "Aprender com o trabalho técnico"
-  short_description: "Transforme feedback em práticas e skills verificadas"
-  default_prompt: "Use $learn-from-engineering-work para extrair aprendizados deste trabalho, verificar evidências e atualizar somente o conhecimento autorizado."
+  display_name: "Learn from Engineering Work"
+  short_description: "Turn feedback into verified practices and skills"
+  default_prompt: "Use $learn-from-engineering-work to extract lessons from this work, verify the evidence, and update only authorized knowledge."

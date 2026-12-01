@@ -1,23 +1,23 @@
 # general-skills
 
-Skills e instruções para desenvolver software com clareza, bons fundamentos e poucos componentes. O objetivo é ajudar um agente a fazer escolhas concretas, implementar, verificar e aprender com evidências.
+Skills and instructions for developing software with clarity, sound fundamentals, and few components. The goal is to help an agent make concrete decisions, implement changes, verify results, and learn from evidence.
 
-**Filosofia central: prefira código direto e alguma duplicação a uma abstração ruim. Crie abstrações quando seu propósito atual estiver claro, sua interface fizer sentido e elas reduzirem o custo de entender ou mudar o sistema.**
+**Core philosophy: prefer straightforward code and some duplication over the wrong abstraction. Create abstractions when their present purpose is clear, their interface makes sense, and they reduce the cost of understanding or changing the system.**
 
-Esta coleção favorece convenções, sistemas integrados, objetos com responsabilidades coerentes e decisões proporcionais ao problema. Rails com os componentes Active* e Solid* é a preferência inicial para aplicações adequadas a essa stack; cada componente precisa atender a uma necessidade. Requisitos, ambiente e decisões explícitas do projeto continuam determinantes.
+This collection favors conventions, integrated systems, objects with coherent responsibilities, and decisions proportional to the problem. Rails with Active* and Solid* components is the initial preference for applications that fit that stack; each component must serve a need. Requirements, environment, and explicit project decisions remain decisive.
 
-## Comece por aqui
+## Start here
 
-1. Leia os [princípios de engenharia](instructions/engineering-principles.md) e adote o trecho relevante nas instruções do seu projeto.
-2. Escolha no catálogo as skills relacionadas à tarefa. O [guia de uso](docs/usage.md) explica composição, instalação e limites de portabilidade.
-3. Para criar um projeto, comece por [start-simple-project](skills/start-simple-project/SKILL.md). Para implementação ou refatoração, combine a skill da stack com [write-simple-code](skills/write-simple-code/SKILL.md).
-4. Ao contribuir, siga [CONTRIBUTING.md](CONTRIBUTING.md) e execute a validação abaixo.
+1. Read the [engineering principles](instructions/engineering-principles.md) and adopt the relevant guidance in your project's instructions.
+2. Choose the skills related to your task from the catalog. The [usage guide](docs/usage.md) explains composition, installation, and portability limits.
+3. To start a project, begin with [start-simple-project](skills/start-simple-project/SKILL.md). For implementation or refactoring, combine the stack's skill with [write-simple-code](skills/write-simple-code/SKILL.md).
+4. When contributing, follow [CONTRIBUTING.md](CONTRIBUTING.md) and run the validation below.
 
-As instruções das skills estão em inglês para reutilização em diferentes ferramentas. A resposta ao usuário deve seguir o idioma da conversa. Os guias deste repositório estão em português.
+All repository artifacts are written in English, including skill instructions, interface metadata, examples, evaluation scenarios, documentation, and templates. Conversational responses may follow the user's language.
 
-### Validar a coleção
+### Validate the collection
 
-Use Python 3.10 ou superior. A única dependência de desenvolvimento é o parser YAML indicado em [requirements-dev.txt](requirements-dev.txt):
+Use Python 3.10 or later. The only development dependency is the YAML parser listed in [requirements-dev.txt](requirements-dev.txt):
 
 ```bash
 python3 -m venv .venv
@@ -25,72 +25,75 @@ python3 -m venv .venv
 .venv/bin/python scripts/validate.py
 ```
 
-O comando valida a estrutura dos arquivos e dos cenários. Ele não executa avaliações com modelos nem comprova os comportamentos descritos pelas skills.
+The command validates file and scenario structure. It does not run model evaluations or prove the application behavior described by the skills.
 
-## Catálogo
+## Catalog
 
-### Código e formas de pensar
+### Code and reasoning
 
-| Skill | Quando usar | Resultado esperado |
+| Skill | When to use it | Expected outcome |
 | --- | --- | --- |
-| [write-simple-code](skills/write-simple-code/SKILL.md) | Implementação, refatoração, revisão de POO e decisões sobre abstrações | Código legível, responsabilidade explícita e abstrações justificadas pelo problema atual |
-| [investigate-causality](skills/investigate-causality/SKILL.md) | Bugs, regressões, lentidão ou comportamento inesperado | Hipóteses comparadas com evidências e um experimento que distingue as causas possíveis |
-| [design-contracts-and-invariants](skills/design-contracts-and-invariants/SKILL.md) | APIs, componentes, estados, integrações e concorrência | Contratos com dono, invariantes, erros e comportamento de compatibilidade definidos |
-| [compare-technical-options](skills/compare-technical-options/SKILL.md) | Escolha de arquitetura, biblioteca, protocolo ou novo componente | Decisão explicável por requisitos, custo operacional e evidências relevantes |
-| [learn-from-engineering-work](skills/learn-from-engineering-work/SKILL.md) | Aprender um tema ou transformar correções em conhecimento reutilizável | Lições verificáveis, com escopo, fonte e condições para revisão |
+| [write-simple-code](skills/write-simple-code/SKILL.md) | Implementation, refactoring, OOP reviews, and abstraction decisions | Readable code, explicit responsibilities, and abstractions justified by the current problem |
+| [investigate-causality](skills/investigate-causality/SKILL.md) | Bugs, regressions, slowness, or unexpected behavior | Hypotheses compared against evidence and an experiment that distinguishes plausible causes |
+| [design-contracts-and-invariants](skills/design-contracts-and-invariants/SKILL.md) | APIs, components, state, integrations, and concurrency | Contracts with defined ownership, invariants, errors, and compatibility behavior |
+| [compare-technical-options](skills/compare-technical-options/SKILL.md) | Choosing an architecture, library, protocol, or new component | A decision explained through requirements, operating cost, and relevant evidence |
+| [learn-from-engineering-work](skills/learn-from-engineering-work/SKILL.md) | Learning a topic or turning corrections into reusable knowledge | Verifiable lessons with scope, sources, and conditions for revision |
 
-### Arquitetura, produto e segurança
+### Architecture, product, security, and operations
 
-| Skill | Quando usar | Resultado esperado |
+| Skill | When to use it | Expected outcome |
 | --- | --- | --- |
-| [start-simple-project](skills/start-simple-project/SKILL.md) | Projeto do zero, MVP ou redução de infraestrutura inicial | Menor stack suficiente e primeira funcionalidade utilizável |
-| [design-transactions](skills/design-transactions/SKILL.md) | Atomicidade, isolamento, locks e efeitos após commit | Limite transacional real e estratégia explícita para falhas e concorrência |
-| [design-queues-and-jobs](skills/design-queues-and-jobs/SKILL.md) | Jobs, filas, retries, duplicatas e recuperação | Contratos de entrega e processamento, tecnologia proporcional e operação recuperável |
-| [secure-application-design](skills/secure-application-design/SKILL.md) | Autenticação, autorização, entrada não confiável e integração com ferramentas | Fronteiras de segurança verificadas com achados e limitações claros |
-| [design-system-development](skills/design-system-development/SKILL.md) | Tokens, componentes, estados, acessibilidade e consistência visual | Sistema visual original, implementável na stack existente e validado em telas reais |
+| [start-simple-project](skills/start-simple-project/SKILL.md) | A new project, an MVP, or a smaller initial infrastructure | The smallest sufficient stack and a usable first feature |
+| [design-transactions](skills/design-transactions/SKILL.md) | Atomicity, isolation, locks, and effects after commit | The actual transaction boundary and an explicit failure and concurrency strategy |
+| [design-queues-and-jobs](skills/design-queues-and-jobs/SKILL.md) | Jobs, queues, retries, duplicates, and recovery | Delivery and processing contracts, proportionate technology, and recoverable operations |
+| [secure-application-design](skills/secure-application-design/SKILL.md) | Authentication, authorization, untrusted input, and tool integration | Verified security boundaries with clear findings and limitations |
+| [design-system-development](skills/design-system-development/SKILL.md) | Tokens, components, states, accessibility, and visual consistency | An original visual system that fits the existing stack and is validated on real screens |
+| [troubleshoot-container-workloads](skills/troubleshoot-container-workloads/SKILL.md) | Docker or Kubernetes failures, resource pressure, and application optimization using metrics | Evidence-based diagnosis and a focused change to the application, container, or cluster |
 
-### Tecnologias
+### Technologies
 
-| Skill | Foco |
+| Skill | Focus |
 | --- | --- |
-| [rails-engineering](skills/rails-engineering/SKILL.md) | Active Record, consultas, constraints, transações, migrações, callbacks e jobs |
-| [ruby-engineering](skills/ruby-engineering/SKILL.md) | Contratos de métodos, mutação, erros, recursos, gems e concorrência |
-| [react-engineering](skills/react-engineering/SKILL.md) | Estado, efeitos, requisições, composição, renderização e desempenho medido |
-| [postgres-engineering](skills/postgres-engineering/SKILL.md) | SQL, planos, índices, locks, isolamento, migrações e conexões |
-| [python-engineering](skills/python-engineering/SKILL.md) | Ambiente, pacotes, imports, tipos, recursos e código assíncrono |
-| [langchain-engineering](skills/langchain-engineering/SKILL.md) | LangChain/LangGraph, ferramentas, estado, persistência, interrupções e replay |
-| [ruby-llm-engineering](skills/ruby-llm-engineering/SKILL.md) | RubyLLM, provedores, ferramentas, streaming, contexto, persistência e avaliação |
+| [rails-engineering](skills/rails-engineering/SKILL.md) | Active Record, queries, constraints, transactions, migrations, callbacks, and jobs |
+| [ruby-engineering](skills/ruby-engineering/SKILL.md) | Method contracts, mutation, errors, resources, gems, and concurrency |
+| [react-engineering](skills/react-engineering/SKILL.md) | State, effects, requests, composition, rendering, and measured performance |
+| [postgres-engineering](skills/postgres-engineering/SKILL.md) | SQL, plans, indexes, locks, isolation, migrations, and connections |
+| [python-engineering](skills/python-engineering/SKILL.md) | Environments, packages, imports, types, resources, and asynchronous code |
+| [langchain-engineering](skills/langchain-engineering/SKILL.md) | LangChain/LangGraph, tools, state, persistence, interruptions, and replay |
+| [ruby-llm-engineering](skills/ruby-llm-engineering/SKILL.md) | RubyLLM, providers, tools, streaming, context, persistence, and evaluation |
 
-## O que existe em cada skill
+## What each skill contains
 
-| Caminho | Função |
+| Path | Purpose |
 | --- | --- |
-| `skills/<nome>/SKILL.md` | Gatilhos de uso e procedimento principal |
-| `skills/<nome>/references/` | Detalhes, exemplos, tradeoffs e fontes para leitura sob demanda |
-| `skills/<nome>/evals/cases.json` | Cenários com comportamento esperado e condições de falha |
-| `skills/<nome>/agents/openai.yaml` | Metadados opcionais para clientes que reconheçam esse formato |
+| `skills/<name>/SKILL.md` | Activation criteria and the main procedure |
+| `skills/<name>/references/` | Details, examples, tradeoffs, and sources to read as needed |
+| `skills/<name>/evals/cases.json` | Scenarios with expected behavior and failure conditions |
+| `skills/<name>/agents/openai.yaml` | Optional metadata for clients that recognize this format |
 
-O núcleo usa o formato [Agent Skills](https://agentskills.io/specification). A descoberta e a ativação dependem do cliente. Clonar este repositório não instala todas as skills automaticamente, e os arquivos de avaliação não executam testes de modelos por conta própria.
+The core follows the [Agent Skills](https://agentskills.io/specification) format. Discovery and activation depend on the client. Cloning this repository does not automatically install every skill, and evaluation files do not execute model tests on their own.
 
-## Instruções e harness
+## Instructions and harness
 
-| Caminho | Função |
+| Path | Purpose |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | Orientação para agentes que trabalham neste repositório |
-| [instructions/engineering-principles.md](instructions/engineering-principles.md) | Filosofia reutilizável de código, arquitetura e verificação |
-| [docs/usage.md](docs/usage.md) | Como adotar e combinar as skills sem carregar tudo na conversa |
-| [docs/harness.md](docs/harness.md) | Como organizar contexto, permissões, ferramentas, progresso e aprendizado |
-| [docs/evaluations.md](docs/evaluations.md) | Como distinguir validação estrutural de avaliação comportamental |
-| [templates/decision-record.md](templates/decision-record.md) | Registro curto para decisões que merecem ser preservadas |
-| [templates/learning-note.md](templates/learning-note.md) | Registro de uma lição com evidência e escopo |
-| [scripts/validate.py](scripts/validate.py) | Validação local da estrutura e dos arquivos da coleção |
+| [AGENTS.md](AGENTS.md) | Guidance for agents working in this repository |
+| [instructions/engineering-principles.md](instructions/engineering-principles.md) | Reusable principles for code, architecture, and verification |
+| [docs/usage.md](docs/usage.md) | How to adopt and combine skills without loading the entire collection |
+| [docs/harness.md](docs/harness.md) | How to organize context, permissions, tools, progress, and learning |
+| [docs/evaluations.md](docs/evaluations.md) | How to distinguish structural validation from behavioral evaluation |
+| [templates/decision-record.md](templates/decision-record.md) | A short record for decisions worth preserving |
+| [templates/learning-note.md](templates/learning-note.md) | A lesson recorded with evidence and scope |
+| [scripts/validate.py](scripts/validate.py) | Local validation of the collection's structure and files |
 
-O harness proposto começa com instruções claras, contexto do projeto, ferramentas existentes e verificações específicas. Adicione automação, memória persistente ou múltiplos agentes quando isso resolver um problema observado. Não é necessário criar um framework próprio para utilizar esta coleção.
+The proposed harness starts with clear instructions, project context, existing tools, and focused checks. Add automation, persistent memory, or multiple agents when they solve an observed problem. Using this collection does not require building an agent framework.
 
-## Referências e manutenção
+## References and maintenance
 
-Cada skill aponta para as fontes que sustentam suas orientações. APIs dependentes de versão precisam ser conferidas no projeto e na documentação correspondente. As referências de design são inspiração para análise; elas não constituem especificações oficiais completas dos produtos citados.
+Each skill links to the sources supporting its guidance. Version-dependent APIs must be checked against the project and matching documentation. Design references are material for analysis; they are not complete official specifications for every product mentioned.
 
-A filosofia de simplicidade reúne preferências deste repositório e aprendizados de [Sandi Metz](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction) e da [Rails Doctrine, de DHH](https://rubyonrails.org/doctrine). Os autores não são tratados como uma doutrina única. O detalhamento das decisões está nos [princípios](instructions/engineering-principles.md) e na skill [write-simple-code](skills/write-simple-code/SKILL.md).
+The [source quality guide](docs/source-quality.md) explains source provenance, version applicability, original synthesis, and the separation between authoring and evaluation evidence.
 
-Os cenários e verificações devem evoluir com falhas reais e requisitos novos. Uma revisão de documentação ou um resultado positivo em um cenário é evidência limitada; não é garantia universal de correção.
+The simplicity philosophy combines this repository's preferences with ideas from [Sandi Metz](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction) and [DHH's Rails Doctrine](https://rubyonrails.org/doctrine). The authors are not treated as one doctrine. The reasoning is explained in the [principles](instructions/engineering-principles.md) and the [write-simple-code](skills/write-simple-code/SKILL.md) skill.
+
+Scenarios and checks should evolve with real failures and new requirements. A documentation review or a successful result in one scenario provides limited evidence; it is not a universal guarantee of correctness.

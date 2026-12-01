@@ -1,27 +1,27 @@
-# Registro de aprendizado
+# Learning note
 
-Use este modelo quando uma descoberta merecer sobreviver à tarefa. Não é obrigatório criar uma nota para toda alteração.
+Use this template when a finding deserves to outlive the task. A note is not required for every change.
 
-## Lição proposta
+## Proposed lesson
 
-Escreva a orientação em termos concretos e indique em que situação ela se aplica.
+Write the guidance in concrete terms and identify the situation in which it applies.
 
-## Evidência
+## Evidence
 
-Registre o problema observado, a explicação inicial, o que foi testado e o resultado. Inclua data, versão ou ambiente quando isso afetar a conclusão. Ligue fontes primárias e artefatos verificáveis.
+Record the observed problem, initial explanation, what was tested, and the result. Include the date, version, or environment when it affects the conclusion. Link primary sources and verifiable artifacts.
 
-## Limites e contraexemplo
+## Limits and counterexample
 
-Explique o que a evidência não demonstra. Descreva uma situação plausível em que a lição não se aplica ou exigiria outra decisão.
+Explain what the evidence does not establish. Describe a plausible situation in which the lesson does not apply or would require a different decision.
 
-## Escopo e destino
+## Scope and destination
 
-Classifique como conhecimento da tarefa, do projeto, de uma tecnologia ou preferência geral explícita. Escolha o arquivo autorizado que deve receber a mudança. Preserve informações privadas fora da coleção compartilhada.
+Classify the knowledge as task-specific, project-specific, technology-specific, or an explicit general preference. Choose the authorized file that should receive the change. Keep private information outside the shared collection.
 
-## Mudança proposta e verificação
+## Proposed change and verification
 
-Descreva a menor alteração de instrução ou referência que evita repetir a falha. Escolha um caso novo que possa contestar a regra; evite apenas repetir o exemplo usado para escrevê-la.
+Describe the smallest instruction or reference change that prevents repeating the failure. Choose a new case that could challenge the rule; avoid merely repeating the example used to write it.
 
-## Resultado e revisão
+## Outcome and revision
 
-Registre se a mudança foi aplicada, como foi verificada e quais limitações permaneceram. Indique que evidência futura justificaria revisar ou remover a orientação.
+Record whether the change was applied, how it was verified, and which limitations remain. Identify future evidence that would justify revising or removing the guidance.

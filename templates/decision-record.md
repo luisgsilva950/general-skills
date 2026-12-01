@@ -1,27 +1,27 @@
-# Registro de decisão
+# Decision record
 
-Use este modelo quando uma escolha tiver consequências duradouras ou quando seu motivo provavelmente precisar ser recuperado. Remova seções desnecessárias; uma mudança trivial pode ser explicada no próprio PR.
+Use this template when a choice has lasting consequences or its rationale is likely to be needed later. Remove unnecessary sections; a trivial change can be explained in the pull request itself.
 
-## Decisão e estado
+## Decision and status
 
-Descreva a escolha em uma frase. Registre a data, o responsável e se a decisão está proposta, aceita, substituída ou revertida.
+Describe the choice in one sentence. Record the date, owner, and whether the decision is proposed, accepted, superseded, or reversed.
 
-## Problema e restrições
+## Problem and constraints
 
-Explique o comportamento necessário, o contexto existente e as restrições que realmente mudam a solução. Separe fatos verificados de suposições.
+Explain the required behavior, existing context, and constraints that materially change the solution. Separate verified facts from assumptions.
 
-## Opções consideradas
+## Options considered
 
-Inclua a opção de manter o desenho atual ou resolver o problema de forma mais direta. Compare apenas alternativas plausíveis pelos mesmos critérios relevantes: adequação, custo de implementação e operação, compatibilidade e reversibilidade.
+Include keeping the current design or solving the problem more directly. Compare only plausible alternatives using the same relevant criteria: fit, implementation and operating cost, compatibility, and reversibility.
 
-## Motivo da escolha
+## Reason for the choice
 
-Explique que evidência favorece a opção escolhida. Se houver uma abstração ou componente novo, descreva seu propósito atual, seu contrato e a complexidade que ele elimina.
+Explain which evidence supports the chosen option. For a new abstraction or component, describe its present purpose, contract, and the complexity it removes.
 
-## Consequências
+## Consequences
 
-Registre ganhos, custos, limitações e quem opera ou mantém o que foi introduzido. Indique as condições que fariam a decisão ser revista.
+Record benefits, costs, limitations, and who operates or maintains what has been introduced. Identify the conditions that would prompt reconsideration.
 
-## Verificação e reversão
+## Verification and reversal
 
-Descreva o que foi verificado, o que falta verificar e como desfazer ou substituir a escolha. Vincule os artefatos relevantes, preservando dados privados no projeto correspondente.
+Describe what was verified, what remains to be checked, and how to reverse or replace the choice. Link relevant artifacts while preserving private data in the corresponding project.

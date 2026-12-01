@@ -1,4 +1,4 @@
 interface:
-  display_name: "Engenharia Rails"
-  short_description: "Evolua Rails com consultas e mudanças verificáveis"
-  default_prompt: "Use $rails-engineering para investigar ou implementar esta mudança em Rails."
+  display_name: "Rails Engineering"
+  short_description: "Improve Rails queries and verify application changes"
+  default_prompt: "Use $rails-engineering to investigate or implement this Rails change."

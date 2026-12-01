@@ -1,4 +1,4 @@
 interface:
-  display_name: "Contratos e invariantes"
-  short_description: "Defina contratos, estados e propriedades essenciais"
-  default_prompt: "Use $design-contracts-and-invariants para revisar os contratos e invariantes desta mudança."
+  display_name: "Contracts and Invariants"
+  short_description: "Define contracts, states, and essential properties"
+  default_prompt: "Use $design-contracts-and-invariants to review the contracts and invariants of this change."

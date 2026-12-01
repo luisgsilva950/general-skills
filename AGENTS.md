@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-Maintain a portable collection of practical engineering skills and reusable instructions. Keep technology knowledge separate from private project context. Respond in the user's language.
+Maintain a portable collection of practical engineering skills and reusable instructions. Keep technology knowledge separate from private project context. Conversational responses may follow the user's language. Keep all repository artifacts in English, including documentation, instructions, interface metadata, examples, evaluation prompts and criteria, templates, code comments, and pull request descriptions.
 
 This file governs work in this repository when the client recognizes `AGENTS.md`. It does not configure unrelated projects or change the client's instruction hierarchy or permissions. For another project, deliberately adopt and adapt [engineering principles](instructions/engineering-principles.md) in that project's instruction mechanism.
 

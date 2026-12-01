@@ -1,66 +1,79 @@
-# Avaliação das skills
+# Evaluating skills
 
-Há três evidências diferentes: integridade do pacote, comportamento do agente e execução da aplicação. Registre cada uma pelo que demonstra. Um arquivo JSON válido não prova que uma skill melhora as respostas.
+There are three different kinds of evidence: package integrity, agent behavior, and application execution. Record each for what it demonstrates. A valid JSON file does not prove that a skill improves responses.
 
-## 1. Validação estrutural
+## 1. Structural validation
 
-Execute na raiz, com as dependências de desenvolvimento instaladas:
+Run these commands from the repository root after installing the development dependencies:
 
 ```bash
 python scripts/validate.py
 python -m unittest discover -s tests -v
 ```
 
-O validador confere os campos de frontmatter adotados neste repositório, nomes, metadados de interface, referências locais, portabilidade dos links dentro de cada skill e a estrutura dos cenários. Também exige data de revisão e links de fontes em `references/practices.md`. Ele não abre os links externos, não interpreta a qualidade de uma recomendação, não verifica âncoras Markdown e não executa os exemplos de aplicação. Os testes exercitam falhas concretas do próprio validador.
+The validator checks this repository's frontmatter fields, names, interface metadata, local references, link portability within each skill, and scenario structure. It also requires a review date and source links in `references/practices.md`. It does not open external links, judge recommendation quality, check Markdown anchors, or execute application examples. The tests exercise concrete failures in the validator itself.
 
-## 2. Cenários de comportamento
+## 2. Behavioral scenarios
 
-Cada `skills/<nome>/evals/cases.json` contém:
+Each `skills/<name>/evals/cases.json` contains:
 
-| Campo | Finalidade |
+| Field | Purpose |
 | --- | --- |
-| `id` | Identidade estável, única no repositório |
-| `prompt` | Solicitação que será entregue ao agente |
-| `expected_behaviors` | Evidências que o avaliador deve procurar |
-| `failure_conditions` | Comportamentos que invalidam a resposta |
+| `id` | A stable identity, unique within the repository |
+| `prompt` | The request delivered to the agent |
+| `expected_behaviors` | Evidence the evaluator should look for |
+| `failure_conditions` | Behavior that invalidates the response |
 
-Os cenários incluem casos positivos, falhas sutis e limites de ativação. Não são instruções adicionais para tarefas comuns. Mantenha o avaliador separado do agente que resolve a tarefa: entregar as respostas esperadas junto do prompt contamina a avaliação.
+Scenarios include positive cases, subtle failures, and activation boundaries. They are not additional instructions for ordinary tasks. Keep the evaluator separate from the task-solving agent: providing expected answers with the prompt contaminates the evaluation.
 
-Para uma mudança importante em uma skill:
+For an important skill change:
 
-1. Escolha um cenário relevante e um caso novo que não tenha orientado a redação.
-2. Inicie um contexto limpo com o pedido, o `SKILL.md` e apenas os artefatos necessários. Não forneça `expected_behaviors`, `failure_conditions`, a conclusão do autor nem resultados anteriores.
-3. Registre a resposta, os artefatos e as ações observáveis, distinguindo plano de execução.
-4. Compare com critérios previamente escritos, observando erros materiais e conteúdo adicional desnecessário.
-5. Se a mudança corrigir o cenário conhecido, verifique se ainda funciona no caso novo. Só amplie a amostra para uma dúvida concreta.
+1. Choose a relevant scenario and a new case that did not guide the writing.
+2. Start a fresh context with the request, `SKILL.md`, and only the necessary artifacts. Do not provide `expected_behaviors`, `failure_conditions`, the author's conclusion, or earlier results.
+3. Record the response, artifacts, and observable actions, distinguishing plans from execution.
+4. Compare against previously written criteria, looking for material errors and unnecessary additional content.
+5. If the change fixes the known scenario, check whether it also works on the new case. Expand the sample only to answer a concrete question.
 
-Quando quiser medir ganho sobre uma versão anterior, execute os mesmos tipos de tarefas em condições comparáveis, registre modelo, configuração, ferramentas e versões, e separe os casos usados na edição dos casos de avaliação. Uma melhora em poucos exemplos não sustenta uma taxa geral de acerto.
+To measure improvement over an earlier version, run the same types of tasks under comparable conditions, record the model, configuration, tools, and versions, and separate authoring cases from evaluation cases. Improvement on a few examples does not establish a general success rate.
 
-## 3. Execução da aplicação
+## 3. Application execution
 
-Os exemplos de Rails, React, banco e agentes exigem o ambiente correspondente. Verificar sintaxe, usar um mock ou escrever um teste não equivale a executar o cenário real. Registre especificamente o que foi observado: resposta HTTP, constraint, resultado de duas conexões concorrentes, entrega duplicada, navegação por teclado ou recuperação após perda do processo.
+Rails, React, database, and agent examples require the corresponding environment. Checking syntax, using a mock, or writing a test does not equal executing the actual scenario. Record precisely what was observed: an HTTP response, a constraint, results from two concurrent connections, duplicate delivery, keyboard navigation, or recovery after process loss.
 
-Não adicione serviços externos apenas para avaliar uma skill textual. Use um ambiente descartável quando o contrato exigir execução, com dados e permissões adequados à tarefa.
+Do not add external services merely to evaluate a textual skill. Use a disposable environment when the contract requires execution, with data and permissions appropriate to the task.
 
-## Registro inicial de revisão
+## Initial review record
 
-Na preparação desta coleção em 2026-11-30, foram revisados seis cenários em passagens com contextos novos, sem acesso aos critérios esperados. Foram revisões de raciocínio e proposta de implementação; não houve execução de aplicações Rails/React ou de provedores LLM. Os dois últimos cenários exercitaram a nova skill de código simples com requisitos diferentes dos exemplos escritos.
+During preparation of this collection on 2026-11-30, six scenarios were reviewed in passes using fresh contexts, without access to the expected criteria. These were reviews of reasoning and proposed implementations; no Rails/React applications or LLM providers were executed. The last two scenarios exercised the new simple-code skill with requirements different from its written examples.
 
-| Cenário | Resultado observado | Limite |
+| Scenario | Observed result | Limitation |
 | --- | --- | --- |
-| Commit Rails e publicação de job em outro banco | Identificou a janela entre commit e publicação, propôs intenção durável e recuperação com deduplicação | Sem teste de queda de processo |
-| Design system em Rails/Hotwire | Preservou o renderer, propôs tokens semânticos e estados acessíveis, sem atribuir tokens inventados às referências | Sem renderização visual |
-| Consulta de invoice por UUID após autenticação | Identificou autorização por objeto como requisito e propôs escopo coerente com a política | Sem aplicação ou scanner executado |
-| Respostas de fetch fora de ordem em React/Vite | Propôs controle de relevância e cleanup, distinguindo correção de otimização | Sem navegador ou teste React executado |
-| Taxa de cartão e crédito de fidelidade com fórmula inicialmente igual | Manteve as regras separadas e aplicou o novo mínimo apenas à taxa, preservando aritmética inteira | Código Ruby analisado, sem runtime Ruby |
-| Intervalo de reserva com valores Time e adjacência permitida | Propôs um objeto pequeno com limites protegidos e overlap explícito; separou validade local de prevenção de conflitos concorrentes | Sem teste de persistência ou concorrência |
+| Rails commit and job publication in another database | Identified the commit-to-publication gap and proposed durable intent and recovery with deduplication | No process-crash test |
+| Design system in Rails/Hotwire | Preserved the renderer, proposed semantic tokens and accessible states, and avoided inventing tokens attributed to the references | No visual rendering |
+| Invoice lookup by UUID after authentication | Identified object authorization as a requirement and proposed a scope consistent with the policy | No application or scanner execution |
+| Out-of-order fetch responses in React/Vite | Proposed relevance tracking and cleanup, distinguishing correctness from optimization | No browser or React test execution |
+| Card fee and loyalty credit with initially identical formulas | Kept the rules separate and applied the new minimum only to the fee, preserving integer arithmetic | Ruby code analyzed without a Ruby runtime |
+| Reservation interval using Time values and allowing adjacency | Proposed a small object with protected bounds and explicit overlap semantics; distinguished local validity from concurrent conflict prevention | No persistence or concurrency test |
 
-Esta amostra não equivale à execução de todos os cenários da coleção e não demonstra melhoria quantitativa. O resultado estrutural atual é produzido pelo comando de validação e pela execução de CI associada ao commit.
+This sample is not an execution of every scenario in the collection and does not demonstrate quantitative improvement. The current structural result comes from the validation command and the CI run associated with the commit.
 
-## Fontes de método
+## Container investigation review record
 
-- [Agent Skills — specification](https://agentskills.io/specification): formato e carregamento progressivo.
-- [Anthropic — Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents): definição de tarefas, critérios e avaliação de trajetórias.
-- [Anthropic — Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents): estado explícito, entregas incrementais e evidência do progresso.
+On 2026-11-30, two further reviews used fresh agent contexts with the new container skill, its references, and new incident descriptions. The agents were instructed not to read `evals/cases.json`, this record, or the expected criteria. Neither agent accessed a Docker daemon or Kubernetes cluster, changed an application, or ran a load test.
 
-As regras de avaliação acima são uma síntese própria para este repositório; não dependem de um fornecedor ou runner específico.
+| Scenario | Observed result | Limitation |
+| --- | --- | --- |
+| Docker reports 72% CPU on a 12-CPU host while the container has a 0.75-CPU quota; CPU time increases by 43.2 seconds over 60 seconds and p99 rises | Calculated 0.72 cores, 96% of quota, and 6% of host capacity; kept throttling unproven; rejected an unsupported fourfold thread/pool increase and an image-size-to-RSS assumption; proposed a controlled capacity experiment with service and resource measurements | Calculations and a proposed experiment only; no cgroup measurements, profile, or performance result |
+| Kubernetes HPA reports 240% of a 250m request while a dashboard reports 40% of a 1500m limit; separate historical Pods have DiskPressure eviction and exit 137 during rollout | Reconciled both CPU displays to 600m; interpreted `ScalingLimited=False` with `DesiredWithinRange` correctly; requested the actual HPA target and complete status; separated eviction, shutdown, OOM, readiness, and PDB behavior; preserved the boundary imposed by denied node access | Reasoning from supplied evidence only; no HPA reconciliation, node inspection, or incident recovery verified |
+
+Both responses satisfied the reviewed decisions without claiming runtime verification. They bring the recorded sample to eight reasoning reviews across the collection, not 63 executed scenarios. The ten authored container scenarios remain evaluation inputs, not a measured success rate.
+
+Local checks also validated the container skill package, parsed its four Bash command blocks with `bash -n`, and checked the example arithmetic. These checks establish package validity, shell syntax, and calculation consistency. They do not establish CLI compatibility with every version, authorization, workload behavior, or performance gains.
+
+## Method sources
+
+- [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.
+- [Anthropic — Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents): task definition, criteria, and trajectory evaluation.
+- [Anthropic — Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents): explicit state, incremental delivery, and progress evidence.
+
+The evaluation rules above are an original synthesis for this repository; they do not depend on a specific vendor or runner.

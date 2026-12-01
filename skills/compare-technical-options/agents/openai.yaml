@@ -1,4 +1,4 @@
 interface:
-  display_name: "Decisões técnicas"
-  short_description: "Compare alternativas, riscos e reversibilidade"
-  default_prompt: "Use $compare-technical-options para comparar as alternativas técnicas e recomendar uma solução."
+  display_name: "Technical Decisions"
+  short_description: "Compare alternatives, risks, and reversibility"
+  default_prompt: "Use $compare-technical-options to compare technical alternatives and recommend a solution."

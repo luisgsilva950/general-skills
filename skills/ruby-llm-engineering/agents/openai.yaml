@@ -1,4 +1,4 @@
 interface:
-  display_name: "Engenharia RubyLLM"
-  short_description: "Projete agentes RubyLLM com contratos e evidências"
-  default_prompt: "Use $ruby-llm-engineering para revisar esta integração RubyLLM e verificar seus contratos."
+  display_name: "RubyLLM Engineering"
+  short_description: "Design RubyLLM agents with contracts and evidence"
+  default_prompt: "Use $ruby-llm-engineering to review this RubyLLM integration and verify its contracts."

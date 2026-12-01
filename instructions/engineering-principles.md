@@ -1,113 +1,113 @@
-# Princípios de engenharia
+# Engineering principles
 
-Este documento contém as preferências reutilizáveis da coleção. Adote-o deliberadamente nas instruções dos projetos em que ele fizer sentido. Sua presença neste repositório não altera configurações globais de clientes de IA.
+This document contains the collection's reusable preferences. Adopt it deliberately in project instructions where it makes sense. Its presence in this repository does not change AI clients' global settings.
 
-## 1. Código simples é uma decisão sobre custo de entendimento
+## 1. Simple code reduces the cost of understanding
 
-Prefira código que possa ser lido, explicado, testado e alterado com poucas suposições. Avalie o caminho completo de uma operação: quantos conceitos precisam ser conhecidos, quantas interfaces atravessa, onde vivem suas regras e quantos lugares precisam mudar juntos.
+Prefer code that can be read, explained, tested, and changed with few assumptions. Examine the full path of an operation: how many concepts a reader must know, how many interfaces it crosses, where its rules live, and how many places must change together.
 
-Uma função maior pode ser mais clara que cinco classes de encaminhamento. Um objeto pequeno pode ser mais simples que uma função cheia de parâmetros que representam estados incompatíveis. A quantidade de linhas, arquivos ou métodos é apenas um sinal; a responsabilidade e o comportamento determinam a decisão.
+A longer function can be clearer than five forwarding classes. A small object can be simpler than a function whose many parameters represent incompatible states. The number of lines, files, or methods is only a signal; responsibility and behavior determine the decision.
 
-Não confunda simplicidade com omitir tratamento de falhas necessário, validação de domínio, autorização ou durabilidade. O objetivo é remover a complexidade que não contribui para os requisitos.
+Do not confuse simplicity with omitting necessary failure handling, domain validation, authorization, or durability. Remove complexity that does not contribute to the requirements.
 
-## 2. Duplicação é preferível a uma abstração de propósito incerto
+## 2. Prefer duplication over an abstraction with an unclear purpose
 
-Quando trechos semelhantes expressarem regras diferentes, mantenha-os separados. Evite uma função genérica que precise perguntar repetidamente “qual chamador sou eu?” para decidir o comportamento.
+Keep similar code separate when it expresses different rules. Avoid a generic function that repeatedly needs to ask which caller it is serving to decide its behavior.
 
-Antes de extrair uma abstração, consiga explicar:
+Before extracting an abstraction, be able to explain:
 
-1. **Propósito:** qual conceito, regra, invariante ou fronteira ela representa agora?
-2. **Contrato:** o que seus consumidores podem esperar, incluindo limites e falhas?
-3. **Coesão:** por que essas partes devem mudar juntas?
-4. **Ganho:** qual acoplamento, repetição de conhecimento ou risco concreto ela remove?
-5. **Custo:** que indireção, configuração ou conhecimento novo ela exige?
+1. **Purpose:** which concept, rule, invariant, or boundary does it represent now?
+2. **Contract:** what can consumers expect, including limits and failures?
+3. **Cohesion:** why should these parts change together?
+4. **Benefit:** which coupling, duplicated knowledge, or concrete risk does it remove?
+5. **Cost:** what indirection, configuration, or new knowledge does it require?
 
-Se o propósito não estiver claro, mantenha a implementação direta. Isso não exige certeza sobre todo requisito futuro; exige clareza sobre a responsabilidade atual.
+If the purpose is unclear, keep the implementation direct. This does not require certainty about every future requirement; it requires clarity about the current responsibility.
 
-Não aplique uma contagem automática de ocorrências. Três blocos semelhantes podem representar conceitos distintos. Uma única ocorrência pode justificar um objeto que protege uma invariante importante. Diferencie repetir sintaxe de espalhar uma mesma regra que precisa permanecer consistente.
+Do not apply an automatic occurrence count. Three similar blocks may represent different concepts. A single occurrence may justify an object that protects an important invariant. Distinguish repeated syntax from scattering one rule that must remain consistent.
 
-## 3. Busque abstrações que expliquem o domínio
+## 3. Seek abstractions that explain the domain
 
-Uma abstração útil permite falar de uma operação ou conceito sem conhecer detalhes que não importam ao consumidor. Prefira nomes específicos do domínio e interfaces pequenas. “Reserva”, “Intervalo” e “Política de cancelamento” podem revelar responsabilidades; nomes como “Manager” ou “BaseService” precisam de justificativa adicional porque dizem pouco sozinhos.
+A useful abstraction lets consumers talk about an operation or concept without knowing details irrelevant to them. Prefer domain-specific names and small interfaces. “Reservation,” “Interval,” and “CancellationPolicy” can reveal responsibilities; names such as “Manager” or “BaseService” need further justification because they say little on their own.
 
-| Situação presente | Forma simples a considerar | Evidência de que a extração ajuda |
+| Current situation | Simple form to consider | Evidence that extraction helps |
 | --- | --- | --- |
-| Um trecho local dificulta ler uma operação | Método privado ou função nomeada | O nome comunica uma etapa real sem esconder efeitos essenciais |
-| Dados e regras definem um valor válido | Objeto de valor | Construção e operações preservam uma invariante coerente |
-| Um objeto já é dono do estado e das regras | Comportamento no próprio objeto | Consumidores deixam de reconstruir a regra por fora |
-| Vários objetos participam de um caso de uso | Colaborador de coordenação, se necessário | A sequência possui um dono claro e seu limite transacional fica explícito |
-| Uma integração externa tem contrato instável ou distinto | Adaptador pequeno | Tradução, erros e limites externos ficam concentrados |
-| Variantes reais respondem à mesma pergunta | Composição ou polimorfismo limitado | As variantes satisfazem um contrato comum e removem condicionais relevantes |
-| Dois trechos se parecem, mas mudam por motivos distintos | Implementações separadas | Uma mudança em um fluxo deixa o outro intacto |
+| A local passage makes an operation difficult to read | A private method or named function | Its name communicates a real step without concealing essential effects |
+| Data and rules define a valid value | A value object | Construction and operations preserve a coherent invariant |
+| An object already owns the state and rules | Behavior on that object | Consumers stop reconstructing its rule externally |
+| Several objects participate in one use case | A coordinating collaborator, if needed | The sequence has a clear owner and an explicit transaction boundary |
+| An external integration has a distinct or unstable contract | A small adapter | Translation, errors, and external limits have one home |
+| Actual variants answer the same question | Composition or limited polymorphism | Variants satisfy a shared contract and remove meaningful conditionals |
+| Two passages look alike but change for different reasons | Separate implementations | A change in one workflow leaves the other intact |
 
-Essas são opções, não uma sequência obrigatória de camadas. Considere primeiro as convenções do framework e o desenho existente.
+These are options, not a mandatory sequence of layers. Consider framework conventions and the existing design first.
 
-## 4. POO deve organizar responsabilidades
+## 4. OOP should organize responsibilities
 
-Faça objetos possuírem comportamento relacionado ao estado ou conceito que representam. Prefira operações que expressem intenção a cadeias de acesso em que um chamador extrai dados internos e remonta regras de outro objeto.
+Let objects own behavior related to the state or concept they represent. Prefer operations that express intent over chains of access in which a caller extracts internal data and reconstructs another object's rules.
 
-Defina interfaces a partir de necessidades reais dos consumidores. Mantenha detalhes internos privados quando isso reduzir dependências. Explicite colaboradores, em especial os que realizam I/O, consultam relógio, geram aleatoriedade ou causam efeitos externos.
+Define interfaces from actual consumer needs. Keep internal details private when doing so reduces dependencies. Make collaborators explicit, especially those performing I/O, reading clocks, generating randomness, or causing external effects.
 
-Use composição quando ela tornar a colaboração mais clara. Adote herança quando existir um contrato comum válido, a relação fizer sentido e as subclasses puderem ser usadas sem surpresas relevantes. O simples compartilhamento de algumas linhas não basta para criar uma hierarquia.
+Use composition when it clarifies collaboration. Use inheritance when a valid shared contract exists, the relationship makes sense, and subclasses can be substituted without material surprises. Sharing a few lines is insufficient reason to create a hierarchy.
 
-Princípios como responsabilidade única, substituição e inversão de dependências são perguntas de revisão. Não os converta em obrigação de ter interface para toda classe, contêiner de dependências, uma classe por verbo ou limite universal de linhas.
+Principles such as single responsibility, substitution, and dependency inversion are review questions. Do not turn them into obligations to create an interface for every class, a dependency-injection container, a class per verb, or a universal line limit.
 
-Em Rails, Active Record pode continuar responsável por comportamento do domínio ligado a seus dados. Extraia colaboradores quando houver uma responsabilidade identificável que melhore de fato a coesão. Um diretório `services/` não resolve responsabilidade sozinho.
+In Rails, Active Record can continue to own domain behavior associated with its data. Extract collaborators when an identifiable responsibility meaningfully improves cohesion. A `services/` directory does not solve responsibility by itself.
 
-## 5. Retire abstrações que deixaram de ajudar
+## 5. Remove abstractions that no longer help
 
-Trate flags que selecionam comportamentos por consumidor, subclasses vazias, interfaces de encaminhamento e dependências circulares como motivos para investigar. Eles não provam um problema por si só; analise os casos atendidos e o custo da mudança.
+Treat caller-specific mode flags, empty subclasses, forwarding interfaces, and circular dependencies as reasons to investigate. They do not prove a problem by themselves; examine the cases served and the cost of change.
 
-Para corrigir uma abstração ruim, preserve os contratos observáveis, separe os caminhos relevantes e só depois considere outra extração. Reintroduzir duplicação pode revelar responsabilidades que uma implementação genérica misturava. Faça isso em passos reversíveis e confira os consumidores afetados.
+To correct a bad abstraction, preserve observable contracts, separate the relevant paths, and only then consider another extraction. Reintroducing duplication can reveal responsibilities mixed together by a generic implementation. Work in reversible steps and check affected consumers.
 
-Não preserve uma camada porque foi cara de construir. Também não remova uma fronteira apenas porque há um único consumidor hoje: isolamento de I/O, segurança ou uma invariante podem continuar justificando sua existência.
+Do not preserve a layer because it was expensive to build. Do not remove a boundary solely because it has one consumer today: I/O isolation, security, or an invariant may still justify it.
 
-## 6. Prefira uma stack integrada e poucos componentes
+## 6. Prefer an integrated stack with few components
 
-Para uma aplicação web nova que se encaixe bem em Rails, comece avaliando um monólito modular com Rails e banco adequado aos requisitos. Use os componentes Active* e Solid* quando suas funções forem necessárias e a versão, o ambiente e os contratos forem compatíveis.
+For a new web application that fits Rails well, begin by evaluating a modular monolith with Rails and a database suited to the requirements. Use Active* and Solid* components when their capabilities are needed and their versions, environment, and contracts are compatible.
 
-Ativar todos os componentes disponíveis não é o objetivo. Uma aplicação sem jobs não precisa de uma fila; uma tela simples não precisa de uma SPA; um caso de uso síncrono não precisa de uma plataforma de eventos.
+Enabling every available component is not the goal. An application without background jobs does not need a queue; a simple screen does not need a SPA; a synchronous use case does not need an event platform.
 
-Antes de adicionar React separado, Redis, outro banco, outro serviço, um broker ou um framework de agentes, identifique a necessidade que a stack atual não atende bem. Conte processos, deploys, credenciais, monitoramento, backups e pontos de falha, além do esforço de escrever código.
+Before adding a separate React frontend, Redis, another database, another service, a broker, or an agent framework, identify the need the current stack does not meet well. Count processes, deployments, credentials, monitoring, backups, and failure points as well as coding effort.
 
-Escolha outra stack quando requisitos, competências, integração ou ambiente a tornarem mais adequada. Respeite escolhas explícitas. Em aplicações existentes, compare a melhoria incremental com o custo de migração antes de propor uma reescrita.
+Choose another stack when requirements, expertise, integration, or environment make it more suitable. Respect explicit choices. In existing applications, compare incremental improvement with migration cost before proposing a rewrite.
 
-## 7. Dê dono a regras, transações e efeitos
+## 7. Give rules, transactions, and effects an owner
 
-Defina o que deve permanecer verdadeiro e qual componente é responsável por isso. Uma validação da aplicação não substitui automaticamente uma constraint do banco. Uma transação não cobre recursos apenas porque todos se chamam “banco de dados”.
+Define what must remain true and which component is responsible for it. Application validation does not automatically replace a database constraint. A transaction does not cover resources simply because they are all called databases.
 
-Mantenha limites transacionais e efeitos externos visíveis. Ao introduzir processamento assíncrono, defina entrega, idempotência, falha, recuperação e observabilidade. Use as skills de [transações](../skills/design-transactions/SKILL.md) e [filas](../skills/design-queues-and-jobs/SKILL.md) quando essas perguntas fizerem parte da tarefa.
+Keep transaction boundaries and external effects visible. When introducing asynchronous processing, define delivery, idempotency, failure, recovery, and observability. Use the [transaction](../skills/design-transactions/SKILL.md) and [queue](../skills/design-queues-and-jobs/SKILL.md) skills when those questions are part of the task.
 
-Uma camada que esconde a ordem de persistência, publicação ou autorização pode aumentar o risco mesmo com uma interface bonita. O contrato precisa revelar o que o consumidor deve saber para usar a operação corretamente.
+A layer that conceals the order of persistence, publication, or authorization can increase risk despite an attractive interface. Its contract must reveal what consumers need to know to use the operation correctly.
 
-## 8. Investigue antes de generalizar
+## 8. Investigate before generalizing
 
-Separe fatos de hipóteses. Reproduza o comportamento quando possível e escolha experimentos que distingam causas plausíveis. Não use a confiança da explicação como evidência de que a causa foi encontrada.
+Separate facts from hypotheses. Reproduce behavior when possible and choose experiments that distinguish plausible causes. Confidence in an explanation is not evidence that the cause has been found.
 
-Em decisões técnicas, considere requisitos atuais, custo operacional, compatibilidade, reversibilidade e competência da equipe. Faça um pequeno experimento quando ele puder alterar a decisão. Evite pontuações numéricas arbitrárias para dar aparência objetiva a preferências.
+For technical decisions, consider current requirements, operating cost, compatibility, reversibility, and team expertise. Run a small experiment when it could change the decision. Avoid arbitrary numerical scores that make preferences appear objective.
 
-Não amplie uma correção local até virar uma reestruturação geral sem necessidade. Uma melhoria arquitetural pode ser válida, mas precisa de propósito e escopo próprios.
+Do not expand a local fix into a general restructuring without a need. An architectural improvement can be valid, but it needs its own purpose and scope.
 
-## 9. Verifique comportamento e limites relevantes
+## 9. Verify behavior and relevant boundaries
 
-Teste contratos e riscos, especialmente invariantes, autorização, concorrência, falhas de I/O e estados de UI que o usuário realmente encontra. Prefira verificações que possam contradizer a solução.
+Test contracts and risks, particularly invariants, authorization, concurrency, I/O failures, and UI states users actually encounter. Prefer checks that could contradict the proposed solution.
 
-Evite testes que apenas reproduzem a implementação ou exigem cada chamada interna sem que essa ordem faça parte do contrato. Use testes existentes e novas verificações específicas conforme a mudança. Não introduza infraestrutura de testes para uma alteração reversível de baixo impacto sem motivo concreto.
+Avoid tests that merely reproduce the implementation or require every internal call when that sequence is not part of the contract. Use existing tests and focused new checks according to the change. Do not introduce test infrastructure for a reversible, low-impact change without a concrete reason.
 
-Diga o que foi executado e em que ambiente. Diferencie revisão estática, simulação, teste de integração e execução real. Pare de ampliar verificações quando os riscos relevantes e os gates exigidos estiverem cobertos.
+State what was executed and in which environment. Distinguish static review, simulation, integration testing, and actual execution. Stop expanding verification once relevant risks and required gates are covered.
 
-## 10. Aprenda sem criar dogmas
+## 10. Learn without creating dogma
 
-Uma lição útil inclui evidência, condição de aplicação e possibilidade de revisão. Preserve decisões do projeto no projeto e preferências gerais nas instruções apropriadas. Nunca transforme um detalhe privado em exemplo compartilhado sem autorização.
+A useful lesson includes evidence, conditions for applying it, and room for revision. Keep project decisions in the project and general preferences in the appropriate instructions. Never turn a private detail into a shared example without authorization.
 
-Atualize uma regra quando novos dados a contradisserem. Mantenha o comportamento esperado em cenários concretos para que a documentação não se torne apenas uma coleção de frases atraentes.
+Update a rule when new evidence contradicts it. Preserve expected behavior in concrete scenarios so documentation does not become merely a collection of appealing phrases.
 
-## Origens e interpretação
+## Origins and interpretation
 
-Esta é uma síntese original das preferências do repositório, apoiada pelas fontes abaixo. DHH e Sandi Metz oferecem perspectivas que não coincidem em toda decisão; não é preciso forçar uma conciliação universal.
+This is an original synthesis of the repository's preferences, supported by the sources below. DHH and Sandi Metz offer perspectives that do not agree on every decision; there is no need to force a universal reconciliation.
 
-- [Sandi Metz — The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction): alerta para extrações que misturam casos distintos e tornam novas mudanças progressivamente condicionais; reintroduzir duplicação pode permitir reencontrar limites úteis.
-- [DHH — The Rails Doctrine](https://rubyonrails.org/doctrine): fundamenta o valor de convenções, integração e flexibilidade entre paradigmas. Isso informa a preferência por soluções coerentes com a stack e por escolhas pragmáticas.
-- [DHH — The One Person Framework](https://world.hey.com/dhh/the-one-person-framework-711e6318): discute reduzir a quantidade de conhecimento e integração necessária para construir uma aplicação. A preferência por poucos componentes operacionais é uma decisão desta coleção coerente com essa direção.
+- [Sandi Metz — The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction): warns about extractions that mix distinct cases and make subsequent changes increasingly conditional; reintroducing duplication can reveal useful boundaries again.
+- [DHH — The Rails Doctrine](https://rubyonrails.org/doctrine): explains the value of conventions, integration, and flexibility across paradigms. This informs the preference for solutions that fit the stack and pragmatic decisions.
+- [DHH — The One Person Framework](https://world.hey.com/dhh/the-one-person-framework-711e6318): discusses reducing the knowledge and integration work needed to build an application. The preference for few operational components is this collection's decision, consistent with that direction.
 
-Revisão das referências: 2026-11-30. Para o procedimento detalhado de implementação e refatoração, consulte [write-simple-code](../skills/write-simple-code/SKILL.md).
+References reviewed: 2026-11-30. For the detailed implementation and refactoring procedure, see [write-simple-code](../skills/write-simple-code/SKILL.md).

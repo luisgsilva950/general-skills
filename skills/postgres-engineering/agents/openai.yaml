@@ -1,4 +1,4 @@
 interface:
-  display_name: "Engenharia PostgreSQL"
-  short_description: "Investigue consultas, índices, locks e migrações"
-  default_prompt: "Use $postgres-engineering para diagnosticar este comportamento no PostgreSQL."
+  display_name: "PostgreSQL Engineering"
+  short_description: "Investigate queries, indexes, locks, and migrations"
+  default_prompt: "Use $postgres-engineering to diagnose this PostgreSQL behavior."
