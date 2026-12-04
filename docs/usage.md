@@ -58,6 +58,7 @@ Begin with the skill matching the main task. Add another when a distinct questio
 | Investigate a Docker or Kubernetes workload | `troubleshoot-container-workloads` + the relevant application skill | Do the metrics point to application work, resource constraints, or infrastructure? |
 | Understand a regression without an established cause | `investigate-causality` + the relevant technology skill | Which existing observation or proposed experiment distinguishes the hypotheses? |
 | Learn a mechanism through worked examples and practice, or design a lesson | `interactive-lesson` | What can the learner predict or explain in a changed case? |
+| Design a browser lesson, visual report, or explainer people can explore | `design-interactive-html` + `interactive-lesson` if it teaches | What can the reader change, what evidence responds, and how do they move on without hunting for Next? |
 
 Do not load every skill for a simple change. A settled decision need not be reopened without new evidence. A local React fix does not require selecting a stack, and creating CSS tokens does not require migrating to React.
 

@@ -110,6 +110,7 @@ The command validates file and scenario structure, the exact portable read-only 
 | [design-queues-and-jobs](skills/design-queues-and-jobs/SKILL.md) | Jobs, queues, retries, duplicates, and recovery | Delivery and processing contracts, proportionate technology, and recoverable operations |
 | [secure-application-design](skills/secure-application-design/SKILL.md) | Authentication, authorization, untrusted input, and tool integration | Static security findings, proposed controls, and explicit evidence limits |
 | [design-system-development](skills/design-system-development/SKILL.md) | Tokens, components, states, accessibility, and visual consistency | An original visual-system proposal and review of existing screen evidence |
+| [design-interactive-html](skills/design-interactive-html/SKILL.md) | Standalone explainers, rendered diagrams, interactive charts, linked highlights, optional video, and scene navigation | A focused storyboard, visual review, or complete unapplied HTML proposal |
 | [troubleshoot-container-workloads](skills/troubleshoot-container-workloads/SKILL.md) | Docker or Kubernetes failures, resource pressure, and application optimization using metrics | Evidence-based diagnosis and an unapplied application, container, or cluster recommendation |
 
 ### Technologies

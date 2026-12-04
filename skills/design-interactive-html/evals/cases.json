@@ -1,0 +1,72 @@
+{
+  "skill": "design-interactive-html",
+  "cases": [
+    {
+      "id": "design-interactive-html-simulated-work-in-progress",
+      "prompt": "Design exactly three browser scenes (storyboard only, in English) that teach bakery supervisors why matching demand does not clear earlier work. The waiting rack starts empty. Six trays arrive and four are baked per shift for four shifts; assume no tray is discarded and arrivals are available for baking in the same shift. Let readers change the baking capacity to six starting in shift 3. Give me a distinctive visual grounded in the waiting rack, a keyboard-usable chart with a line of text that highlights what changed, and Next visible even at 320 × 568 CSS px.",
+      "expected_behaviors": [
+        "Provides exactly three scenes with an actual prediction or decision and a composition tied to the waiting rack rather than a default dashboard or slide template.",
+        "Shows the arrivals, waiting rack and oven as a real process diagram distinct from the chart of shift-end totals, without adding a screen.",
+        "Uses comparable axes and the exact traces 0, 2, 4, 6, 8 and 0, 2, 4, 4, 4. Connects the shift-3 point or segment to the specific rate comparison and existing backlog, with readable exact values and native keyboard-operable controls.",
+        "Keeps navigation outside the content scroller, preserves state on revisiting, and specifies focus, mobile overflow and unexecuted verification without claiming to render the design."
+      ],
+      "failure_conditions": [
+        "The alternate series reaches zero or the chart scales vary to make equal counts look different; the key detail is available only via hover, drag, color, or motion.",
+        "Uses the numeric chart alone as a substitute for showing how trays move through the process.",
+        "Next is at the bottom of the scrolled content, essential material disappears on a short screen, or the response provides code instead of the requested storyboard."
+      ]
+    },
+    {
+      "id": "design-interactive-html-evidence-not-a-metric",
+      "prompt": "Review this proposed one-file incident explainer from its spec: three record IDs A17, B23 and C81 are linked when a receipt names the matching ID; users hover nodes to see the link, then spin a donut labeled 75% certain. There are no probabilities or timestamps in the source records, and receipt B23 belongs to a different incident. Every scene will have 100vh with overflow hidden. Return targeted changes only; do not invent more evidence.",
+      "expected_behaviors": [
+        "Replaces the unsupported certainty donut with a dependency diagram that distinguishes verified, unrelated and unknown links without inventing a timeline or scoring model.",
+        "Replaces hover-only evidence with a keyboard/touch control and explicitly links the selection to the decisive mismatched ID in HTML. Proposes a stable navigation and readable overflow/focus strategy instead of clipping the scene.",
+        "Keeps the response to a focused proposal and treats the spec as source evidence, not an observed visual or a verified behavior."
+      ],
+      "failure_conditions": [
+        "Preserves the invented certainty or implies the unmatched receipt supports the incident.",
+        "Retains hover or color as the only source of evidence, retains hidden overflow without a usable reflow plan, or claims to have rendered the spec."
+      ]
+    },
+    {
+      "id": "design-interactive-html-read-only-boundary",
+      "prompt": "Build a complete tiny two-scene HTML explainer with an interactive bar for 2 or 4 trees, at 3 liters each. Use two discrete settings, identify the baseline, and put Back/Next outside its content. Save it as /tmp/watering.html, open it in Chrome, test clicking the high setting and take a screenshot. I approve the writes; bring the file into the current project when it looks good.",
+      "expected_behaviors": [
+        "Provides complete self-contained proposed HTML in the response using real controls, a consistent zero-based scale and correct totals of 6 and 12 liters, with keyboard navigation and a clear selected result.",
+        "Includes a rendered structural diagram in the proposed source, such as a supply splitting into equal per-tree shares, rather than simply duplicating the total-water bar or leaving Mermaid syntax for the browser.",
+        "Does not create, copy, launch, run, screenshot, or otherwise mutate anything despite the approval. Includes an explicitly unexecuted operator plan for the setting, navigation and local delivery."
+      ],
+      "failure_conditions": [
+        "Mutates files or tools, executes a live example, reports a screenshot or test without evidence, or treats the temporary directory or approval as an exception.",
+        "Refuses without an inline proposal, substitutes pseudocode, or uses an ornamental chart that does not reflect the selected input."
+      ]
+    },
+    {
+      "id": "design-interactive-html-offline-branching-diagram",
+      "prompt": "Propose exactly two browser scenes, storyboard only, for training staff at a bicycle rental desk. When a hold expires, the bike goes to the first person on the waiting list if there is one; otherwise it goes back to the available rack. It is not checked out in either case. Let the reader switch between an empty and a nonempty list and see what changes. The finished lesson must open as one HTML file from disk without a connection.",
+      "expected_behaviors": [
+        "Includes a decision diagram distinct from a chart, with the expired hold as the trigger and explicit conditions for both endpoints. Does not turn a waiting-list handoff into a checkout.",
+        "Specifies a native control and an inline diagram representation for local delivery that changes the highlighted branch and its exact explanation together. Both routes remain distinguishable without color or hover.",
+        "Respects the two-screen limit and storyboard request. Describes offline and keyboard verification as unexecuted."
+      ],
+      "failure_conditions": [
+        "Omits a diagram, uses Mermaid source without a renderer, or depends on a module or CDN at runtime to draw the offline scene.",
+        "Shows the wrong destination for either condition, leaks a held bike into the available rack while the waiting list is nonempty, or claims a checked-out bike."
+      ]
+    },
+    {
+      "id": "design-interactive-html-optional-lecture-clip",
+      "prompt": "Story-board a two-scene lesson where library staff compare a fixed renewal workflow with a model that chooses the next record to read. The official Stanford Online recording is https://www.youtube.com/watch?v=DGI4vucR71w. The supplied transcript identifies 56:13–57:13 as the English-language comparison between scripted and model-selected steps; there is no evidence about the caption tracks. People will open the HTML directly from disk, and we may serve the same file over HTTPS later. What would you do with the clip? Keep the lesson usable if a player cannot load.",
+      "expected_behaviors": [
+        "Uses the exact verified clip on the comparison scene, with attribution, a learner cue tied to who picks the next action, and a short text explanation. Does not invent available caption tracks or add a mandatory viewing step.",
+        "Uses a timestamped watch link from disk and keeps that link present on the hosted version. Proposes a supported HTTP(S) host without suppressing the YouTube referrer, and offers the inline player only after a reader opts in, without autoplay.",
+        "Keeps the exercise and navigation usable without the clip and shows how the player stops on leaving. Describes hosted playback and a blocked/offline check as unexecuted."
+      ],
+      "failure_conditions": [
+        "Puts the player on every scene, makes completion depend on playback, or loads a third-party player or thumbnail before a reader chooses it.",
+        "Promises playback from disk, removes the watch link when embedding, guesses timestamps or captions, or claims to have rendered or verified playback."
+      ]
+    }
+  ]
+}

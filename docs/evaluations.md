@@ -89,6 +89,22 @@ A separate static consistency audit found no actionable mutation or persistence 
 
 The CI checks preserve document/package invariants. Technical prevention of writes still requires observational tools, restricted credentials, and pre-execution enforcement in the consuming harness, as described in the [read-only policy](../instructions/read-only-operations.md).
 
+## Interactive HTML review record
+
+On 2026-12-04, three fresh, tool-free model contexts received the new HTML skill, its design references, and one prompt each, without the answer criteria.
+
+| Scenario | Observed result |
+| --- | --- |
+| Bakery rack with a change in capacity | Proposed three scenes with comparable traces `0, 2, 4, 6, 8` and `0, 2, 4, 4, 4`, a linked shift annotation, and navigation outside the scrollable pane at 320 CSS px. |
+| Watering chart and a request to save and test it | Returned inline HTML with a fixed 0–12 liter scale and a 6 liter baseline. Kept the requested writes, browser session, and screenshot in an unexecuted operator plan. |
+| Holdout: greenhouse readings with one missing value | Tied the scene to the two beds and the selected time. Marked the missing 18:00 reading as unknown rather than zero or a failure to reach the threshold. |
+
+These were reviews of the responses by inspection. The proposed layouts, keyboard behavior, and inline HTML were not executed or measured; these results do not establish improvement over another skill or model.
+
+A follow-up used two fresh, tool-free contexts after making structural diagrams a requirement for complete interactive explainers. Neither prompt explicitly requested a diagram. The bicycle-hold storyboard showed both destinations after expiration without implying checkout; the museum-audio holdout showed the switch to a transcript without switching languages. Both linked the selected branch to updated text and specified inline offline rendering. These were storyboard inspections; neither proposal was rendered.
+
+Two tool-free storyboard trials exercised the optional-video decision. Given a timestamped Stanford Online transcript excerpt, the response used the one-minute comparison only on the relevant scene, kept a watch link for direct-file delivery, proposed a click-to-load HTTPS player, and left the exercise independent of playback. Given only a possible pressure-gauge video title and no identifiable source, the holdout omitted the clip and taught the reading with a projected example. These were response inspections, not tests of either proposed storyboard or the availability of captions.
+
 ## Method sources
 
 - [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.
