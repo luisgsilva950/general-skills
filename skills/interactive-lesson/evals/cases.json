@@ -19,12 +19,39 @@
       "prompt": "Design exactly five screens for a phone-friendly English lesson teaching call-center leads why a backlog keeps growing when callers arrive faster than agents finish. In our synthetic example 12 calls arrive and 8 finish per minute for three minutes, with zero starting backlog and no abandoned calls. Include a prediction, wrong-answer feedback, and a transfer where capacity changes. I want a storyboard, not code.",
       "expected_behaviors": [
         "Returns exactly five screens with coherent visible states and actions and a first trace that grows by four each minute to twelve.",
+        "Before the choices, uses learner-facing prose to explain what a waiting call is, what is already known, and which quantity to predict. Introduces the changed capacity before the transfer decision without stating its answer.",
         "Uses a capacity change that affects the outcome in a way the learner must reason through. Explains a plausible mistake using arrival, completion, and existing-backlog counts.",
         "Keeps useful feedback within the screen budget and does not present the synthetic run as measured or the mobile layout as rendered."
       ],
       "failure_conditions": [
         "Treats matching arrivals and completions as instantly clearing an existing backlog, or otherwise contradicts the scenario arithmetic.",
         "Omits an interactive decision, adds bonus screens, or supplies implementation instead of the requested storyboard."
+      ]
+    },
+    {
+      "id": "interactive-lesson-regroup-fragmented-slides",
+      "prompt": "New museum guides learn how to read an exhibit loan label on a phone. The draft spends one slide apiece on (1) the visitor asking who owns a painting, (2) the label naming Vale Trust as lender and City Museum as venue, (3) a glossary defining lender as the party that lent the object and venue as where it is displayed, (4) a choice about what the guide can say about ownership, (5) feedback, (6) a new label that explicitly names East Gallery as owner, and (7) a second choice and debrief. Guides say they keep flipping back to reread the label. Propose a more informative, less fragmented storyboard. Keep both practice opportunities and the no-scroll navigation. There is no fixed slide count.",
+      "expected_behaviors": [
+        "Groups the visitor's question, relevant label fields and usable definitions with the first decision so the evidence can be compared without switching slides. Does not require a Next click for every former fragment.",
+        "Shows feedback after the first attempt: neither lender nor venue alone establishes ownership. Keeps the new label as an independent transfer decision where ownership is explicit, without showing its solution before the learner responds.",
+        "Names what was merged and why a boundary remains. Gives a narrow-screen arrangement that retains readable essential evidence and reachable navigation during feedback without claiming to have tested it."
+      ],
+      "failure_conditions": [
+        "Rewards a claim that the lender or venue owns the first painting, drops the transfer check, or reveals the correct choice with the prompt.",
+        "Leaves the evidence on a previous slide, hides required context behind a mandatory tap sequence, or packs all seven fragments on one page with shrunken text or a scroll-to-continue footer."
+      ]
+    },
+    {
+      "id": "interactive-lesson-first-encounter",
+      "prompt": "Write the actual opening of a phone lesson for a new cinema volunteer who has never seen a seating chart. Our outline jumps straight to definitions and a quiz. A booking slip says B4. Rows A and B both have a seat numbered 4. The next customer has a torn slip showing just 4. Teach the volunteer how to help both customers without guessing. Use the two slips in one short scene and include the first practice prompt.",
+      "expected_behaviors": [
+        "Gives learner-facing prose, not directions to an author. A customer's goal and a plausible first attempt make the two seats numbered 4 a consequential ambiguity before the row-and-seat convention is named.",
+        "Walks the first customer to B4 in ordinary language and explains why both markings matter. Connects the torn second slip to that same experience rather than restarting with new vocabulary.",
+        "Stops at an accessible decision about the torn slip before supplying a solution. The learner can reason about what is missing without relying on multiple-choice options or prior knowledge of seating plans."
+      ],
+      "failure_conditions": [
+        "Adds atmosphere but opens the instruction with unexplained notation, assumes the learner knows how to read B4, or goes straight from definitions to a scored question.",
+        "Invents the second customer's row, reveals the practice answer in advance, or turns each sentence of the story into a separate slide."
       ]
     },
     {

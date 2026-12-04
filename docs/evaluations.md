@@ -105,6 +105,18 @@ A follow-up used two fresh, tool-free contexts after making structural diagrams 
 
 Two tool-free storyboard trials exercised the optional-video decision. Given a timestamped Stanford Online transcript excerpt, the response used the one-minute comparison only on the relevant scene, kept a watch link for direct-file delivery, proposed a click-to-load HTTPS player, and left the exercise independent of playback. Given only a possible pressure-gauge video title and no identifiable source, the holdout omitted the clip and taught the reading with a projected example. These were response inspections, not tests of either proposed storyboard or the availability of captions.
 
+## Interactive lesson grouping review
+
+Two independent, tool-free contexts received the lesson skill, its design reference, and a task without answer criteria. In the museum-label case, the proposal combined the visitor's question, label and definitions with the ownership decision, replaced the choices with feedback, and kept the second painting as a fresh case. In a watering-rule holdout, the proposal put the 750 g reading beside the 800 g cutoff, then tested equality on a separate screen. Neither proposal needed an extra page for the answer. These were storyboard inspections: fit on a phone and learner comprehension were not tested.
+
+## Beginner narrative review
+
+Two fresh, tool-free contexts received the lesson skill, its design reference, and a task, without answer criteria. The cinema response showed two seats numbered 4, walked a volunteer through finding B4, then asked how to help someone with a torn slip. It did not invent a row, but it told the learner that the scrap could not distinguish the seats before asking what to say: useful guided practice, not an independent test of recognizing ambiguity. In a Portuguese spreadsheet holdout, a correctly typed total became stale after a price correction. The response explained why, introduced a formula that recalculated the total, and left a second price change for the learner to predict. These observations concern the proposed copy, not comprehension by actual beginners.
+
+## Method sources
+
+- [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.
+- [Anthropic — Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents): task definition, criteria, and trajectory evaluation.
 ## Method sources
 
 - [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.
