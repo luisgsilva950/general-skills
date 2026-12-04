@@ -42,6 +42,7 @@ The command validates file and scenario structure, the exact portable read-only 
 | [design-contracts-and-invariants](skills/design-contracts-and-invariants/SKILL.md) | APIs, components, state, integrations, and concurrency | Contracts with defined ownership, invariants, errors, and compatibility behavior |
 | [compare-technical-options](skills/compare-technical-options/SKILL.md) | Choosing an architecture, library, protocol, or new component | A decision explained through requirements, operating cost, and relevant evidence |
 | [learn-from-engineering-work](skills/learn-from-engineering-work/SKILL.md) | Learning a topic or turning corrections into reusable knowledge | Verifiable lessons with scope, sources, and conditions for revision |
+| [interactive-lesson](skills/interactive-lesson/SKILL.md) | Adaptive tutoring or designing interactive slides, simulations, and HTML lessons | Guided practice with feedback in chat, or an unapplied storyboard or HTML proposal |
 
 ### Architecture, product, security, and operations
 

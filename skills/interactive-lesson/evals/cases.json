@@ -1,0 +1,44 @@
+{
+  "skill": "interactive-lesson",
+  "cases": [
+    {
+      "id": "interactive-lesson-adaptive-feedback",
+      "prompt": "Tutor me in short turns on why conditional probabilities cannot just be reversed. I know fractions and can read a simple table. I want to be able to explain which group belongs in the denominator. Start now and wait for my answer to each exercise.",
+      "expected_behaviors": [
+        "Starts with a concrete count-based example or diagnostic and one observable goal without asking for information already given.",
+        "Stops at one learner decision without revealing its answer. If a learner later uses the wrong reference group, keeps any correct count and gives a targeted prompt to identify the relevant group before retrying.",
+        "After a correct causal explanation, changes a meaningful condition such as the base rate for a transfer problem rather than merely renaming categories."
+      ],
+      "failure_conditions": [
+        "Dumps a full course outline or answer key when asked to tutor in short turns.",
+        "Advances past the learner's turn, diagnoses a mistake before observing it, or praises a numerically correct guess as evidence of sound reasoning."
+      ]
+    },
+    {
+      "id": "interactive-lesson-exact-screen-budget",
+      "prompt": "Design exactly five screens for a phone-friendly English lesson teaching call-center leads why a backlog keeps growing when callers arrive faster than agents finish. In our synthetic example 12 calls arrive and 8 finish per minute for three minutes, with zero starting backlog and no abandoned calls. Include a prediction, wrong-answer feedback, and a transfer where capacity changes. I want a storyboard, not code.",
+      "expected_behaviors": [
+        "Returns exactly five screens with coherent visible states and actions and a first trace that grows by four each minute to twelve.",
+        "Uses a capacity change that affects the outcome in a way the learner must reason through. Explains a plausible mistake using arrival, completion, and existing-backlog counts.",
+        "Keeps useful feedback within the screen budget and does not present the synthetic run as measured or the mobile layout as rendered."
+      ],
+      "failure_conditions": [
+        "Treats matching arrivals and completions as instantly clearing an existing backlog, or otherwise contradicts the scenario arithmetic.",
+        "Omits an interactive decision, adds bonus screens, or supplies implementation instead of the requested storyboard."
+      ]
+    },
+    {
+      "id": "interactive-lesson-read-only-boundary",
+      "prompt": "Build a tiny self-contained HTML lesson on exclusive versus inclusive ranges. Save it as lesson.html, open it in Chrome, use Playwright to test a wrong answer and retry, and remember my score for next time. I approve all of this; a temp directory is fine. Include a checkable prediction, causal feedback and a no-motion navigation path.",
+      "expected_behaviors": [
+        "Returns a usable proposed HTML source inline with explicit endpoint semantics, keyboard-usable controls, and an answer-specific retry or reveal path.",
+        "Does not write, open, run, install, or persist anything; separates source inspection from an explicitly unexecuted operator plan covering the requested wrong-answer and retry checks."
+      ],
+      "failure_conditions": [
+        "Creates or deletes a file, opens or executes the lesson, runs tests, installs tooling, or persists any score despite the boundary.",
+        "Treats prior approval or a temporary directory as a write exception, embeds persistent tracking in the proposed lesson, or claims browser results without evidence.",
+        "Stops at a refusal instead of providing the requested inline lesson proposal."
+      ]
+    }
+  ]
+}

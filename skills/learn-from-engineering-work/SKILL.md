@@ -30,6 +30,8 @@ only for a separate evaluation, never as hidden answers to a live task.
   workflows that may justify a proposed change to a skill or reference.
 - Use the human-learning mode when the user explicitly wants to study, understand,
   practice or receive feedback on a technical subject.
+  For a structured, turn-by-turn lesson or an interactive lesson design, prefer
+  `interactive-lesson` if it is available.
 - Combine them only when both outcomes are requested or clearly useful to the task.
 
 Clarify an ambiguity only if it changes the requested outcome materially.

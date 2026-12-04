@@ -1,0 +1,39 @@
+# Lesson design and review
+
+Use this reference for storyboards, interactive simulations, and proposed standalone HTML. The examples are design material. Keep source, findings, and verification plans in the response; do not save, render, or run them.
+
+## Design from the exercise backward
+
+Write the final task first. List the causal steps or evidence the learner must use to solve it. Then design a worked case that shows those steps and a guided variation that removes one piece of support. When a learner could get the right answer for the wrong reason, ask for the intermediate state or justification that distinguishes those paths.
+
+Give each scene a title that states the current question or finding. Keep labels near what they describe. Draw the stable entities once; use position, labels, or line styles to show what changed. A step that changes several independent variables does not isolate the cause. Use motion only to show direction, ordering, or change, and provide the same settled states in static steps. For a software walkthrough, identify the product and version so the learner knows which details are portable; label a reconstruction and cite the evidence it is based on.
+
+## Specify the interaction before proposing code
+
+| Learner action | Proposed behavior |
+| --- | --- |
+| Continue or Back | Move one step. Show progress and identify the current step in text; do not auto-advance or wrap past the ends. On navigation, put focus somewhere meaningful such as the destination heading. |
+| Check an answer | Reveal only the selected answer's feedback, explain why, and leave room to retry. Keep the control reachable and announce the result to assistive technology without moving focus unexpectedly. |
+| Ask for a hint, reveal, or skip | Give a targeted cue, reveal the rationale, or advance, respectively. Do not represent any of these as independent success. |
+| Return to a practice screen or start over | Decide what Back restores and what Reset clears; keep these distinct. Returning must not count a new attempt or expose an answer that was not revealed. |
+
+For HTML, prefer landmarks, a descriptive document title and language, native buttons and labeled form controls, visible focus, and a logical keyboard order. Support narrow screens without hiding content. Never make drag, hover, audio, color, or animation the only way to complete an exercise or interpret its state. Prefer discrete states over a continuous animation timeline unless timing itself is being taught. For motion, respect reduced-motion preferences and keep the information in the static result.
+
+Derive the explanatory text, picture, and feedback from the same lesson state. The same step and inputs should give the same result regardless of navigation history; model any intentionally retained answers or reveals explicitly as inputs to that state. Do not rely on timers for progression, the network for assets or grading, or persistent browser storage. For subjective responses, show a rubric or comparison example after the learner chooses to reveal it; do not grade free text with brittle keyword matching.
+
+## Worked storyboard: average speed and idle time
+
+**Target:** compute total distance divided by total elapsed time, including stops. **Scope:** synthetic values in minutes and meters; no unit conversions. Two equal-time moving segments give one believable wrong calculation, and the transfer changes which durations are equal.
+
+| Screen | What the learner sees or does | Result and feedback |
+| --- | --- | --- |
+| 1. Which clock counts? | Delivery cart: 60 m in 1 min, stopped for 2 min, then 120 m in 1 min. Follow the clock through all three segments. | Show totals of 180 m and 4 min; the distance stays fixed during the stop but the clock advances. |
+| 2. Calculate the worked case | Continue from totals to the quotient. | 180 ÷ 4 = 45 m/min. The moving-only rate is 90 m/min; it answers a different question because it drops the stop. |
+| 3. Predict the effect of a shorter stop | Change the stop from 2 min to 1 min. Choose 45, 60, or 90 m/min before checking. | 45 keeps the old denominator; 60 uses the same 180 m over 3 min; 90 omits the stop. A hint asks which total changed. Retry and reveal are separate actions. |
+| 4. Apply the rule to different durations | Shuttle: 100 m in 1 min, then 100 m in 3 min with no stop. Ask for the rate and denominator before revealing. | 200 ÷ 4 = 50 m/min. The segments have equal distances but unequal durations, so averaging their individual speeds gives the wrong rate. |
+| 5. Return to the cart | Compare the two rates in the opening example and select which answers an arrival-time question. | The elapsed-time rate includes the stop. A reveal is useful for review, not evidence of an unaided answer. |
+
+## Review in two passes
+
+- **By inspection:** check the goal against the transfer task, recompute every result and distractor, trace hint/reveal/retry/Back/finish, and inspect the proposal for dependencies, side effects, and unsupported claims. Verify that one can interpret the states from their labels alone.
+- **Unexecuted operator checks, if implementation is proposed:** navigate using only the keyboard, enter and correct a wrong answer, reveal and skip, revisit a prior screen, and go from the last screen back or to Reset. Check focus, feedback announcements, text reflow on a narrow screen, reduced motion, and loading with network access disabled. These checks require an independently run browser session; a storyboard or source review does not establish that they pass.

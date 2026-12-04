@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interactive Lesson"
+  short_description: "Read-only interactive tutoring and lesson design"
+  default_prompt: "Use $interactive-lesson in read-only mode to teach this topic one step at a time or propose an interactive lesson inline. Adapt practice to the learner and do not save files, run code, or persist progress."
