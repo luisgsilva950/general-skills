@@ -11,11 +11,86 @@ This collection favors conventions, integrated systems, objects with coherent re
 ## Start here
 
 1. Read the [read-only policy](instructions/read-only-operations.md) and [engineering principles](instructions/engineering-principles.md). Configure observational access in the consuming harness before using the skills.
-2. Choose the skills related to your task from the catalog. The [usage guide](docs/usage.md) explains composition, installation, and portability limits.
+2. [Install the skills](#install-the-skills) in your harness or read them directly from the catalog. The [usage guide](docs/usage.md) explains composition and portability limits.
 3. To plan a project, begin with [start-simple-project](skills/start-simple-project/SKILL.md). For implementation review or refactoring proposals, combine the stack's skill with [write-simple-code](skills/write-simple-code/SKILL.md).
-4. When contributing, follow [CONTRIBUTING.md](CONTRIBUTING.md) and run the validation below.
+4. When contributing, follow [CONTRIBUTING.md](CONTRIBUTING.md) and [validate the collection](#validate-the-collection).
 
 All repository artifacts are written in English, including skill instructions, interface metadata, examples, evaluation scenarios, documentation, and templates. Conversational responses may follow the user's language.
+
+## Install the skills
+
+Run these setup commands yourself, not from inside a read-only skill session. If
+you already have the repository, go to its root instead of cloning again.
+
+```bash
+git clone https://github.com/luisgsilva950/general-skills.git
+cd general-skills
+```
+
+### Oh My Pi (OMP)
+
+Run these from the repository root. If `general-skills` is already installed,
+only relink to replace its existing registration with this checkout.
+
+```bash
+omp plugin link .
+omp skill list
+```
+
+OMP registers a user plugin and discovers all `skills/*/SKILL.md` entries. In
+a session, try `/skill:interactive-lesson`.
+
+### Codex, Claude Code, and other clients
+
+Choose a user-level directory supported by your local client. One install in the
+shared directory serves all clients listed in its row.
+
+| Destination | Clients |
+| --- | --- |
+| `~/.agents/skills` | [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/#discovery-tiers), [OpenCode](https://opencode.ai/docs/skills/#discovery), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| `~/.claude/skills` | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) |
+| `~/.copilot/skills` | [VS Code with Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations) |
+
+From this repository's root, run the following in Bash on macOS or Linux.
+Change `dest` for Claude Code or VS Code. Existing entries, including broken
+symlinks, are reported and left untouched.
+
+```bash
+dest="$HOME/.agents/skills"
+# For Claude Code: dest="$HOME/.claude/skills"
+# For VS Code with Copilot: dest="$HOME/.copilot/skills"
+
+(
+  set -e
+  root="$(pwd -P)"
+  set -- "$root"/skills/*/SKILL.md
+  [ -f "$1" ] || { printf 'Run from the general-skills repository root.\n' >&2; exit 1; }
+  mkdir -p "$dest"
+  for manifest; do
+    skill="${manifest%/SKILL.md}"
+    target="$dest/${skill##*/}"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      printf 'Skipping existing %s\n' "$target" >&2
+    else
+      ln -s "$skill" "$dest/"
+    fi
+  done
+)
+```
+
+If your client cannot follow symlinks, or you are installing without Bash, copy
+each complete `skills/<name>/` directory into the destination instead. Do not
+copy only `SKILL.md`; the relative reference paths must still work.
+
+Start a new session and try `$interactive-lesson` in Codex or
+`/interactive-lesson` in Claude Code. For other clients, use their skill picker
+or ask explicitly for `interactive-lesson`.
+
+Update the checkout with `git pull --ff-only`. Linked skills follow it; rerun
+the directory setup for newly added skills. Copied skills must be updated
+manually. These commands configure local discovery, not cloud sessions or
+tool permissions. Enforce the [read-only policy](instructions/read-only-operations.md)
+in the host before using the skills.
 
 ### Validate the collection
 
