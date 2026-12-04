@@ -19,21 +19,22 @@ All repository artifacts are written in English, including skill instructions, i
 
 ## Install the skills
 
-Run these setup commands yourself, not from inside a read-only skill session. If
-you already have the repository, go to its root instead of cloning again.
+Run these setup commands yourself, not from inside a read-only skill session.
+The [installer](scripts/install-skills.py) uses Python 3.10+ and has no
+third-party dependencies. If you already have the repository, use that checkout.
 
 ```bash
-git clone https://github.com/luisgsilva950/general-skills.git
+git clone --branch main https://github.com/luisgsilva950/general-skills.git
 cd general-skills
 ```
 
 ### Oh My Pi (OMP)
 
-Run these from the repository root. If `general-skills` is already installed,
-only relink to replace its existing registration with this checkout.
+Use the `omp` target to register the checkout as a user plugin in the active OMP
+profile. The installer leaves an existing plugin registration untouched.
 
 ```bash
-omp plugin link .
+python3 scripts/install-skills.py omp
 omp skill list
 ```
 
@@ -42,52 +43,33 @@ a session, try `/skill:interactive-lesson`.
 
 ### Codex, Claude Code, and other clients
 
-Choose a user-level directory supported by your local client. One install in the
-shared directory serves all clients listed in its row.
+Choose a target for your local client. The shared install serves all clients
+listed in its row.
 
-| Destination | Clients |
-| --- | --- |
-| `~/.agents/skills` | [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/#discovery-tiers), [OpenCode](https://opencode.ai/docs/skills/#discovery), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
-| `~/.claude/skills` | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) |
-| `~/.copilot/skills` | [VS Code with Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations) |
-
-From this repository's root, run the following in Bash on macOS or Linux.
-Change `dest` for Claude Code or VS Code. Existing entries, including broken
-symlinks, are reported and left untouched.
+| Installer target | Destination | Clients |
+| --- | --- | --- |
+| `shared`, `codex`, `cursor`, `gemini`, `opencode`, `copilot-cli` | `~/.agents/skills` | [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/#discovery-tiers), [OpenCode](https://opencode.ai/docs/skills/#discovery), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| `claude` | `~/.claude/skills` | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) |
+| `vscode` | `~/.copilot/skills` | [VS Code with Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations) |
 
 ```bash
-dest="$HOME/.agents/skills"
-# For Claude Code: dest="$HOME/.claude/skills"
-# For VS Code with Copilot: dest="$HOME/.copilot/skills"
-
-(
-  set -e
-  root="$(pwd -P)"
-  set -- "$root"/skills/*/SKILL.md
-  [ -f "$1" ] || { printf 'Run from the general-skills repository root.\n' >&2; exit 1; }
-  mkdir -p "$dest"
-  for manifest; do
-    skill="${manifest%/SKILL.md}"
-    target="$dest/${skill##*/}"
-    if [ -e "$target" ] || [ -L "$target" ]; then
-      printf 'Skipping existing %s\n' "$target" >&2
-    else
-      ln -s "$skill" "$dest/"
-    fi
-  done
-)
+python3 scripts/install-skills.py codex
+python3 scripts/install-skills.py claude
+python3 scripts/install-skills.py --dest "/path/to/your/harness/skills"
 ```
 
-If your client cannot follow symlinks, or you are installing without Bash, copy
-each complete `skills/<name>/` directory into the destination instead. Do not
-copy only `SKILL.md`; the relative reference paths must still work.
+Add `--dry-run` to preview the installation. Directory-based targets link each
+complete skill by default; use `--copy` if your client or system cannot follow
+symlinks. The installer reports each addition and leaves existing entries,
+including broken symlinks, untouched. Use `py -3` instead of `python3` on Windows
+if needed.
 
 Start a new session and try `$interactive-lesson` in Codex or
 `/interactive-lesson` in Claude Code. For other clients, use their skill picker
 or ask explicitly for `interactive-lesson`.
 
 Update the checkout with `git pull --ff-only`. Linked skills follow it; rerun
-the directory setup for newly added skills. Copied skills must be updated
+the installer to add newly available skills. Copied skills must be updated
 manually. These commands configure local discovery, not cloud sessions or
 tool permissions. Enforce the [read-only policy](instructions/read-only-operations.md)
 in the host before using the skills.
