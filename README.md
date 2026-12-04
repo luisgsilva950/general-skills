@@ -11,11 +11,68 @@ This collection favors conventions, integrated systems, objects with coherent re
 ## Start here
 
 1. Read the [read-only policy](instructions/read-only-operations.md) and [engineering principles](instructions/engineering-principles.md). Configure observational access in the consuming harness before using the skills.
-2. Choose the skills related to your task from the catalog. The [usage guide](docs/usage.md) explains composition, installation, and portability limits.
+2. [Install the skills](#install-the-skills) in your harness or read them directly from the catalog. The [usage guide](docs/usage.md) explains composition and portability limits.
 3. To plan a project, begin with [start-simple-project](skills/start-simple-project/SKILL.md). For implementation review or refactoring proposals, combine the stack's skill with [write-simple-code](skills/write-simple-code/SKILL.md).
-4. When contributing, follow [CONTRIBUTING.md](CONTRIBUTING.md) and run the validation below.
+4. When contributing, follow [CONTRIBUTING.md](CONTRIBUTING.md) and [validate the collection](#validate-the-collection).
 
 All repository artifacts are written in English, including skill instructions, interface metadata, examples, evaluation scenarios, documentation, and templates. Conversational responses may follow the user's language.
+
+## Install the skills
+
+Run these setup commands yourself, not from inside a read-only skill session.
+The [installer](scripts/install-skills.py) uses Python 3.10+ and has no
+third-party dependencies. If you already have the repository, use that checkout.
+
+```bash
+git clone --branch main https://github.com/luisgsilva950/general-skills.git
+cd general-skills
+```
+
+### Oh My Pi (OMP)
+
+Use the `omp` target to register the checkout as a user plugin in the active OMP
+profile. The installer leaves an existing plugin registration untouched.
+
+```bash
+python3 scripts/install-skills.py omp
+omp skill list
+```
+
+OMP registers a user plugin and discovers all `skills/*/SKILL.md` entries. In
+a session, try `/skill:interactive-lesson`.
+
+### Codex, Claude Code, and other clients
+
+Choose a target for your local client. The shared install serves all clients
+listed in its row.
+
+| Installer target | Destination | Clients |
+| --- | --- | --- |
+| `shared`, `codex`, `cursor`, `gemini`, `opencode`, `copilot-cli` | `~/.agents/skills` | [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/#discovery-tiers), [OpenCode](https://opencode.ai/docs/skills/#discovery), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| `claude` | `~/.claude/skills` | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) |
+| `vscode` | `~/.copilot/skills` | [VS Code with Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations) |
+
+```bash
+python3 scripts/install-skills.py codex
+python3 scripts/install-skills.py claude
+python3 scripts/install-skills.py --dest "/path/to/your/harness/skills"
+```
+
+Add `--dry-run` to preview the installation. Directory-based targets link each
+complete skill by default; use `--copy` if your client or system cannot follow
+symlinks. The installer reports each addition and leaves existing entries,
+including broken symlinks, untouched. Use `py -3` instead of `python3` on Windows
+if needed.
+
+Start a new session and try `$interactive-lesson` in Codex or
+`/interactive-lesson` in Claude Code. For other clients, use their skill picker
+or ask explicitly for `interactive-lesson`.
+
+Update the checkout with `git pull --ff-only`. Linked skills follow it; rerun
+the installer to add newly available skills. Copied skills must be updated
+manually. These commands configure local discovery, not cloud sessions or
+tool permissions. Enforce the [read-only policy](instructions/read-only-operations.md)
+in the host before using the skills.
 
 ### Validate the collection
 

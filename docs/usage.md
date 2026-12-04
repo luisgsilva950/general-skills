@@ -24,7 +24,7 @@ This passage expresses an engineering preference. It does not change permissions
 
 The distribution unit is the complete `skills/<name>/` directory. An operator copying or installing a skill must preserve its relative paths and embedded read-only boundary. Installation is separate setup work, not an action performed by a catalog skill.
 
-Clients differ in skill discovery, recognized directories, activation commands, and metadata presentation. Use the mechanism documented for the client and version in use. Do not assume cloning the repository installs the collection.
+Clients differ in skill discovery, recognized directories, activation commands, and metadata presentation. See the [installation commands](../README.md#install-the-skills) for common local harnesses. Do not assume cloning the repository installs the collection.
 
 `SKILL.md` follows the [Agent Skills](https://agentskills.io/specification) format. `agents/openai.yaml` provides additional metadata for compatible clients, and `evals/cases.json` is this collection's convention. Neither replaces the main procedure.
 
