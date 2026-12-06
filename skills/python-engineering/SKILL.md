@@ -98,6 +98,15 @@ Distinguish missing values, explicit null values and valid false-like values.
 Prefer explicit contracts over scattered coercion that hides invalid input.
 Keep domain validation separate from serialization and transport where useful.
 
+Before adding another validator, trace the existing normalization and dependency
+conversion on each relevant entry path. Reuse validation when it enforces the same
+required invariant; retain domain rules and diagnostic requirements it does not cover.
+Place selective error translation around the operation that actually raises, including
+any earlier conversions. Prefer a documented exception type or error code; treat
+message matching as version coupling with an explicit fallback, not a stable API.
+Preserve exception causes, unrelated failures and their precedence, numeric-array
+paths, and one-shot iterables. Do not consume input again just to repeat validation.
+
 ## Implement and verify
 
 1. Make the smallest coherent change that satisfies the requested contract.

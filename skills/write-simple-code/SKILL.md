@@ -27,7 +27,7 @@ Treat this as an engineering preference across the whole project, including code
 
 1. Read the changed behavior, relevant callers, neighboring code, and project instructions before choosing a structure.
 2. Identify the user outcome, current inputs and outputs, domain invariants, failure behavior, and side effects. Preserve authorization, transaction, retry, and concurrency guarantees while simplifying.
-3. Find the existing home for the behavior. Prefer a clear method, function, query, or component in that home before adding a new concept.
+3. Find the existing home for the behavior, including library and framework calls that already validate, convert, or parse the input. Inspect their actual contracts before proposing another implementation.
 4. Distinguish the actual requirement from imagined future variants. A real boundary or invariant can justify an object with one caller; a hypothetical second implementation cannot justify a generic framework.
 5. Keep the first change local. Do not turn a feature request into a codebase-wide architecture migration.
 
@@ -55,6 +55,8 @@ Do not require a formal design document for a helper. Explain consequential abst
 Retain straightforward duplication when two workflows happen to look alike but represent different policies or are likely to diverge based on known requirements. Give each workflow a clear name. Keep changes and relevant tests close to their respective behavior; inspect existing coverage and run focused checks for the authorized change.
 
 Consolidate a genuine shared rule when independent copies could drift and violate the same invariant. Prefer the smallest stable interface that owns that rule. Do not duplicate authentication, tenant authorization, cryptography, or protocol parsing merely to avoid an existing sound abstraction.
+
+Distinguish repeated syntax from duplicated responsibility. Reuse a dependency that already enforces the required invariant; if the public contract needs a different error, prefer a small local adapter for that known failure. Preserve normalization, error ordering, exception context, and unrelated failures. Retain domain checks or required diagnostics the dependency cannot provide. Moving a validator into a helper or duplicating it across modules does not establish a need for it; a helper with a real boundary to own can still be useful. Read the [dependency-validation case](references/practices.md#shapely-reuse-an-existing-validation-boundary) for the scope and limits of this choice.
 
 When a shared helper has become a mode switchboard:
 

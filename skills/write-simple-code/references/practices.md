@@ -30,6 +30,14 @@ The official [99 Bottles of OOP](https://sandimetz.com/99bottles) description em
 
 [Active Record Basics](https://guides.rubyonrails.org/active_record_basics.html) places models, domain behavior, persistent Active Record objects, Active Model, and plain Ruby objects within Rails' model layer. That supports starting with the native model rather than assuming every business operation needs another service. Confirm behavior against the guide for the application's installed Rails version.
 
+### Shapely: reuse an existing validation boundary
+
+Case reviewed: 2026-12-06. [Shapely PR #2533](https://github.com/shapely/shapely/pull/2533) initially added a [coordinate-normalization helper](https://github.com/shapely/shapely/commit/d2b1af90324d1b98e3c9e1feb2a71e4852758180) that checked coordinate lengths. The [maintainer's discussion](https://github.com/shapely/shapely/issues/2440#issuecomment-6176478413) identified NumPy's existing shape validation. The [merged implementation](https://github.com/shapely/shapely/blob/ba031f999b5f1d4b10a16b874d037a1dd7bbff58/src/shapely/creation.py) instead translates a known `ValueError` in the non-indexed `linestrings` and `linearrings` calls, preserves its cause, and re-raises other failures. [LinearRing](https://github.com/shapely/shapely/blob/ba031f999b5f1d4b10a16b874d037a1dd7bbff58/src/shapely/geometry/polygon.py) defers array conversion so that failure reaches this boundary; ordinary normalization remains.
+
+The reusable decision is to inspect who already owns the rule before adding an implementation. Two small local translation blocks can be simpler than a second dimension detector or a generic error framework. This is a responsibility comparison, not a line-count or performance claim.
+
+The case has limits: the final message omits the original proposal's exact coordinate index, and classification depends on a NumPy message fragment. A wording change would restore the original `ValueError` rather than the dedicated exception. Prefer a structured error when available; do not make text matching a universal recommendation. Preserve independent domain checks and richer diagnostics when the actual contract requires them. Review the applicable dependency versions and propose checks for valid inputs, the known failure, and unrelated errors before recommending the same trade-off elsewhere.
+
 ## Apply the ideas without turning them into dogma
 
 The following decisions are this repository's original synthesis and the user's explicit preference.

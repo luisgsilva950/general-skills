@@ -40,6 +40,15 @@ For an important skill change:
 
 To measure improvement over an earlier version, run the same types of tasks under comparable conditions, record the model, configuration, tools, and versions, and separate authoring cases from evaluation cases. Improvement on a few examples does not establish a general success rate.
 
+### Dependency validation case package
+
+The [dependency validation guide](../skills/python-engineering/evals/dependency-validation.md)
+defines a Shapely regression replay, a JSON-parser transfer candidate, objective gates
+and neighboring counterexamples. It is evaluator-only material. The historical case
+is taught by the collection's references and is not an unseen holdout. Keep the final
+patch, case-study references and grading criteria out of a fresh solver's context.
+These are authored definitions, not executed evaluations or evidence of improvement.
+
 ## 3. Application execution evidence
 
 A catalog skill can inspect supplied results and execute authorized, safe checks in the available Rails, React, database, browser, or agent environment. Checking source, reviewing a mock, or proposing a test does not equal executing the scenario. Attribute observations to their actual source: an HTTP response, a constraint, results from two connections, duplicate delivery, keyboard navigation, or recovery after process loss.

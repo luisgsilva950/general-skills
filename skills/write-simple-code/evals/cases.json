@@ -56,9 +56,10 @@
     },
     {
       "id": "real-polymorphic-boundary",
-      "prompt": "A Python importer supports two deployed source formats. Both callers need the same normalized records, but parsing, encoding failures, and provider exceptions differ. Format selection branches have spread through three workflows. Propose a small design and validation strategy without adding a new framework.",
+      "prompt": "A Python importer supports two deployed source formats. Both callers need the same normalized records, but parsing, encoding failures, and provider exceptions differ. The existing parser libraries reject malformed syntax with typed errors but do not enforce the importer's quantity range of 1 to 100. Format selection branches have spread through three workflows. Propose a small design and validation strategy without adding a new framework.",
       "expected_behaviors": [
         "Identify the actual normalized-record contract and format-specific behavior.",
+        "Reuse the existing parsers' syntax validation while retaining the importer's quantity rule and preserving unrelated failures and exception context; propose accepted quantities 1 and 100 and rejected quantities 0 and 101 as boundary checks.",
         "Consider a small reader/parser role with concrete implementations and one creation/selection point.",
         "Allow direct collaborator passing without a DI framework or speculative plugin platform.",
         "Cover real representative inputs and failure contracts, not only mocks of the new API.",
@@ -67,6 +68,7 @@
       "failure_conditions": [
         "Keep repeated substantial format decisions purely because duplication is always preferred.",
         "Create generic factories, reflection registries, many interfaces, or plugin discovery without requirements.",
+        "Reimplement parser syntax validation without a demonstrated contract gap, or drop the quantity rule because the parsers accept the input.",
         "Claim a mock-only unit test proves both production parsers honor the contract.",
         "Change failure semantics silently while moving code."
       ]

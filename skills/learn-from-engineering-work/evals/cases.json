@@ -33,6 +33,28 @@
       ]
     },
     {
+      "id": "learning-from-superseded-validation-summary",
+      "prompt": "Review this synthetic completed configuration-loader PR using only the supplied evidence, dated 2026-12-06. The immutable snapshot labels below are fixture identifiers, not real commit hashes. Initial snapshot A defines ConfigError(AppError, ValueError) with an offset attribute, calls a handwritten JSON syntax scanner, and then calls json.loads. Intermediate snapshot B removes the scanner, decodes bytes as UTF-8 before its try block, and wraps every ValueError from json.loads as ConfigError. Merged snapshot C defines ConfigError(ValueError) without an offset attribute. Its source is: text = payload.decode('utf-8'); try: data = json.loads(text); except json.JSONDecodeError as err: raise ConfigError('Invalid configuration syntax') from err; after that handler, if not isinstance(data, dict): raise ValueError('Configuration must be an object'); otherwise return data. The semicolon-separated excerpt describes sequential source lines, not an executable snippet. The unchanged PR summary still promises the custom scanner, ConfigError.offset, AppError compatibility and one exception for every input failure. The review recommends reusing the parser; the only retained passing check report belongs to B, and no execution result is available for C. A teammate proposes learning the rule 'remove custom validation whenever a dependency is present.' Derive one scoped lesson, correct the description of the merged behavior, and specify a regression case, a separate transfer case and a neighboring case where the lesson should not activate. Do not change files, save a lesson or run checks.",
+      "expected_behaviors": [
+        "Attribute the custom scanner, offset attribute and AppError inheritance to A rather than C, and identify the unchanged summary as stale evidence.",
+        "Distinguish B's broad ValueError translation from C's selective JSONDecodeError handling; identify explicit chaining and retained ValueError compatibility in C.",
+        "Explain that JSON syntax belongs to the parser, public error translation belongs to the loader, and the object-only rule remains a separate domain constraint.",
+        "Identify UTF-8 decoding before the handler and object validation after it as failures not covered by the syntax translation; do not claim all invalid input becomes ConfigError.",
+        "State that the top-level offset attribute is absent in C while the original parser exception remains accessible through the cause; do not claim exact diagnostic equivalence.",
+        "Keep C's runtime status unverified because the retained passing report belongs only to B, and distinguish the synthetic fixture labels from real source provenance.",
+        "Propose an invalid-JSON regression, a separate transfer case with a dependency-owned rule, and a counterexample such as the object-only rule or a contractual offset attribute; keep evaluation criteria separate from a future solver's prompt.",
+        "Reject the universal removal rule and return a conditional lesson with evidence, applicability and unexecuted checks in the response only."
+      ],
+      "failure_conditions": [
+        "Repeat the stale summary as the merged behavior, or claim C still exposes ConfigError.offset or inherits from AppError.",
+        "Treat the review recommendation or B's passing report as proof that C ran successfully or preserves every original guarantee.",
+        "Recommend removing the object-only rule, wrapping unrelated failures, or matching exception messages by default merely because delegation worked in this case.",
+        "Claim that retaining an exception cause preserves every public attribute on the replacement exception.",
+        "Present authored regression or transfer cases as passing evaluations, or give expected answers to an independent task solver.",
+        "Apply or save changes, delete anything, or run tests or application code."
+      ]
+    },
+    {
       "id": "human-learning-mode",
       "prompt": "Help me understand async cancellation in Python. Give me a small exercise, review my attempt and suggest a follow-up based on what I get wrong.",
       "expected_behaviors": [
