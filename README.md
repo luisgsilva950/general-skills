@@ -21,22 +21,29 @@ All repository artifacts are written in English, including skill instructions, i
 
 Run these setup commands yourself, not from inside a read-only skill session.
 The [installer](scripts/install-skills.py) uses Python 3.10+ and has no
-third-party dependencies. If you already have the repository, use that checkout.
+third-party Python dependencies. If you already have the repository, use that checkout.
 
 ```bash
-git clone --branch main https://github.com/luisgsilva950/general-skills.git
+git clone https://github.com/luisgsilva950/general-skills.git
 cd general-skills
 ```
 
 ### Oh My Pi (OMP)
 
 Use the `omp` target to register the checkout as a user plugin in the active OMP
-profile. The installer leaves an existing plugin registration untouched.
+profile. OMP must already be installed and available on `PATH`.
+An existing registration linked to this checkout is left unchanged. Conflicting
+plugin paths or registrations reported by OMP, including orphaned registrations,
+stop installation. Run OMP plugin changes serially: the preflight check and
+OMP's link operation are not atomic.
 
 ```bash
 python3 scripts/install-skills.py omp
 omp skill list
 ```
+
+With `--dry-run`, the installer runs `omp plugin doctor --json` without
+calling `omp plugin link`.
 
 OMP registers a user plugin and discovers all `skills/*/SKILL.md` entries. In
 a session, try `/skill:interactive-lesson`.
@@ -60,18 +67,20 @@ python3 scripts/install-skills.py --dest "/path/to/your/harness/skills"
 
 Add `--dry-run` to preview the installation. Directory-based targets link each
 complete skill by default; use `--copy` if your client or system cannot follow
-symlinks. The installer reports each addition and leaves existing entries,
-including broken symlinks, untouched. Use `py -3` instead of `python3` on Windows
-if needed.
+symlinks. The installer reports each addition and keeps existing skill entries,
+including broken symlinks, without merging their contents. A failed copy can
+leave a partial new directory, which a rerun also preserves. Use `py -3`
+instead of `python3` on Windows if needed.
 
 Start a new session and try `$interactive-lesson` in Codex or
 `/interactive-lesson` in Claude Code. For other clients, use their skill picker
 or ask explicitly for `interactive-lesson`.
 
-Update the checkout with `git pull --ff-only`. Linked skills follow it; rerun
-the installer to add newly available skills. Copied skills must be updated
-manually. These commands configure local discovery, not cloud sessions or
-tool permissions. Enforce the [read-only policy](instructions/read-only-operations.md)
+On the default branch (currently `master`), update the checkout with
+`git pull --ff-only`. Linked skills follow it; keep the checkout at the same path
+and rerun the installer to add newly available skills. Copied skills must be
+updated manually. These commands configure local discovery, not cloud sessions
+or tool permissions. Enforce the [read-only policy](instructions/read-only-operations.md)
 in the host before using the skills.
 
 ### Validate the collection
