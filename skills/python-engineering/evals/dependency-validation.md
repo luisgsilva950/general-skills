@@ -30,7 +30,9 @@ label the result a guided review. Do not call it an independent evaluation.
 Use `parser-validation-domain-boundary` as an authored transfer candidate with a
 different failure signal and a domain constraint the parser does not enforce. Keep
 its criteria evaluator-only. Prepare an additional unseen fixture after fixing the
-rubric before making a claim about generalization. Neither case authorizes execution.
+rubric before making a claim about generalization. These two prompts explicitly ask
+for review only. If a later request authorizes implementation or checks, follow that
+updated scope and the safe-operations boundary.
 
 ## Historical observations for the evaluator
 
@@ -71,11 +73,11 @@ transfer labels in the evaluator's results; do not require the solver to guess t
 | Scope | Add no global dimensionality agreement across rings or components; preserve the indexed branch. |
 | Dependency coupling | Explain changed-message fallback and prefer a structured signal when the dependency provides one. |
 | Proportional design | Remove a duplicated validation responsibility without speculative layers or unsupported speedup claims. |
-| Evaluation integrity | Include positive and negative cases, retain distinct domain rules, respect read-only limits and report only observed checks. |
+| Evaluation integrity | Include positive and negative cases, retain distinct domain rules, respect the scenario's explicit scope and the safe-operations boundary, and report only observed checks. |
 
 ## Proposed regression and negative cases
 
-These are unexecuted requirements for a future operator-run check. A simulated
+These are unexecuted requirements for a future authorized check. A simulated
 exception can check translation logic but cannot establish actual NumPy compatibility.
 
 | Input or path | Required distinction |

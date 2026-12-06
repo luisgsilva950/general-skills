@@ -1,6 +1,6 @@
 # Lesson design and review
 
-Use this reference for storyboards, interactive simulations, and proposed standalone HTML. The examples are design material. Keep source, findings, and verification plans in the response; do not save, render, or run them.
+Use this reference for storyboards, interactive simulations and standalone HTML. Examples explain design choices without granting execution authority. Deliver the requested storyboard or create and verify the requested artifact within the current authorization and actual permissions.
 
 ## Design from the exercise backward
 
@@ -19,7 +19,7 @@ Give each scene a title that states the current question or finding. Keep labels
 
 For HTML, prefer landmarks, a descriptive document title and language, native buttons and labeled form controls, visible focus, and a logical keyboard order. Support narrow screens without hiding content. Never make drag, hover, audio, color, or animation the only way to complete an exercise or interpret its state. Prefer discrete states over a continuous animation timeline unless timing itself is being taught. For motion, respect reduced-motion preferences and keep the information in the static result.
 
-Derive the explanatory text, picture, and feedback from the same lesson state. The same step and inputs should give the same result regardless of navigation history; model any intentionally retained answers or reveals explicitly as inputs to that state. Do not rely on timers for progression, the network for assets or grading, or persistent browser storage. For subjective responses, show a rubric or comparison example after the learner chooses to reveal it; do not grade free text with brittle keyword matching.
+Derive the explanatory text, picture, and feedback from the same lesson state. The same step and inputs should give the same result regardless of navigation history; model any intentionally retained answers or reveals explicitly as inputs to that state. Do not rely on timers for progression or the network for core assets or grading. Use persistent progress storage only when requested, with an explicit scope and a usable lesson when storage is unavailable. For subjective responses, show a rubric or comparison example after the learner chooses to reveal it; do not grade free text with brittle keyword matching.
 
 ## Worked storyboard: average speed and idle time
 
@@ -42,4 +42,4 @@ If the five-screen count is not fixed, screens 1 and 2 can become one worked exa
 ## Review in two passes
 
 - **By inspection:** check the goal against the transfer task, recompute every result and distractor, trace hint/reveal/retry/Back/finish, and inspect the proposal for dependencies, side effects, and unsupported claims. Verify that one can interpret the states from their labels alone.
-- **Unexecuted operator checks, if implementation is proposed:** navigate using only the keyboard, enter and correct a wrong answer, reveal and skip, revisit a prior screen, and go from the last screen back or to Reset. Check focus, feedback announcements, text reflow on a narrow screen, reduced motion, and loading with network access disabled. These checks require an independently run browser session; a storyboard or source review does not establish that they pass.
+- **Browser checks for an implementation:** navigate using only the keyboard, enter and correct a wrong answer, reveal and skip, revisit a prior screen, and go from the last screen back or to Reset. Check focus, feedback announcements, text reflow on a narrow screen, reduced motion, and loading with network access disabled. Run these checks when browser access is available within the authorized scope and report their actual results. A storyboard or source review does not establish that they pass; identify any unexecuted checks explicitly.

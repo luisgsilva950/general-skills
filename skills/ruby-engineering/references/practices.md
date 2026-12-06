@@ -1,6 +1,6 @@
 # Ruby practices and source map
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Original synthesis. The versioned links below illustrate verified behavior; select the documentation version matching the project's runtime before applying APIs or syntax.
 
@@ -12,7 +12,7 @@ Source: [RubyGems dependency management](https://guides.rubygems.org/dependency_
 
 ## Interfaces and dispatch
 
-Treat positional values, keywords, and blocks as separate parts of an interface. When a wrapper fails, inspect the wrapper and callee signatures rather than converting every argument into a hash. Existing method metadata can identify ownership, parameters, and source location. Inspect source or already captured metadata; do not boot the application or load a gem in a console to collect it.
+Treat positional values, keywords, and blocks as separate parts of an interface. When a wrapper fails, inspect the wrapper and callee signatures rather than converting every argument into a hash. Existing method metadata can identify ownership, parameters, and source location. Inspect source or captured metadata first; check boot and load effects before collecting runtime metadata in a scoped environment.
 
 Sources:
 
@@ -44,7 +44,7 @@ Source: [Ruby 3.4 Thread](https://docs.ruby-lang.org/en/3.4/Thread.html), fiber/
 
 ## Testing without framework confusion
 
-Identify the actual framework and extensions. A Rails helper may add assertions absent in standalone Minitest, and test-unit and Minitest expose overlapping but different interfaces. Inspect the project's selection commands and lifecycle hooks instead of transplanting examples from another framework. Describe a fitting test in the response; do not run the runner or its hooks.
+Identify the actual framework and extensions. A Rails helper may add assertions absent in standalone Minitest, and test-unit and Minitest expose overlapping but different interfaces. Inspect the project's selection commands and lifecycle hooks instead of transplanting examples from another framework. Use the existing runner for focused verification once its setup and hooks are understood to be safe for the task.
 
 Source: [Minitest documentation](https://docs.seattlerb.org/minitest/). Confirm installed-version behavior for any assertion or CLI flag before introducing it.
 

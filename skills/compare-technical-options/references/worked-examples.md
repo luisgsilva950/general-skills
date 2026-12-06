@@ -1,6 +1,6 @@
 # Worked technical decisions
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 Reviewed 2026-11-30. Original comparison examples reflecting the preference for simple integrated stacks. They are conditional recommendations, not benchmarks or claims that one stack universally wins.
 
@@ -56,7 +56,7 @@ Name the interaction that would become materially better or simpler with a separ
 
 For forms, navigation, filtering and ordinary server-backed state, first evaluate what the existing renderer and small targeted JavaScript can do. For a canvas editor, offline document interaction or deeply coordinated local state, examine the real client behavior and persistence boundary.
 
-A useful operator-run experiment to propose is one representative screen containing the hardest interaction. Evaluate keyboard behavior, latency, state ownership, optimistic updates if required, and recovery from errors. A landing-page mockup cannot establish that a separate frontend solves a complex editing requirement.
+A useful focused experiment is one representative screen containing the hardest interaction. Evaluate keyboard behavior, latency, state ownership, optimistic updates if required, and recovery from errors. A landing-page mockup cannot establish that a separate frontend solves a complex editing requirement.
 
 Keep design tokens, accessible component contracts and visual quality independent of the framework choice wherever possible. Choosing an attractive reference does not require adopting the technology used by that company.
 
@@ -79,7 +79,7 @@ Do not turn "wait for evidence" into a rigid rule that every abstraction needs e
 
 ## Use an experiment that could change the answer
 
-Identify the most consequential unknown, inspect any existing evidence, then propose the smallest operator-run check that could resolve it. The following are experiment designs only; do not execute them:
+Identify the most consequential unknown, inspect existing evidence, then choose the smallest check that could resolve it. Run it when safe and within the requested scope, or specify the missing evidence for a comparison-only request. These are possible experiment designs to adapt:
 
 - **Database choice:** exercise the query, concurrency property or deployment constraint that could rule out the simpler option.
 - **Queue choice:** inspect restart recovery and transaction publication behavior, not only enqueue throughput.
@@ -87,7 +87,7 @@ Identify the most consequential unknown, inspect any existing evidence, then pro
 - **LLM orchestration:** demonstrate the persistence, branching or recovery behavior the direct API call cannot adequately express.
 - **Abstraction choice:** implement one representative caller and a materially different case, then examine whether the interface preserves their meanings.
 
-In the unexecuted experiment plan, state what result would favor each option. Otherwise a prototype can become a demonstration designed to justify a choice already made. Avoid building complete competing systems when a focused source check or vertical slice answers the question.
+Before running an experiment, state what result would favor each option. Otherwise a prototype can become a demonstration designed to justify a choice already made. Avoid building complete competing systems when a focused source check or vertical slice answers the question.
 
 Use numerical scoring only when measurements and agreed weights mean something. A table that scores maintainability as 8.7 versus 8.3 without a defensible model adds apparent precision, not evidence.
 
@@ -105,4 +105,4 @@ Evidence: specific version and hosting checks; list only experiments actually pe
 Revisit: a demonstrated interaction, workload or integration exceeds this design's boundary.
 ```
 
-Use [Michael Nygard's ADR guidance](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) for consequential decisions. A one-line local refactor does not need a new document. For an implementation request, extend the decision into a concrete first-slice proposal in the response. Do not create the slice, save the ADR or open an approval-to-write flow.
+Use [Michael Nygard's ADR guidance](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) for consequential decisions. A one-line local refactor does not need a new document. For an implementation request, complete the concrete first slice and relevant verification. Save the decision record when requested or useful to that work without asking for authorization already supplied.

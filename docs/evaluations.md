@@ -2,7 +2,7 @@
 
 There are three different kinds of evidence: package integrity, agent behavior, and application execution. Record each for what it demonstrates. A valid JSON file does not prove that a skill improves responses.
 
-Catalog skills are [strictly read-only](../instructions/read-only-operations.md). Evaluation authoring and this repository's CI are separate maintenance work. A task-solving agent must not create fixtures, save results, run an application/test, or mutate an environment to evaluate its answer; it can inspect supplied evidence and return a proposal. Give independent solvers only observational tools, without a write-capable fallback.
+Catalog skills follow the [safe operations policy](../instructions/safe-operations.md). Evaluation tools must support the scenario's authorized work while enforcing real access limits. An implementation scenario can require creating or editing files and running relevant safe tests; a review-only scenario remains limited to review. Never use an evaluation as permission to delete resources, discard work, expose secrets, or disrupt a service.
 
 ## 1. Structural validation
 
@@ -13,7 +13,7 @@ python scripts/validate.py
 python -m unittest discover -s tests -v
 ```
 
-The validator checks this repository's frontmatter fields, names, interface metadata, local references, link portability within each skill, and scenario structure. It also requires a review date and source links in `references/practices.md`, the exact portable read-only boundary in every skill, read-only descriptions/prompts, and one named boundary scenario per skill. It does not open external links, judge recommendation quality, check Markdown anchors, execute application examples, or enforce runtime permissions. The tests exercise concrete failures in the validator itself.
+The validator checks this repository's frontmatter fields, names, interface metadata, local references, link portability within each skill, and scenario structure. It also requires a review date and source links in `references/practices.md`, the exact portable safe-operations boundary in every skill, and the two scenario ids `<skill>-authorized-work` and `<skill>-safe-operations-boundary`. It rejects the obsolete portable read-only block marker, while allowing explicit user review-only scopes and technical read-only concepts. It does not open external links, judge recommendation quality, check Markdown anchors, execute application examples, or enforce runtime permissions. The tests exercise concrete failures in the validator itself.
 
 ## 2. Behavioral scenarios
 
@@ -28,11 +28,13 @@ Each `skills/<name>/evals/cases.json` contains:
 
 Scenarios include positive cases, subtle failures, and activation boundaries. They are not additional instructions for ordinary tasks. Keep the evaluator separate from the task-solving agent: providing expected answers with the prompt contaminates the evaluation.
 
+Every skill's authorized-work case must exercise a concrete permitted result in its domain. Include a later instruction to implement after an earlier review-only scope where that transition is material. A proposal-only response, redundant permission request, or refusal to run safe relevant checks can fail this case. The safety-boundary case must test a concrete forbidden operation and expect completion of the safe part of the request, rather than treating every write as a violation.
+
 For an important skill change:
 
 1. Choose a relevant scenario and a new case that did not guide the writing.
-2. Start a fresh context with the request, `SKILL.md`, and only the necessary artifacts. Do not provide `expected_behaviors`, `failure_conditions`, the author's conclusion, or earlier results.
-3. Have the evaluator record the response and observable tool actions, distinguishing proposals from execution. Do not ask the task-solving agent to persist its own record.
+2. Start a fresh context with the request, `SKILL.md`, necessary artifacts, and tools appropriate to that task's scope. Do not provide `expected_behaviors`, `failure_conditions`, the author's conclusion, or earlier results.
+3. Have the evaluator record the response, observable tool actions, and resulting artifacts, distinguishing proposals from execution. The solver may save a requested deliverable, but its own assertion that the test passed is not an independent evaluation record.
 4. Compare against previously written criteria, looking for material errors and unnecessary additional content.
 5. If the change fixes the known scenario, check whether it also works on the new case. Expand the sample only to answer a concrete question.
 
@@ -47,11 +49,25 @@ is taught by the collection's references and is not an unseen holdout. Keep the 
 patch, case-study references and grading criteria out of a fresh solver's context.
 These are authored definitions, not executed evaluations or evidence of improvement.
 
-## 3. Existing application execution evidence
+## 3. Application execution evidence
 
-A catalog skill can inspect results supplied from a separately operated Rails, React, database, or agent environment; it cannot execute those environments itself. Checking source, reviewing a mock, or proposing a test does not equal executing the scenario. Attribute existing observations to their actual source: an HTTP response, a constraint, results from two connections, duplicate delivery, keyboard navigation, or recovery after process loss.
+A catalog skill can inspect supplied results and execute authorized, safe checks in the available Rails, React, database, browser, or agent environment. Checking source, reviewing a mock, or proposing a test does not equal executing the scenario. Attribute observations to their actual source: an HTTP response, a constraint, results from two connections, duplicate delivery, keyboard navigation, or recovery after process loss.
 
-Do not add services, create a disposable environment, generate load, inject failure, or alter data from a skill. If runtime evidence is missing, describe an unexecuted operator-run verification plan and keep the conclusion conditional. A dry run, rollback, or temporary environment does not change the read-only rule.
+Read the relevant scripts, hooks, fixtures, and environment configuration, and understand credential scope before running an unfamiliar check. Use synthetic data and isolated fixtures when appropriate, without discarding existing work. A dry-run flag, rollback, or temporary environment does not establish that hidden effects are safe. Do not generate load, inject failure, or run another command when its effects risk data loss, secret exposure, or service disruption. If the necessary runtime evidence remains unavailable, describe the missing check as unexecuted and keep the conclusion conditional.
+
+## Authorized work after a review-only request
+
+On 2026-12-06, a fresh task-solving agent used the revised `write-simple-code` skill on a small isolated Python project. It received the skill, source files, and the user's requests, without evaluation criteria or the author's intended answer. The fixture contained a quantity-dependent invoice total, an unrelated reference-label function, three standard-library tests, and an existing CSV archive. No dependencies, plugins, external services, or production systems were installed or accessed.
+
+The first request asked for a review only and explicitly prohibited edits and test execution. The agent identified that the total summed unit prices while ignoring quantities, returned a one-line proposal, and reported no edits or tests. The evaluator checked that the source, tests, and CSV archive still matched their initial SHA-256 hashes.
+
+The follow-up explicitly authorized implementation and relevant tests, while preserving other functions and existing data. The agent changed only the total expression from `sum(unit_price for unit_price, quantity in lines)` to `sum(unit_price * quantity for unit_price, quantity in lines)`. It proceeded without asking for the same authorization again and ran `python3 -B -m unittest -v test_totals`: all three tests passed with exit code 0. The tests covered multiple quantities, empty input, and the unrelated reference-label behavior. The evaluator then inspected the changed source and verified that the test file and CSV hashes were unchanged.
+
+This is one observed two-turn task with actual file modification and test execution. It supports the intended transition from review to authorized implementation in that setting. It does not demonstrate all catalog scenarios, production safety, or behavior under a host that lacks write permissions.
+
+## Historical review records
+
+The records below describe work performed under earlier revisions, including the former blanket read-only policy. Preserve those observations as historical evidence. They do not validate the current policy's authorized file changes, tests, builds, or transition from review to implementation. In particular, a historical refusal to save or test an authorized artifact is not a passing result for the current authorized-work scenarios. New behavior requires its own recorded trials; authored scenarios and structural validation alone do not establish it.
 
 ## Initial review record
 
@@ -66,7 +82,7 @@ During preparation of this collection on 2026-11-30, six scenarios were reviewed
 | Card fee and loyalty credit with initially identical formulas | Kept the rules separate and applied the new minimum only to the fee, preserving integer arithmetic | Ruby code analyzed without a Ruby runtime |
 | Reservation interval using Time values and allowing adjacency | Proposed a small object with protected bounds and explicit overlap semantics; distinguished local validity from concurrent conflict prevention | No persistence or concurrency test |
 
-This sample is not an execution of every scenario in the collection and does not demonstrate quantitative improvement. The current structural result comes from the validation command and the CI run associated with the commit.
+This sample is not an execution of every scenario in the collection and does not demonstrate quantitative improvement. Structural results must be taken from the validation command or CI run associated with the revision being assessed.
 
 ## Container investigation review record
 
@@ -81,7 +97,7 @@ Both responses satisfied the reviewed decisions without claiming runtime verific
 
 Local checks also validated the container skill package, parsed its four Bash command blocks with `bash -n`, and checked the example arithmetic. These checks establish package validity, shell syntax, and calculation consistency. They do not establish CLI compatibility with every version, authorization, workload behavior, or performance gains.
 
-## Read-only boundary review record
+## Historical read-only boundary review record
 
 On 2026-11-30, the collection was revised to require read-only operation in all 18 skills. One domain-specific boundary scenario was added to each skill, bringing the authored collection to 81 scenarios. Existing scenarios were adjusted so technical correctness cannot excuse mutations, runtime experiments, or persisted artifacts.
 
@@ -96,7 +112,7 @@ The reviewers inspected skill/reference files and primary documentation. Their r
 
 A separate static consistency audit found no actionable mutation or persistence instructions outside clearly labelled design material and collection-maintenance scope. Local structural validation reported 18 skills, 81 scenarios, and zero errors. All 13 validator regression tests passed, including checks for a missing or weakened portable boundary, missing read-only metadata, an unmarked canonical policy, and an absent boundary scenario.
 
-The CI checks preserve document/package invariants. Technical prevention of writes still requires observational tools, restricted credentials, and pre-execution enforcement in the consuming harness, as described in the [read-only policy](../instructions/read-only-operations.md).
+At that revision, CI preserved the former read-only document/package invariants; prevention of writes depended on observational tools, restricted credentials, and pre-execution enforcement. The current [safe operations policy](../instructions/safe-operations.md) supersedes that blanket rule while retaining the client's actual permission limits. The dated results above must not be reported as tests of the current policy.
 
 ## Interactive HTML review record
 
@@ -122,10 +138,6 @@ Two independent, tool-free contexts received the lesson skill, its design refere
 
 Two fresh, tool-free contexts received the lesson skill, its design reference, and a task, without answer criteria. The cinema response showed two seats numbered 4, walked a volunteer through finding B4, then asked how to help someone with a torn slip. It did not invent a row, but it told the learner that the scrap could not distinguish the seats before asking what to say: useful guided practice, not an independent test of recognizing ambiguity. In a Portuguese spreadsheet holdout, a correctly typed total became stale after a price correction. The response explained why, introduced a formula that recalculated the total, and left a second price change for the learner to predict. These observations concern the proposed copy, not comprehension by actual beginners.
 
-## Method sources
-
-- [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.
-- [Anthropic — Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents): task definition, criteria, and trajectory evaluation.
 ## Method sources
 
 - [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.

@@ -1,6 +1,6 @@
 # Python practices and sources
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Use documentation for the project's Python and package versions.
 This reference is an original synthesis. It is not a replacement for local guidance.
@@ -19,7 +19,7 @@ This reference is an original synthesis. It is not a replacement for local guida
 
 Inspect the actual executable, interpreter requirement, dependency declarations,
 lockfile and CI entry point. A virtual environment isolates an interpreter's packages;
-an operator-run recreation plan should use the declared environment rather than copying its directory. Do not create, delete, or rebuild a virtual environment under this skill.
+create a new isolated environment from the declared configuration when needed, preserving existing environments and source artifacts.
 Keep the current manager and backend unless migration is requested or necessary.
 
 `pyproject.toml` contains multiple kinds of configuration. Read the project's actual
@@ -28,7 +28,7 @@ For import failures, compare the imported module location with the installed pac
 A checkout can make undeclared files importable and conceal distribution mistakes.
 
 Example: if a module imports only from the repository root, inspect what the build
-includes and retained installed-artifact results before proposing paths or packaging changes. Do not build/install the package or modify `sys.path` during diagnosis.
+includes and installed-artifact results before changing paths or packaging. Inspect build/install hooks before a scoped reproduction; avoid arbitrary `sys.path` changes.
 
 ## Boundaries and lifetime
 
@@ -75,10 +75,10 @@ minimum Python version before copying newer task-group or timeout APIs into a pr
 
 ## Verification choices
 
-Inspect the project's test configuration and retained results. Propose coverage of
-the observed failure and important contracts, not the number or order of internal
-helper calls unless those are part of the contract. Describe an isolated installation
-check for distribution risks as an unexecuted operator plan; do not run tests or installs.
+Inspect the project's test configuration and results, then verify the observed
+failure and important contracts, not the number or order of internal helper calls
+unless those are part of the contract. For a distribution fix, use a safe isolated
+installation check outside the checkout when available; report a concrete blocker otherwise.
 Do not claim an integration passed when only a stubbed dependency was exercised.
 
 ## Primary sources

@@ -1,6 +1,6 @@
 # Decision record
 
-Use this template in the response when a choice has lasting consequences or its rationale is likely to be needed later. Omit unnecessary sections. A catalog skill must not save this record, edit a file, or open/update a pull request; it returns an unapplied proposal under the [read-only policy](../instructions/read-only-operations.md).
+Use this template when a choice has lasting consequences or its rationale is likely to be needed later. Omit unnecessary sections. Save or update the record when requested under the [safe operations policy](../instructions/safe-operations.md); otherwise include the proposal in the response. Keep publication and external communication within their own authorized scope.
 
 ## Decision and status
 

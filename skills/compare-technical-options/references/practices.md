@@ -1,14 +1,14 @@
 # Decision practices
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 Reviewed 2026-11-30. Original guidance reflecting the user's explicit preference for simple, integrated stacks.
 
-Present problem, constraints, alternatives, decision, consequences, assumptions and revisit conditions in the response. A proposed ADR should retain the history of superseded decisions; do not save or delete records.
+Record problem, constraints, alternatives, decision, consequences, assumptions and revisit conditions. Save an ADR when requested or appropriate to the authorized work, retaining the history of superseded decisions without deleting records.
 
 Count application processes, workers, databases, cache/broker, storage, identity, deployment and monitoring responsibilities. Shared technology reduces infrastructure variety without eliminating capacity and recovery work.
 
-Propose unexecuted discriminating experiments: for queues, restart/retry and enqueue consistency; for UI, the interaction requiring client state; for storage, the query or invariant that could invalidate the simpler option. Keep conditions with measurements.
+Use discriminating experiments within the requested safe scope: for queues, restart/retry and enqueue consistency; for UI, the interaction requiring client state; for storage, the query or invariant that could invalidate the simpler option. Keep conditions with measurements and distinguish planned checks from executed ones.
 
 ## Sources
 

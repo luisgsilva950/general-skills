@@ -1,4 +1,4 @@
 interface:
   display_name: "LangChain and LangGraph Engineering"
-  short_description: "Read-only LangChain and LangGraph design review"
-  default_prompt: "Use $langchain-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."
+  short_description: "Implement and verify LangChain and LangGraph systems"
+  default_prompt: "Use $langchain-engineering to complete the requested LangChain or LangGraph work using installed APIs, explicit tool and state boundaries, and relevant safe verification. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

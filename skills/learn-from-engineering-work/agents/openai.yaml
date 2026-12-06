@@ -1,4 +1,4 @@
 interface:
   display_name: "Learn from Engineering Work"
-  short_description: "Read-only lessons and proposed knowledge improvements"
-  default_prompt: "Use $learn-from-engineering-work to extract evidence-backed lessons in read-only mode and propose wording in the response without persisting memory or editing skills."
+  short_description: "Turn engineering evidence into useful improvements"
+  default_prompt: "Use $learn-from-engineering-work to capture the supported lesson, update the requested guidance, and check that the change generalizes."

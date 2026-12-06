@@ -1,4 +1,4 @@
 interface:
   display_name: "Interactive Lesson"
-  short_description: "Read-only interactive tutoring and lesson design"
-  default_prompt: "Use $interactive-lesson in read-only mode to teach this topic one step at a time or propose an interactive lesson inline. Adapt practice to the learner and do not save files, run code, or persist progress."
+  short_description: "Teach adaptively and build interactive lessons"
+  default_prompt: "Use $interactive-lesson to teach this topic one step at a time or create the requested interactive lesson artifact, adapting practice to the learner and verifying implemented interactions within scope. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

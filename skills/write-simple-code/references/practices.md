@@ -1,6 +1,6 @@
 # Principles and sources
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 Reviewed: 2026-11-30. These are original working guidelines informed by primary sources. They are not an official DHH or Sandi Metz skill, a transcription of their books, or a claim that the authors agree on every design choice. Follow the installed framework and language versions for APIs.
 
@@ -8,7 +8,7 @@ Reviewed: 2026-11-30. These are original working guidelines informed by primary 
 
 ### Sandi Metz: recover from a mistaken abstraction
 
-[The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction), 2016-01-20, describes shared code that accumulates caller-specific branches. Metz recommends recovering the separate implementations when an abstraction no longer represents their common meaning, then using the new evidence to find a better design. The concern is a mistaken abstraction, not all reuse. A proposed separation must preserve each caller's behavior; the skill does not perform that separation.
+[The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction), 2016-01-20, describes shared code that accumulates caller-specific branches. Metz recommends recovering the separate implementations when an abstraction no longer represents their common meaning, then using the new evidence to find a better design. The concern is a mistaken abstraction, not all reuse. When implementing a separation, preserve each caller's behavior and verify the relevant contracts.
 
 ### Sandi Metz: objects, messages, and roles
 

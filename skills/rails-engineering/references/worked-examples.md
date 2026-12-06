@@ -1,6 +1,6 @@
 # Rails: worked decisions
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Original examples. Adapt model names, authorization and APIs to the installed application; these snippets are explanatory and have not been run against its database.
 
@@ -23,13 +23,13 @@ rows = authors.map do |author|
 end
 ```
 
-Apply the application's authorized author scope before selection. Check whether post visibility also needs a scope. Inspect retained generated SQL rather than assuming a query count from the Ruby surface; do not evaluate the relation to collect new SQL. For a small page, the two query shapes may be easier to understand than a large joined projection. For a different workload, an aggregate join may be better.
+Apply the application's authorized author scope before selection. Check whether post visibility also needs a scope. Inspect generated SQL rather than assuming a query count from the Ruby surface. For authorized verification, collect SQL using controlled records and an inspected application path within the permitted environment. For a small page, the two query shapes may be easier to understand than a large joined projection. For a different workload, an aggregate join may be better.
 
 These statements can observe different committed states. If the endpoint requires a single consistent snapshot, investigate transaction isolation and the intended response contract; do not imply the two statements are one snapshot. Include authors with no posts, unpublished posts, several published posts, and page boundaries in verification.
 
 ## Give a domain transition a clear home
 
-If approval belongs to a persisted document and requires one row's current status, an explicit model method can be sufficient. This is a non-executed design example: do not call it, acquire its lock, or update a record during review:
+If approval belongs to a persisted document and requires one row's current status, an explicit model method can be sufficient. For a review-only task, inspect this example without invoking the transition. For authorized implementation, verify it with controlled records after inspecting lock and callback effects:
 
 ```ruby
 def approve!
@@ -55,7 +55,7 @@ For a membership that must be unique within an account, application uniqueness v
 
 Do not add a concurrent index solely because a checklist says so. Determine table size, write traffic, adapter support and deployment constraints. If using PostgreSQL concurrent index creation, verify the migration's transaction configuration and failure/retry plan. A query object or application validator cannot replace this database rule.
 
-## Propose the verification layer without executing it
+## Verify at the relevant layer
 
 | Change | Evidence that matters |
 | --- | --- |

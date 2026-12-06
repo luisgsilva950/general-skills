@@ -1,4 +1,4 @@
 interface:
   display_name: "Design System Development"
-  short_description: "Read-only design-system review and proposals"
-  default_prompt: "Use $design-system-development to review the design system in read-only mode and propose tokens, components and verification plans without modifying or operating the interface."
+  short_description: "Build and verify coherent accessible design systems"
+  default_prompt: "Use $design-system-development to create, refine or review the requested design system using real references and the existing stack, then verify relevant visual and interaction behavior. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

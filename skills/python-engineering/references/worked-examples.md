@@ -1,6 +1,6 @@
 # Python: direct code and explicit boundaries
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Original examples. Resolve language and dependency APIs against the running interpreter and installed packages.
 
@@ -46,7 +46,7 @@ An `async def` declaration does not make a blocking call nonblocking. A semaphor
 
 ## Keep a collaborator simple
 
-The following is a non-executed design example with a delivery effect. Do not invoke the mailer, create an order, or send a message to verify it.
+The following design example has a delivery effect. Verify its caller with a fake mailer and controlled order data; this example does not authorize a real message or production order.
 
 ```python
 def send_receipt(order, mailer):
