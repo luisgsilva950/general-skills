@@ -1,6 +1,6 @@
 # PostgreSQL practices and sources
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Select documentation for the installed server major version.
 These are original notes; verify syntax and restrictions in the linked sources.
@@ -16,11 +16,11 @@ These are original notes; verify syntax and restrictions in the linked sources.
 | Concurrent index build fails | Inspect validity and cleanup/retry path | Assuming failure leaves no overhead |
 | Serialization failure | Revisit the complete transaction | Retry one statement using stale assumptions |
 
-EXPLAIN ANALYZE executes; do not run it under this skill. Distinguish retained estimates
-from previously captured measurements. Prefer existing plans; a new plain EXPLAIN also
-requires inspecting the statement and planning-time function behavior before treating it
-as observational. Rollback does not authorize writes and does not guarantee reversal of
-sequence advancement, external effects, or operational load.
+EXPLAIN ANALYZE executes the statement; use it only for inspected, bounded operations
+that are safe within the authorized environment. Distinguish estimates from measurements.
+A new plain EXPLAIN also requires inspecting the statement and planning-time function
+behavior before treating it as observational. Rollback does not authorize writes and
+does not guarantee reversal of sequence advancement, external effects, or operational load.
 For database-enforced row authorization, inspect actual roles/policies before changes.
 
 ## Primary references

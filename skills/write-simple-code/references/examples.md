@@ -1,6 +1,6 @@
 # Worked examples
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 These examples are original illustrations. They show decision criteria, not mandatory architecture. Adapt names, types, failure behavior, and tests to the application. The Ruby snippets were reviewed statically; no Ruby runtime was available in the authoring environment.
 
@@ -147,7 +147,7 @@ The meaningful contract is normalized rows, including the specified encoding and
 
 If this wrapper simply forwards an identical `rows` method and provides no stable contract, normalization, or preview behavior, call the reader directly. An object should survive the purpose test even after it receives a convincing name.
 
-Specify an operator-run check of the real parsing contract with representative input and failures; any proposed fakes must preserve that contract. Do not execute the parser or tests. A mock returning an invented shape cannot prove the actual parser fits.
+Check the real parsing contract with representative input and failures when implementing the change; any fakes must preserve that contract. Inspect parser and fixture effects before running focused tests. A mock returning an invented shape cannot prove the actual parser fits.
 
 ## 5. Apply the same reasoning to React and Python
 

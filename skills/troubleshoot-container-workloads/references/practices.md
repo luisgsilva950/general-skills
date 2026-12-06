@@ -1,6 +1,6 @@
 # Measurement principles and primary sources
 
-**Read-only scope:** Inspect existing artifacts and retained evidence only. Code, configuration, remediation and verification examples below are proposals for operator review, not instructions to execute. Do not change or delete resources, run checks, start profilers, or persist reports.
+**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions, override explicit review-only limits, or permit deletion, secret exposure or service disruption.
 
 Reviewed: 2026-11-30. This is original synthesis. Documentation linked through `current`, `latest` or a default branch is an entry point; select the version matching the actual workload before applying commands, fields or guarantees.
 
@@ -35,11 +35,11 @@ Changing a request may change an HPA percentage without changing a single unit o
 
 ## Evidence quality
 
-- Refer to existing raw measurements without copying or persisting them. Include bounded, redacted excerpts only in the response.
+- Refer to raw measurements and retain bounded, redacted excerpts when needed for the requested result. Do not copy secrets or unrelated private data.
 - Label synthetic examples, missing historical evidence, estimates and proposed checks explicitly.
 - Treat public skills as workflow references, not proof of API or kernel semantics. Verify consequential rules against the responsible project's documentation or source.
 - Retain uncertainty when several mechanisms fit. An access denial, empty series or missing event is not automatically evidence that the underlying condition did not occur.
-- Evaluate existing before/after evidence against the original symptom and a plausible regression. If no change has been tested, provide an unexecuted operator plan and keep the conclusion provisional.
+- Evaluate before/after evidence against the original symptom and a plausible regression. Run focused safe checks when implementing a change; if no change has been tested, state the remaining check and keep the conclusion provisional.
 
 ## Source map
 

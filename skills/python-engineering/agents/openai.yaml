@@ -1,4 +1,4 @@
 interface:
   display_name: "Python Engineering"
-  short_description: "Read-only Python runtime and design review"
-  default_prompt: "Use $python-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."
+  short_description: "Implement and verify reliable Python applications"
+  default_prompt: "Use $python-engineering to diagnose, implement or review the requested Python behavior using the project's interpreter and tooling, then run relevant safe checks and report the actual result. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

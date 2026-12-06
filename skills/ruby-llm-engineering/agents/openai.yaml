@@ -1,4 +1,4 @@
 interface:
   display_name: "RubyLLM Engineering"
-  short_description: "Read-only RubyLLM integration and tool review"
-  default_prompt: "Use $ruby-llm-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."
+  short_description: "Implement and verify RubyLLM integrations"
+  default_prompt: "Use $ruby-llm-engineering to complete the requested RubyLLM integration work using the installed API, scoped tools and persistence, and relevant safe checks with honest evidence limits. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

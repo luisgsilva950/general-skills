@@ -1,6 +1,6 @@
 # RubyLLM practices and source map
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Original synthesis. The stable site identified itself as 2.2.3 during research; this is a dated observation, not a required version. Inspect the application's installed gem and use matching documentation before selecting any API.
 
@@ -26,7 +26,7 @@ Source: [Streaming](https://rubyllm.com/streaming/).
 
 ## Persistence and request context
 
-Inspect which records RubyLLM creates and when, including streaming placeholders and tool-only responses. Verify application validations against those intermediate states. Inspect existing saved records and retained reload-rendering evidence rather than assuming streamed text is the stored transcript. Do not start a conversation, replay a run, or launch a rendering test.
+Inspect which records RubyLLM creates and when, including streaming placeholders and tool-only responses. Verify application validations against those intermediate states. Inspect saved records and verify reload rendering using controlled conversations and scoped persistence when implementation is requested; do not assume streamed text is the stored transcript.
 
 Use supported context/configuration APIs for per-request credentials. Review connection lifecycle when moving model work into background execution.
 
@@ -48,7 +48,7 @@ Sources:
 
 ## Verification layers
 
-Controlled model replies can exercise application tools, persistence, rendering, and error handling without a live model. They do not show whether a real model chooses the correct tool or whether a provider accepts a request. Keep these claims separate and describe any missing evaluation or integration check as an unexecuted operator plan. Even controlled replies can invoke effectful tools or persist messages; do not execute them here.
+Controlled model replies can exercise application tools, persistence, rendering, and error handling without a live model. They do not show whether a real model chooses the correct tool or whether a provider accepts a request. Keep these claims separate and identify any missing evaluation or integration check. Controlled replies can invoke effectful tools or persist messages, so inspect and isolate the complete path before running relevant authorized tests.
 
 Source: [Testing](https://rubyllm.com/testing/).
 

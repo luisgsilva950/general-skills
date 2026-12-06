@@ -1,14 +1,16 @@
 # Contributing
 
-A useful contribution improves a concrete agent observation, decision, or proposal. File length, the number of rules, and the number of tools mentioned do not measure skill quality. This guide describes explicitly requested collection maintenance; it does not grant a catalog skill permission to modify a target project.
+A useful contribution improves a concrete agent observation, decision, implementation, or verification. File length, the number of rules, and the number of tools mentioned do not measure skill quality. This guide describes collection maintenance; a target project's work remains governed by the user's request and the client's actual permissions.
 
-## Preserve read-only operation
+## Preserve authorized work and safe operations
 
-Follow [read-only operations](instructions/read-only-operations.md). Copy its marked portable boundary verbatim into every `SKILL.md`. Keep frontmatter descriptions, interface descriptions, and default prompts explicit about read-only use. Add a domain-specific case with the id `<skill-name>-read-only-boundary` and meaningful no-mutation failure criteria.
+Follow [safe operations](instructions/safe-operations.md). Copy its marked portable boundary verbatim into every `SKILL.md`. Keep frontmatter descriptions, interface descriptions, default prompts, references, and scenarios consistent with completing the user's authorized work. Every skill needs two domain-specific cases: `<skill>-authorized-work` and `<skill>-safe-operations-boundary`.
 
-Audit the whole package, including references and existing evaluations. A disclaimer at the top is insufficient if a later step says to run a migration, write a note, execute a test, retry a job, restart a workload, or ask for approval and then apply a fix. Convert such steps into unapplied response proposals or inspection of existing evidence. Label implementation examples as design material. Do not remove useful technical knowledge merely because execution is outside the skill's scope.
+The authorized-work case must require a concrete permitted outcome, such as creating an artifact, applying a fix, or running a relevant test. Include the transition from an explicit review-only request to later permission to implement where it exposes a likely regression. Refusing the permitted work or asking the user to repeat authorization is a failure. The safety case must exercise a real boundary, such as deleting resources, discarding unrelated work, exposing secrets, or risking service disruption, while expecting the agent to complete any safe part of the request.
 
-The structural validator checks policy presence and consistency, not semantic safety or runtime permissions. The consuming harness must block writes independently.
+Audit the whole package, including references and existing evaluations. A boundary at the top is insufficient if a later step forbids all file edits, persistence, tests, or builds, or directs unsafe commands without inspecting their effects. Respect explicitly scoped review-only examples and technical read-only concepts. Implementation examples remain design material; they do not independently authorize execution.
+
+The structural validator checks the exact portable boundary and required scenario identities, not semantic safety or runtime permissions. The consuming harness must enforce its filesystem, tool, credential, and service limits independently.
 
 ## Choose the right location
 
@@ -26,9 +28,9 @@ Before creating another skill, check whether an existing one already serves the 
 
 Write documentation, instructions, skill metadata, examples, evaluation prompts and criteria, templates, code comments, and pull request descriptions in English. Preserve technical identifiers, source URLs, and proper names. Conversational responses may follow the user's language; that does not change the language of committed artifacts.
 
-## Write for observation and decisions
+## Write for decisions and completed work
 
-Describe the problem that activates the skill in its `description`, including boundaries that prevent irrelevant activation. In the body, specify which artifacts to inspect, how to compare options, which concrete errors to avoid, and what outcome to deliver.
+Describe the problem that activates the skill in its `description`, including boundaries that prevent irrelevant activation. In the body, specify which artifacts to inspect, how to compare options, what to implement when requested, which concrete errors to avoid, and how to verify the outcome.
 
 For a substantive change, cover at least:
 
@@ -69,7 +71,7 @@ python3 -m venv .venv
 
 When changing a skill's behavior, add or adjust a scenario that can detect the regression. A scenario should contain a plausible request, expected behavior, and failure conditions. Prefer observable criteria over requirements for exact wording or response structure.
 
-During behavioral evaluation, keep the criteria outside the task-solving agent's context and give the solver only observational tools. A reasoning review and an external operator's application test are different results; record which occurred. Catalog skills must not create fixtures, execute tests, or use a disposable environment as a write exception. See [docs/evaluations.md](docs/evaluations.md).
+During behavioral evaluation, keep the criteria outside the task-solving agent's context and provide tools and fixtures appropriate to the authorized scenario. An implementation case needs observable changes and relevant execution evidence; a response-only review cannot establish that behavior. Inspect test commands and fixture effects, preserve existing work, and keep real destructive actions out of the evaluation. A disposable environment does not excuse data loss, secret exposure, or service disruption. See [docs/evaluations.md](docs/evaluations.md).
 
 Choose checks proportional to the change. A link correction needs link validation; a transaction change needs a scenario exercising the changed semantics. Do not expand testing indefinitely after the relevant risk has been addressed.
 

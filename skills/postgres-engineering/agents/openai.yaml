@@ -1,4 +1,4 @@
 interface:
   display_name: "PostgreSQL Engineering"
-  short_description: "Read-only PostgreSQL query and schema review"
-  default_prompt: "Use $postgres-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."
+  short_description: "Implement and verify PostgreSQL changes safely"
+  default_prompt: "Use $postgres-engineering to diagnose or implement the requested PostgreSQL work, inspect query and migration effects, preserve data and service availability, and verify within the authorized environment. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

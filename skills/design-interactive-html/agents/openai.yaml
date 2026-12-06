@@ -1,4 +1,4 @@
 interface:
   display_name: "Design Interactive HTML"
-  short_description: "Read-only design for interactive HTML and media"
-  default_prompt: "Use $design-interactive-html in read-only mode to propose or review a browser experience with a meaningful diagram, accessible evidence highlights, and navigation outside the reading pane. Keep the core usable offline and include optional video only when it clarifies the scene. Return the storyboard or source inline; do not save, render, or run it."
+  short_description: "Build and verify interactive HTML and visual media"
+  default_prompt: "Use $design-interactive-html to build or review the requested browser experience with a meaningful diagram, accessible evidence highlights and stable navigation, then verify implemented behavior and report any missing checks. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

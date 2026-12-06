@@ -1,4 +1,4 @@
 interface:
   display_name: "Application Security"
-  short_description: "Review security boundaries in read-only mode"
-  default_prompt: "Use $secure-application-design for a read-only security review; inspect existing evidence and return unapplied corrections without executing tests, scans or changes."
+  short_description: "Review and implement sound security boundaries"
+  default_prompt: "Use $secure-application-design to inspect the affected security boundary, implement the authorized correction, and verify denied and permitted behavior."

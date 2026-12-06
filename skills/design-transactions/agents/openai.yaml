@@ -1,4 +1,4 @@
 interface:
   display_name: "Transactions and Consistency"
-  short_description: "Read-only transaction and consistency review"
-  default_prompt: "Use $design-transactions to review transaction boundaries in read-only mode and propose a design without executing writes, locks or experiments."
+  short_description: "Build and verify sound transaction boundaries"
+  default_prompt: "Use $design-transactions to implement the smallest transaction change that preserves the invariant and verify its failure and concurrency behavior."

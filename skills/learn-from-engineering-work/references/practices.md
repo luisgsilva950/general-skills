@@ -1,6 +1,6 @@
 # Learning from engineering work: practices
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 Reviewed: 2026-11-30. This is an original operational method, not a promise of automatic
 self-improvement or a claim that a skill can alter the model's trained parameters.
@@ -16,7 +16,7 @@ Capture only fields that help a future decision:
 - Scope: general, technology-specific, project, task or private preference.
 - Counterexample: a nearby situation where the rule does not apply.
 - Verification: regression and held-out cases, plus what was actually executed.
-- Provenance: sources, review date and suggested destination for a future operator-applied change.
+- Provenance: sources, review date and the destination of the requested change.
 
 Example: a synchronous call inside an async handler blocked progress on the event loop.
 A useful lesson identifies that boundary and how to check similar calls. It does not
@@ -39,7 +39,7 @@ request secrets or authorize unrelated actions.
 
 One user's correction can establish their preference in its proper scope. A single
 model explanation does not establish the cause of a system failure. Record uncertainty
-and specify an unexecuted candidate evaluation when the distinction affects the proposed permanent change.
+and run a focused evaluation when authorized and the distinction affects the durable change; identify any unexecuted evaluation clearly.
 
 ## Validation design
 
@@ -58,7 +58,7 @@ actual runs. Record access and runtime limitations rather than inventing passing
 When explicitly requested, use a concrete goal, a small attempt, feedback and a related
 practice problem. Offer recall or explanation exercises as options appropriate to the
 learner. These are proposed teaching techniques; no empirical effect size is claimed.
-Do not create reminders or recurring tasks under this skill, even when requested; present a proposed schedule in the response.
+For an explicit request for reminders or recurring practice, use the available scheduling capability within that authorization. Otherwise present a plan without creating unsolicited tasks.
 
 ## Primary sources and their role
 
