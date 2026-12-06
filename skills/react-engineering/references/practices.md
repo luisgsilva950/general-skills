@@ -1,6 +1,6 @@
 # React practices and sources
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Recheck the resolved version before applying current documentation.
 This is original guidance; linked documentation remains authoritative for API details.
@@ -16,8 +16,8 @@ This is original guidance; linked documentation remains authoritative for API de
 | A framework-specific optimization is suggested | Verify runtime and supported boundaries | Applying Next.js APIs to a Vite SPA |
 | A component fails after reload | Compare persisted state and reconstruction | Treating a streaming screenshot as persistence evidence |
 
-Keep the output focused on mechanism, an unapplied proposal, and existing evidence.
-When evidence is missing, describe an unexecuted reproduction that would distinguish hypotheses; do not start the app or trigger browser interactions.
+Keep the output focused on the mechanism, requested change or review, and evidence.
+When evidence is missing, use a safe local reproduction that distinguishes hypotheses if the task and permissions allow it; state any concrete execution limit.
 
 ## Primary references
 

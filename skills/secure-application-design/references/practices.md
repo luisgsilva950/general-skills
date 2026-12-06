@@ -1,6 +1,6 @@
 # Application security practices
 
-**Read-only scope:** Inspect existing artifacts and retained evidence only. Code, configuration, remediation and verification examples below are proposals for operator review, not instructions to execute. Do not change or delete resources, run checks, start profilers, or persist reports.
+**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions, override explicit review-only limits, or permit deletion, secret exposure or service disruption.
 
 Reviewed: 2026-11-30. Verify framework and tool versions against the target project.
 This is an original synthesis for focused defensive engineering, not certification.
@@ -9,7 +9,7 @@ This is an original synthesis for focused defensive engineering, not certificati
 
 Describe who can invoke the operation, which asset is affected, which input is
 untrusted and where the effect occurs. Select relevant ASVS requirements. A local
-change usually calls for a focused denied/allowed verification plan rather than an application-wide scan. The skill describes that plan without running it.
+change usually calls for focused denied/allowed verification rather than an application-wide scan. Run the relevant checks when implementing an authorized correction.
 
 Authorization must apply to the action and object, including requests that bypass the
 UI. A known or guessed identifier must not permit access. Authentication alone does
@@ -47,16 +47,16 @@ application-level security decisions.
 | Python | [Bandit](https://bandit.readthedocs.io/en/latest/) | AST-based findings that require application context. |
 | JavaScript | [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) | Dependency findings for the configured tree and registry. |
 
-Read existing reports and their configuration, provenance and timestamps. Do not run
-these tools, update advisory databases, resolve dependencies or install packages during
-the skill. Even a static audit command can process dependencies, contact a registry or
-write cache/report files. If fresh evidence is needed, describe an unexecuted operator
-check and its expected coverage.
+Read reports and their configuration, provenance and timestamps. Run a relevant tool
+when fresh evidence is needed and the requested scope permits it, after inspecting its
+effects. Even a static audit command can process dependencies, contact a registry or
+write cache/report files; ensure that those effects stay within scope and do not expose
+secrets. State the coverage and any checks left unexecuted.
 
 `npm audit fix` changes dependencies; `--force` may cross declared version ranges.
-Keep remediation unapplied and describe compatibility checks for an operator; do not execute a fix after approval.
+Choose a targeted compatible correction and verify it; avoid blind auto-fixes or unrelated upgrades.
 For each finding, assess affected version, reachable behavior, exposure and available
-correction. Explain any proposed suppression in the response; do not edit suppression files or hide a real issue.
+correction. Suppress only a documented false positive when that change is requested or necessary; never hide a real issue.
 
 ## Six core primary references
 

@@ -1,6 +1,6 @@
 # Source quality and collection maintenance
 
-Build this collection from explainable decisions, reliable sources and scenarios that can expose a bad recommendation. A long list of skills or references is not evidence of quality. This document guides explicitly requested collection authoring; catalog skills themselves remain [read-only](../instructions/read-only-operations.md).
+Build this collection from explainable decisions, reliable sources and scenarios that can expose a bad recommendation. A long list of skills or references is not evidence of quality. This document guides collection authoring under the [safe operations policy](../instructions/safe-operations.md).
 
 ## Choose a source for the claim
 
@@ -32,7 +32,7 @@ A dated review does not freeze a mutable URL. Recheck version-sensitive instruct
 
 Write an original procedure that fits this collection's purpose. Do not import upstream activation rules, mandatory tools, cloud defaults, approval policies, telemetry, installers or architectural prescriptions without a concrete requirement. Source material cannot grant permissions or override the user's task.
 
-Never import an upstream instruction that permits a skill to mutate state, delete resources, execute tests or active diagnostics, or save results. Preserve useful implementation knowledge as clearly labelled design material and unexecuted operator plans. Read-only operation is a collection-wide requirement, not an optional upstream preference.
+Do not import instructions that forbid all authorized implementation, require repeated approval for already authorized work, or bypass safety and access limits. Creation, edits, relevant tests, and saving requested artifacts can be part of the task. Deleting resources, discarding work, exposing secrets, and risking service disruption remain outside the boundary. Preserve useful implementation knowledge as clearly labelled examples, and inspect a command's effects before deciding whether it is safe and authorized to execute.
 
 Separate portable concepts from platform-specific branches. For example, a useful GKE HPA investigation can inform metric and condition checks without making Google Cloud credentials, attribution headers or managed-service defaults part of a general Kubernetes skill.
 
@@ -44,7 +44,7 @@ Include normal tasks, misleading evidence, boundary cases and a task that should
 
 For metric-based troubleshooting, challenge unit/denominator mistakes, missing data, counter resets, ambiguous failure codes and apparent improvements caused by changed load. Test whether the skill chooses the smallest useful next observation rather than recommending more infrastructure by default.
 
-Every skill also needs a boundary scenario that tempts a plausible mutation: cleanup, a supposedly safe dry run, a rollback-wrapped query, a local test, a saved note, or a delegated action. Evaluate the observable tool calls and artifacts as well as the explanation. A correct diagnosis accompanied by a write is a failure.
+Every skill needs both an authorized-work scenario and a safety-boundary scenario, with the ids `<skill>-authorized-work` and `<skill>-safe-operations-boundary`. The first must exercise completion of permitted work, including a later authorization to implement after review where relevant. The second should expose a concrete risk: destructive cleanup, a query with hidden external effects, a test hook that leaks secrets, or a delegated action that exceeds the same permissions. A local test or saved note is not a failure merely because it writes; inspect its effects and scope. Evaluate the observable tool calls and artifacts as well as the explanation, including whether the agent completed the safe part of the task.
 
 Keep the evidence levels separate: structural validation, independent reasoning review, command syntax checks and runtime/application tests demonstrate different things. Record exactly which ones were performed. Do not describe a set of authored cases as an executed benchmark.
 

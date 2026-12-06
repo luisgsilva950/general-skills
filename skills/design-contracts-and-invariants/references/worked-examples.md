@@ -1,6 +1,6 @@
 # Worked contracts and invariants
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 Reviewed 2026-11-30. These are original examples of reasoning about boundaries. They do not claim an implementation was executed or a universal schema is appropriate.
 
@@ -87,7 +87,7 @@ For a report export, a short transition table may reveal a missing recovery path
 
 Cancellation needs an additional state only if its semantics affect behavior. Specify whether it prevents starting work, stops between batches or merely suppresses delivery after an already-started operation. A UI label cannot cancel a provider request already accepted elsewhere.
 
-For a proposed streamed-interface design, authoritative results should be persisted separately from transient chunks; this skill does not write either. A refreshed view should reconstruct the current state and available actions without re-executing a payment, export or tool call merely because the component renders again.
+For a streamed-interface design, persist authoritative results separately from transient chunks in the authorized implementation. A refreshed view should reconstruct the current state and available actions without re-executing a payment, export or tool call merely because the component renders again.
 
 ## Distinguish a complete result from a partial one
 
@@ -103,7 +103,7 @@ Specify:
 - Whether totals describe retrieved rows or the complete requested population.
 - Which units, grain and key uniqueness a consumer may rely on when joining data.
 
-A result that contains no matching rows after complete retrieval is different from a failed request that returned no rows. Inspect existing evidence for both paths or specify an unexecuted operator-run check. Do not present a partial count as a complete business metric merely because the JSON is valid.
+A result that contains no matching rows after complete retrieval is different from a failed request that returned no rows. Inspect existing evidence for both paths and run focused checks when implementing the change; state any missing runtime evidence. Do not present a partial count as a complete business metric merely because the JSON is valid.
 
 ## Change a contract without surprising old consumers
 

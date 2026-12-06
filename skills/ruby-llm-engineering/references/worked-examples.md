@@ -1,6 +1,6 @@
 # RubyLLM: inspect the full application path
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. Original scenarios. Resolve exact method names and configuration against the installed gem and its packaged coding-assistant guidance. These examples describe contracts rather than assume one release's API.
 
@@ -17,7 +17,7 @@ When a user asks why an assistant cannot inspect a document, investigate the pat
 | Execution | Tool events, errors, timeout and complete response | A requested read failed or returned only part of the content |
 | Presentation | Stream events and persisted transcript | The UI displays a partial or misleading result |
 
-A model's statement “I cannot access files” is a claim to investigate, not a capability inventory. Inspect an already captured request/tool path for a scoped document. If none exists, describe the missing reproduction as an unexecuted operator plan; do not upload a document, invoke a model, or start tool execution. Avoid exposing secrets or document content in diagnostic logs.
+A model's statement “I cannot access files” is a claim to investigate, not a capability inventory. Inspect a captured request/tool path for a scoped document. If needed for an authorized correction, use a controlled document and inspect tool/provider effects before a focused reproduction. State any actual permission or environment limit. Avoid exposing secrets or document content in diagnostic logs.
 
 ## Treat streaming and persisted history as related contracts
 
@@ -25,7 +25,7 @@ Consider a run containing a text introduction, a tool call and a final answer. A
 
 Use the release's supported persistence integration where suitable. Inspect what records and intermediate states it creates. Ensure application validations and rendering accept the documented intermediate states, and use completion/termination evidence before marking a run finished. Do not loosen every validation merely to accommodate an unknown stream shape.
 
-Inspect retained event sequences and existing reload-rendering results from persisted records. Do not start a new stream or trigger a render through an application path. Distinguish a completed run, a failed tool, a canceled run and a stream disconnected from a still-running background task. Cancellation does not undo a tool's external effect. Resuming or retrying must follow the installed release's semantics and the application's operation identity.
+Verify event sequences and reload rendering from scoped persisted records using controlled replies for deterministic application checks. Distinguish a completed run, a failed tool, a canceled run and a stream disconnected from a still-running background task. Cancellation does not undo a tool's external effect. Resuming or retrying must follow the installed release's semantics and the application's operation identity.
 
 ## Keep tools narrow and authorized
 
@@ -33,9 +33,9 @@ For an invoice-reading tool, let the model supply a constrained invoice identifi
 
 An empty array should not simultaneously mean no matches and a failed database connection. Model-readable descriptions help interpretation, but code enforces permission and domain validity. An existing Rails model or query may own the operation; do not add a generic tool service hierarchy unless it has a concrete responsibility.
 
-When reviewing a proposed write-capable application feature, describe the effect, authorization, durable operation identity, repetition semantics and outcome reconciliation. The review itself remains read-only: do not invoke the operation, persist state, or turn a product approval mechanism into permission for this skill to write.
+When reviewing a proposed write-capable application feature, describe the effect, authorization, durable operation identity, repetition semantics and outcome reconciliation. Keep a review-only request within that scope. When the user authorizes implementation, complete the local correction and safe verification without redundant approval; a product approval mechanism alone does not authorize live external effects.
 
-## Propose verification at the layer that can answer the question
+## Verify at the layer that can answer the question
 
 | Question | Suitable evidence |
 | --- | --- |
@@ -45,7 +45,7 @@ When reviewing a proposed write-capable application feature, describe the effect
 | Does the assistant choose the right tool? | Representative model evaluation with observable tool trajectories |
 | Can a repeated write duplicate an effect? | Repeated delivery and failure-window tests at the effect boundary |
 
-The evidence table describes checks an operator could perform; it does not authorize executing them here. Inspect existing results if supplied and label missing checks unexecuted. Do not claim live-model quality from deterministic model stubs, or treat stubs as permission to invoke tool effects or persistence.
+Choose checks from the evidence table that address the requested work. Inspect tool and persistence effects before running them within the authorized environment, report actual results, and label missing checks unexecuted. Do not claim live-model quality from deterministic model stubs or infer that stubs make every tool effect safe.
 
 ## Primary sources
 

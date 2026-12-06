@@ -26,8 +26,10 @@ def install_directories(skills, destination, copy, dry_run):
     log("📂", f"Destination: {destination} ({action.lower()} mode)")
     if not dry_run:
         destination.mkdir(parents=True, exist_ok=True)
-    elif os.path.lexists(destination) and not destination.is_dir():
-        raise NotADirectoryError(f"Destination is not a directory: {destination}")
+    else:
+        for path in (destination, *destination.parents):
+            if os.path.lexists(path) and not path.is_dir():
+                raise NotADirectoryError(f"Destination path is not a directory: {path}")
 
     added = linked = kept = 0
     for source in skills:
@@ -73,6 +75,9 @@ def install_omp(root, dry_run):
             raise FileExistsError(f"Kept existing OMP plugin path: {target}")
     elif status != "warning" or message != "Not created yet":
         raise RuntimeError("Could not determine the OMP plugin directory; nothing was linked.")
+
+    if f"plugin:{name}" in checks or f"orphan:{name}" in checks:
+        raise FileExistsError(f"Kept existing OMP plugin registration: {name}")
 
     log("🔗", f"Link OMP plugin: {name} → {root}")
     if not dry_run:

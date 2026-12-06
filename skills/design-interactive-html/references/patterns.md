@@ -1,6 +1,6 @@
 # Interaction patterns and review cases
 
-These are design examples for unsaved storyboards or source proposals, not authority to build, run, or preview an application.
+These examples support storyboards and implemented artifacts. They do not grant execution authority; create, render and verify the requested work within the user's scope and actual permissions, preserving existing work and inspecting effects before execution.
 
 ## Choose the scene shell
 
@@ -36,7 +36,7 @@ Define transitions, not just screenshots: Next and Back put focus on the destina
 
 The core state is the scene, valve setting, inspected minute, and prediction outcome. Derive the annotation, chart point, values, and explanation from those selections. If a quiz reveals the answer later, accessible text and chart descriptions must not leak it into an earlier scene. A dependency graph for an evidence chain can use the same structure but must label unknown or unvisited links instead of inventing numeric scores.
 
-## Separate the evidence from the proposed checks
+## Separate observed evidence from planned checks
 
 - **Static trace:** name concrete inputs, expected diagram branches, points, or evidence tokens, the update when a selection changes, and the resulting next action. Include alternate paths, an endpoint, and reset or return as applicable. Verify arithmetic and identify what the source cannot establish.
-- **Operator checks, unexecuted:** open at the requested URL or directly from disk with the network disabled; confirm that the diagram renders as labeled nodes and edges, not source text or an empty box. Exercise an alternate path and the keyboard equivalent. Inspect the densest and longest-copy scene on wide and narrow/short viewports, with zoom or large text; confirm that Next remains locatable before and after feedback and that its chrome never covers a focused control. Compare at least one selected branch or plotted value with its text at a boundary; verify that selecting another value removes the old annotation. With reduced motion, the same information and controls must remain. Capture existing or independently obtained evidence only; do not claim a preview based on a source review.
+- **Browser checks for an implementation:** open at the requested URL or directly from disk with the network disabled; confirm that the diagram renders as labeled nodes and edges, not source text or an empty box. Exercise an alternate path and the keyboard equivalent. Inspect the densest and longest-copy scene on wide and narrow/short viewports, with zoom or large text; confirm that Next remains locatable before and after feedback and that its chrome never covers a focused control. Compare at least one selected branch or plotted value with its text at a boundary; verify that selecting another value removes the old annotation. With reduced motion, the same information and controls must remain. Run these checks when available within the authorized scope, capture relevant evidence and report actual results. Identify any missing browser access or checks; do not claim a preview based on a source review.

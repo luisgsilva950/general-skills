@@ -1,6 +1,6 @@
 # Worked queue decisions
 
-Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
 
 Reviewed 2026-11-30. Original scenarios for choosing and reviewing background work. Configuration and API details must match the installed backend. These examples were not executed against a live queue.
 
@@ -60,7 +60,7 @@ For operation `export/483`, retry attempts might be `a1`, `a2` and `a3`. Logs ne
 
 For an external payment-like operation, defining the key also requires a payload contract. Reusing `operation_key` with a different amount or recipient must cause a conflict or follow another explicitly defined behavior. Scope and retention matter: a provider's finite deduplication window cannot establish permanent business uniqueness. See [AWS idempotent API design](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
 
-Schematic application effect sequence for static review only; do not execute, save or translate it into tool calls:
+Schematic application effect sequence to adapt to the actual backend and authorized task:
 
 ```text
 load durable operation and trusted context
@@ -101,12 +101,12 @@ Check the bottleneck before increasing concurrency:
 - If a few long jobs delay urgent short jobs, evaluate routing or separate worker capacity for those workloads.
 - If CPU is saturated, async syntax alone does not create CPU capacity.
 
-Observe oldest job age alongside queue length. Ten long-running jobs and ten tiny jobs imply different delays. Compare arrival rate, completion rate, execution time, retries and resource saturation over the same interval. Propose only the tuning needed to establish the required service behavior; do not change settings or worker counts.
+Observe oldest job age alongside queue length. Ten long-running jobs and ten tiny jobs imply different delays. Compare arrival rate, completion rate, execution time, retries and resource saturation over the same interval. Apply only the tuning needed for the requested service behavior and environment. A local code change does not authorize changing live worker counts.
 
 ## Review migration and recovery
 
 Before changing backends, identify queued and scheduled jobs, serialized class names, payload versions, retries in flight and workers running old code. Define whether the old queue drains, is transformed or remains serviced during transition. Do not let both consumers execute the same logical work without a duplicate policy.
 
-A focused operator-run validation plan could include one realistic job, a controlled worker-loss window, recovery, and observation of the business result, plus duplicate-delivery and exhausted-retry cases where relevant. Do not submit jobs, terminate or restart workers, consume/acknowledge messages, or execute this plan, even in an isolated environment. An existing fake-adapter assertion establishes a call or payload contract; it does not establish persistence across a process crash.
+Focused validation can include one realistic job, a controlled worker-loss window, recovery, and observation of the business result, plus duplicate-delivery and exhausted-retry cases where relevant. Run appropriate cases with controlled effects in the authorized test environment after checking that setup and cleanup preserve existing data. Do not consume or replay live work outside the requested scope. A fake-adapter assertion establishes a call or payload contract; it does not establish persistence across a process crash.
 
-Report what existing test artifacts actually observed and what remains unexecuted, then stop. Adding a broker, dashboard, event bus or distributed scheduler is not evidence that the original delivery problem is solved.
+Report what tests actually observed and what remains unexecuted, then stop once the requested change and meaningful verification are complete. Adding a broker, dashboard, event bus or distributed scheduler is not evidence that the original delivery problem is solved.

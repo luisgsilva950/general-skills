@@ -1,6 +1,6 @@
 # Rails practices and source map
 
-> **Read-only reference:** All implementation examples and operational procedures below are design material for proposals in the response. Inspect existing evidence only. Do not execute examples, change files or resources, run tests/profilers, invoke models or tools with effects, or apply migrations. Any runtime verification described here is an unexecuted operator plan.
+> **Scope and safety:** Examples explain engineering decisions; they do not grant authority to execute them. Complete requested implementation and relevant verification within the user's current scope and actual permissions. Inspect effects before running commands, preserve existing work, and avoid deletion, data loss, secret exposure, or service disruption. Report observed results separately from checks that remain unexecuted.
 
 Reviewed: 2026-11-30. This is an original synthesis. Resolve every API against the application's installed version; the links below are research entry points, not a request to upgrade.
 
@@ -8,7 +8,7 @@ Reviewed: 2026-11-30. This is an original synthesis. Resolve every API against t
 
 Model the result before choosing eager loading. A join that filters children can change which parent records qualify or which children are loaded. A separate count query, a scoped association, and a preloaded collection have different semantics. Check row multiplicity, ordering, and pagination using representative records with zero, one, and several matching children.
 
-Use SQL shape and retained measurements to choose a proposed approach; request missing evidence without generating live workload. Explain why the chosen relation preserves the requested meaning. Avoid treating every extra query as worse than every join.
+Use SQL shape and representative measurements to choose an approach. For authorized implementation, collect missing evidence with controlled data after inspecting query and application effects; do not generate workload that risks service disruption. Explain why the chosen relation preserves the requested meaning. Avoid treating every extra query as worse than every join.
 
 Source: [Active Record Query Interface](https://guides.rubyonrails.org/active_record_querying.html), especially eager loading, aggregates, batching, and strict loading.
 
@@ -44,7 +44,7 @@ Source: [Active Record Migrations](https://guides.rubyonrails.org/active_record_
 
 A reloaded constant can name a different class object while an older object remains cached elsewhere. Investigate registries and boot-time references before patching the loader. For repeated setup, use an appropriate Rails hook and keep it idempotent.
 
-Map existing test evidence to the application's test framework and layer: a database invariant needs database evidence, while request behavior needs a request-level or system-level observation. Describe missing checks without running them or creating test data. Do not introduce a new framework just to follow a sample.
+Map verification to the application's test framework and layer: a database invariant needs database evidence, while request behavior needs a request-level or system-level observation. For authorized implementation, create controlled fixtures and run relevant checks after inspecting setup, callbacks, jobs and teardown effects. Respect actual permission limits and identify checks that remain blocked. Do not introduce a new framework just to follow a sample.
 
 Sources:
 

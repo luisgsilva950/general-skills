@@ -1,4 +1,4 @@
 interface:
   display_name: "Rails Engineering"
-  short_description: "Read-only Rails review and implementation proposals"
-  default_prompt: "Use $rails-engineering in read-only mode to inspect existing evidence and return analysis and unapplied proposals. Do not change or delete anything or execute runtime verification."
+  short_description: "Implement and verify Rails application behavior"
+  default_prompt: "Use $rails-engineering to trace Rails queries, transactions and jobs, complete the requested safe change, and verify its application contract within the authorized environment. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."

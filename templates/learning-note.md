@@ -1,6 +1,6 @@
 # Learning note
 
-Use this template in the response when a finding may deserve to outlive the task. A note is not required for every change. Under the [read-only policy](../instructions/read-only-operations.md), the skill must not save the note, edit instructions, or update persistent memory.
+Use this template when a finding may deserve to outlive the task. A note is not required for every change. Save or update it when that work is requested and permitted under the [safe operations policy](../instructions/safe-operations.md); otherwise present the proposed lesson in the response. Preserve existing notes and keep unrelated persistent context unchanged.
 
 ## Proposed lesson
 
@@ -16,7 +16,7 @@ Explain what the evidence does not establish. Describe a plausible situation in 
 
 ## Scope and destination
 
-Classify the knowledge as task-specific, project-specific, technology-specific, or an explicit general preference. Suggest a suitable destination for an operator to consider separately; do not write to it. Keep private information outside the shared collection.
+Classify the knowledge as task-specific, project-specific, technology-specific, or an explicit general preference. Identify a suitable destination and use it when saving the lesson is within the authorized scope. Keep private information outside the shared collection.
 
 ## Proposed change and verification
 
@@ -24,4 +24,4 @@ Describe the smallest instruction or reference change that prevents repeating th
 
 ## Outcome and revision
 
-Mark the proposed change as unapplied. If reviewing a past change, attribute any application and verification to the supplied evidence rather than claiming execution. State remaining limitations and future evidence that would justify a revised proposal.
+State whether the change is proposed or applied, what verification actually ran, and its result. If reviewing a past change, attribute its application and verification to the supplied evidence. State remaining limitations and future evidence that would justify revising the lesson.

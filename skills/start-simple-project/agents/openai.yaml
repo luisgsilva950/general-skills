@@ -1,4 +1,4 @@
 interface:
   display_name: "Start Simple Project"
-  short_description: "Read-only stack and first-feature planning"
-  default_prompt: "Use $start-simple-project to choose a minimal stack in read-only mode and propose a concrete first feature without creating or running a project."
+  short_description: "Build a useful first slice with a simple stack"
+  default_prompt: "Use $start-simple-project to choose the smallest suitable stack, build the first useful feature, and verify its important behavior."
