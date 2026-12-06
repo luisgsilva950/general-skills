@@ -5,6 +5,16 @@
 Reviewed: 2026-11-30. Use documentation for the project's Python and package versions.
 This reference is an original synthesis. It is not a replacement for local guidance.
 
+## Contents
+
+- [Environment and packaging](#environment-and-packaging)
+- [Boundaries and lifetime](#boundaries-and-lifetime)
+- [Validation and error adaptation](#reuse-validation-and-adapt-errors-deliberately)
+- [Async reasoning](#async-reasoning)
+- [Verification choices](#verification-choices)
+- [Primary sources](#primary-sources)
+- [Source use](#source-use)
+
 ## Environment and packaging
 
 Inspect the actual executable, interpreter requirement, dependency declarations,
@@ -29,6 +39,26 @@ Separate static compatibility, runtime shape validation and domain constraints.
 Use context managers to define ownership and cleanup. A context manager that catches
 an exception and exits normally can unintentionally tell the caller it was handled.
 If the intent was only logging, preserve the failure after logging and cleanup.
+
+## Reuse validation and adapt errors deliberately
+
+Reviewed: 2026-12-06. Inspect the dependency's behavior in the supported versions
+before proposing another parser, shape check, or conversion validator. Trace every
+relevant caller: a handler around a factory cannot translate a conversion that fails
+earlier in its caller. Keep necessary normalization, and preserve existing failure
+precedence and consumption of one-shot inputs when proposing a different boundary.
+
+Translate a recognized dependency failure only when the public contract needs a
+different error. Prefer a documented exception type or code, preserve the original
+cause with `raise ... from error`, and propagate unrelated failures unchanged. If
+classification needs message text, document the supported evidence and what happens
+when the text changes. Do not infer message stability from a broad `ValueError` contract.
+
+Keep domain constraints separate from parser or array-shape validity. A rectangular
+numeric array does not establish a geographic range, and valid JSON does not establish
+an application's required fields. Required coordinate indices or structured diagnostic
+fields can also justify additional validation or diagnosis. Judge the proposed change
+against these requirements, not the number of lines removed.
 
 ## Async reasoning
 
@@ -69,6 +99,13 @@ Do not claim an integration passed when only a stubbed dependency was exercised.
    — cancellation, task ownership and thread handoff; verify version-specific APIs.
 8. [pytest: good integration practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html)
    — isolated environments and testing installed packages.
+9. [Python 3.12: exception context](https://docs.python.org/3.12/library/exceptions.html#exception-context)
+   — explicit causes when translating exceptions; preserve the underlying failure.
+10. [NumPy 1.24 release notes](https://numpy.org/doc/1.26/release/1.24.0-notes.html#expired-deprecations)
+    — ragged array creation raises `ValueError` unless `dtype=object` is specified;
+    this does not promise stable diagnostic wording.
+11. [Python 3.12: JSON decoding](https://docs.python.org/3.12/library/json.html)
+    — a dedicated syntax exception is distinct from application-level validation.
 
 ## Source use
 

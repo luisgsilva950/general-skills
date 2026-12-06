@@ -2,8 +2,18 @@
 
 Read-only reference: the designs, code snippets, configuration changes and verification procedures below are explanatory material or unexecuted operator-run plans. Inspect existing evidence only. Do not apply, save or execute changes, run tests, or delete anything. Keep any proposed revision in the response.
 
-Reviewed: 2026-11-30. This is an original operational method, not a promise of automatic
+Reviewed: 2026-12-06. This is an original operational method, not a promise of automatic
 self-improvement or a claim that a skill can alter the model's trained parameters.
+
+## Contents
+
+- [Lesson record](#a-compact-lesson-record)
+- [Artifacts and guarantees](#distinguish-artifacts-from-guarantees)
+- [Source and feedback handling](#source-and-feedback-handling)
+- [Shapely case study](#case-study-shapely-coordinate-validation)
+- [Validation design](#validation-design)
+- [Teaching mode](#teaching-mode)
+- [Primary sources](#primary-sources-and-their-role)
 
 ## A compact lesson record
 
@@ -40,6 +50,62 @@ request secrets or authorize unrelated actions.
 One user's correction can establish their preference in its proper scope. A single
 model explanation does not establish the cause of a system failure. Record uncertainty
 and specify an unexecuted candidate evaluation when the distinction affects the proposed permanent change.
+
+### Compare revisions before extracting a lesson
+
+Pin the initial implementation, any intermediate revision that changes the mechanism,
+and the merged source. A PR description can remain accurate for its first revision
+after the implementation changes. Review approval establishes a review decision, not
+the behavior of a different revision. Attribute each retained execution result to its
+commit and environment; tests in the final tree establish intended coverage, not that
+those tests ran successfully there.
+
+For each revision, identify the rule being enforced, its owner, the failure boundary,
+and the public contract. Distinguish a move in responsibility from a reduction in
+requirements. If delegation changes diagnostics or exception inheritance, record that
+change explicitly rather than calling the versions equivalent.
+
+### Case study: Shapely coordinate validation
+
+Source review: 2026-12-06. This is a public engineering example from
+[Shapely PR #2533](https://github.com/shapely/shapely/pull/2533), not a universal
+recommendation to match exception messages.
+
+| Pinned revision | Observed mechanism | Lesson boundary |
+| --- | --- | --- |
+| [Initial `d2b1af9`](https://github.com/shapely/shapely/commit/d2b1af90324d1b98e3c9e1feb2a71e4852758180) | A shared normalization helper checked each coordinate's length before NumPy conversion and reported expected and actual dimensions plus an offending index. | The patch coupled normalization and detailed diagnostics to local shape checks. |
+| [Intermediate `d88157d`](https://github.com/shapely/shapely/commit/d88157d86430866a080e1752aaf337a02714562b) | A conversion helper called NumPy first, then scanned normalized coordinates after a `ValueError` to classify the error and retain detailed diagnostics. | Moving the scan to a failure path still retained local dimension-checking logic. |
+| [Merged `ba031f9`](https://github.com/shapely/shapely/commit/ba031f999b5f1d4b10a16b874d037a1dd7bbff58) | Creation functions reused NumPy's shape rejection and selectively translated the recognized error, preserving it as the cause. | Error adaptation remained necessary even though custom dimension checking was removed. |
+
+The merged [creation functions](https://github.com/shapely/shapely/blob/ba031f999b5f1d4b10a16b874d037a1dd7bbff58/src/shapely/creation.py)
+translate a specific inhomogeneous-shape message only on the `indices is None` path
+and re-raise other `ValueError` instances. The
+[LinearRing constructor](https://github.com/shapely/shapely/blob/ba031f999b5f1d4b10a16b874d037a1dd7bbff58/src/shapely/geometry/polygon.py)
+defers array conversion so that this failure reaches the handler. The final
+[exception definition](https://github.com/shapely/shapely/blob/ba031f999b5f1d4b10a16b874d037a1dd7bbff58/src/shapely/errors.py)
+inherits from `ValueError` only. The PR summary inspected on the review date still
+described the original eager validation, indexed diagnostics and `ShapelyError`
+inheritance. Those summary claims do not describe the merged implementation.
+
+**Scoped lesson:** inspect the existing owner of a rule before adding a validator.
+Reuse dependency validation when it satisfies the required contract, and translate
+only the identifiable failure at the appropriate boundary. Keep distinct domain
+constraints, valid inputs and unrelated failures intact. Here, simpler ownership
+traded detailed top-level diagnostics for a generic domain error with the original
+cause and a dependency on recognizable NumPy message text.
+
+**Counterexamples:** additional domain constraints that NumPy does not enforce still
+need validation. A public requirement for an exact offending index may justify more
+diagnostic work. An error message that is indistinguishable from unrelated failures
+or varies across supported versions needs a different classification strategy or
+explicitly limited support. The accepted patch alone does not settle those cases.
+
+**Evidence limit:** the source and existing regression definitions support this
+mechanism analysis. No new application or model evaluation is established by writing
+this case study. When reconstructing the historical change independently, withhold
+this section, the merged patch and the maintainer's recommendation from the solver.
+Replaying an example already shown to the solver is regression practice; use a
+separate task with raw evidence for a transfer evaluation.
 
 ## Validation design
 
