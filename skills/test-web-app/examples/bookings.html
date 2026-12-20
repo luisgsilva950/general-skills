@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Desk bookings</title>
+<h1>Desk bookings</h1>
+<ul>
+  <li><strong>Dune</strong> <button>Reserve</button> <span role="status"></span></li>
+  <li><strong>Reed</strong> <button>Reserve</button> <span role="status"></span></li>
+</ul>
+<script>
+  for (const desk of document.querySelectorAll("li")) {
+    const key = "reserved:" + desk.querySelector("strong").textContent
+    const status = desk.querySelector('[role="status"]')
+    status.textContent = localStorage.getItem(key) || "Available"
+    desk.querySelector("button").onclick = () => {
+      status.textContent = "Saving"
+      // Simulate asynchronous persistence while the user stays on the page.
+      setTimeout(() => {
+        localStorage.setItem(key, "Reserved")
+        status.textContent = "Reserved"
+      }, 40)
+    }
+  }
+</script>
+</html>

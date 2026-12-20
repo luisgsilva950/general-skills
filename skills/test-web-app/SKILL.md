@@ -31,3 +31,9 @@ Start with a user, a starting state, an action and the outcome that distinguishe
 6. When asked to fix or add coverage, preserve the failing example, apply the focused change and rerun the same path. Verify the test can fail for the defect when the fixture allows it. Keep mocks explicit and distinguish UI coverage from backend coverage.
 
 Use [worked examples and sources](references/practices.md) for flaky flows, persistence and evidence handling. Report the command, environment, starting state, observed outcome, test changes and any gap. If browser execution is blocked, complete feasible test code or source analysis and state precisely which behavior remains unobserved.
+
+## Try a local persistence check
+
+Copy [check-reservation.mjs](examples/check-reservation.mjs) and [bookings.html](examples/bookings.html) together into a Node project with Playwright and Chromium available. Run `node check-reservation.mjs` from that folder. If using installed Chrome, set `PLAYWRIGHT_CHANNEL=chrome`. The example intercepts page requests and uses a fresh browser context.
+
+The check reserves Reed and confirms that Dune remains available after reload. To see why the reload matters, try replacing the write key in a scratch copy with the literal `"reserved:Dune"`. The immediate status still looks correct, but the final assertion catches the wrong desk.

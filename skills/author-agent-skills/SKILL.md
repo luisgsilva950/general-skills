@@ -37,12 +37,20 @@ Locate the failure before writing more instructions.
 1. Give the directory and `name` the same lowercase, hyphenated identifier. Describe the task, relevant input and intended result in `description`. Include a boundary when a nearby task regularly causes misrouting.
 2. Keep the decisive steps in `SKILL.md`. Name the evidence that changes a choice, what to do if it is missing, the costly mistake and the observable completion check. Explain why a constraint matters.
 3. Put conditional examples and primary sources in linked, package-relative references. Use a script when repeated deterministic work benefits from executable checks. Inspect its effects and test it on synthetic data. Keep private examples and machine-specific paths outside the package.
-4. Respect the target's metadata, evaluation and safety conventions. In general-skills, carry the exact marked boundary from the policy, include interface metadata, dated sources and cases, and add new packages to the catalog and one marketplace group. Apply other collections' own requirements in their directories.
+4. Respect the target's metadata, evaluation and safety conventions. In general-skills, carry the exact marked boundary from the policy, include interface metadata, dated sources and cases, and add new packages to the catalog. Apply other collections' own requirements in their directories.
 
 See [the package example and evaluation protocol](references/practices.md) for a starter and a comparison that separates selection from execution.
 
 ## Verify and revise
 
 Run the collection's validator and relevant tests. Check that a copied folder can resolve its references. For behavioral changes, give a fresh solver only the task, candidate skill, appropriate tools and raw fixtures when independent testing is available and authorized. Keep answers and grading criteria out of its context.
+
+For this collection's cases, the evaluator can use [case_prompt.py](scripts/case_prompt.py) with Python 3.10+ to print just the requested prompt. From this skill's directory, try the following command.
+
+```bash
+python3 scripts/case_prompt.py evals/cases.json author-agent-skills-misrouting
+```
+
+Give the solver only the printed text and the relevant inputs. The script runs no model and leaves the source file unchanged.
 
 To assess automatic selection, offer normal catalog metadata and an unforced request. To assess execution, load the skill explicitly. Compare against the prior version or an unaided run under equivalent conditions before claiming an improvement. Inspect the result and side effects. Revise the specific failure and check a different example. Report structure, observed behavior and unrun comparisons separately.

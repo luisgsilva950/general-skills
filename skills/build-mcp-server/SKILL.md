@@ -40,4 +40,6 @@ Read [transport, error and pagination examples](references/practices.md) when ch
 
 Use an isolated provider or synthetic records. Exercise initialization and capability handling where applicable, inspect the advertised tool and schema, then invoke it through the SDK client. Check a normal result, a consequential failure and a boundary such as an empty page or denied object. For a write, inspect recorded effects and duplicate handling.
 
+The [event search example](examples/event_search.py) runs two in-memory tests. In an environment with Python 3.11 and `mcp==1.30.0`, run `python examples/event_search.py -v` from this skill's directory. The tests check that both result formats omit private contact fields and that the client can distinguish an empty result from invalid input. Adapt the SDK calls to the project's installed version.
+
 Finish by answering a realistic question from client-visible results alone. Distinguish handler tests, in-memory protocol checks, real transport checks and live integration. Report the level reached and any missing evidence. Do not register the server in unrelated clients or deploy it as part of local verification.

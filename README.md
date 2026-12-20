@@ -19,33 +19,6 @@ All repository artifacts are written in English, including skill instructions, i
 
 ## Install the skills
 
-### Claude Code marketplace
-
-Install just the groups you need from the [marketplace](.claude-plugin/marketplace.json).
-For example, run these commands in a terminal to get the four engineering workflows.
-
-```bash
-claude plugin marketplace add luisgsilva950/general-skills
-claude plugin install engineering-workflows@general-skills
-```
-
-Start a new Claude Code session or run `/reload-plugins`. Try
-`/engineering-workflows:test-web-app` with a local app and a concrete interaction to check.
-For another group, substitute its plugin name in the install command.
-
-| Plugin | Catalog |
-| --- | --- |
-| `engineering-workflows` | [Skill authoring, MCP, browser tests and technical documentation](#engineering-workflows) |
-| `code-and-reasoning` | [Code, investigation, decisions and learning](#code-and-reasoning) |
-| `architecture-and-operations` | [Architecture, product, security and operations](#architecture-product-security-and-operations) |
-| `technology-skills` | [Languages, frameworks and databases](#technologies) |
-
-Choose one installation method per client to avoid duplicate entries. Marketplace plugins
-use Claude Code's [plugin management commands](https://code.claude.com/docs/en/plugins/install).
-The checkout instructions below apply to the local installer.
-
-### Local checkout
-
 Run these setup commands when installation is part of the authorized task.
 The [installer](scripts/install-skills.py) uses Python 3.10+ and has no
 third-party Python dependencies. If you already have the repository, use that checkout.
@@ -125,10 +98,9 @@ Use Python 3.10 or later. The only development dependency is the YAML parser lis
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python scripts/validate.py
-.venv/bin/python -m unittest discover -s tests -v
 ```
 
-The validator checks file and scenario structure, the exact portable safe-operations boundary, and two required scenarios per skill: `<skill>-authorized-work` and `<skill>-safe-operations-boundary`. The tests cover the validator, installer and marketplace inventory. These checks do not enforce tool permissions, run model evaluations, or prove application behavior.
+The command validates file and scenario structure, the exact portable safe-operations boundary, and two required scenarios per skill: `<skill>-authorized-work` and `<skill>-safe-operations-boundary`. It does not enforce tool permissions, run model evaluations, or prove application behavior.
 
 ## Catalog
 
@@ -182,6 +154,7 @@ The validator checks file and scenario structure, the exact portable safe-operat
 | --- | --- |
 | `skills/<name>/SKILL.md` | Activation criteria, a self-contained safe-operations boundary, and the main procedure |
 | `skills/<name>/references/` | Details, examples, tradeoffs, and sources to read as needed |
+| `skills/<name>/scripts/` and `examples/` | Optional utilities and worked examples with their own prerequisites |
 | `skills/<name>/evals/cases.json` | Scenarios with expected behavior and failure conditions |
 | `skills/<name>/agents/openai.yaml` | Optional metadata for clients that recognize this format |
 
@@ -205,7 +178,7 @@ The proposed harness starts with clear instructions, project context, tools scop
 
 ## References and maintenance
 
-The [Anthropic skills collection](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) informed the engineering workflows, the design critique and the marketplace grouping. Each workflow links its sources and explains local choices. The [skill authoring example](skills/author-agent-skills/references/practices.md) shows how to start a package and test its activation.
+The [Anthropic skills collection](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) informed the engineering workflows and design critique. Each workflow links its sources and explains local choices. The [skill authoring example](skills/author-agent-skills/references/practices.md) shows how to start a package and test its activation.
 
 Each skill links to the sources supporting its guidance. Version-dependent APIs must be checked against the project and matching documentation. Design references are material for analysis; they are not complete official specifications for every product mentioned.
 

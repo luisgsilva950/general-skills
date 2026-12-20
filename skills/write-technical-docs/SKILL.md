@@ -31,6 +31,8 @@ Identify the reader, their starting knowledge, the decision or action, and where
 
 Draft the requested artifact in its existing format. Work through disputed sections first when collaborating. Preserve decisions, useful examples and unrelated edits. When sources disagree, distinguish the current implementation, intended behavior and dated evidence. Never invent approvals, owners, results or deadlines.
 
+For a limited rollout, see the [example decision record](examples/decision-record.md). It uses fictional data to show how to separate pilot approval, deployment status and a future expansion decision.
+
 ## Check the draft without the conversation
 
 Choose a question a new reader will actually ask. Find the exact passage that answers it. Walk through the normal case and one failure using only the document and its stated prerequisites. Fix hidden assumptions, broken links and ambiguous instructions. Inspect commands and hooks before running safe examples against controlled fixtures. Documenting a production action grants no authority to perform it.
