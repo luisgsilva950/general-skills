@@ -51,6 +51,10 @@ Choose a small set of references appropriate to the task rather than researching
 Summarize the direction in a few concrete choices: typography, density, surfaces, emphasis, and motion.
 Avoid abstract adjectives without corresponding implementation choices.
 
+For an open-ended screen, sketch the first view around the content the user needs to recognize or act on. Try replacing the subject and labels with those of an unrelated product. If every visual decision still fits, look for a more informative arrangement. A dispatcher's next departure, for example, can give time and destination a shared alignment that makes delays easy to scan. Keep familiar controls and any visual choices the brief already settles.
+
+Revisit that choice in the rendered page. Check whether the key relationship survives a long label and a narrow viewport. Use grouping, numbering and animation only when they clarify a relationship, order or state change.
+
 ## Define foundations and semantic tokens
 
 1. Inventory existing values before adding new ones.

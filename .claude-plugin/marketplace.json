@@ -1,0 +1,65 @@
+{
+  "name": "general-skills",
+  "description": "Practical skills for software engineering, technical decisions, documentation and learning.",
+  "owner": {
+    "name": "luisgsilva950"
+  },
+  "plugins": [
+    {
+      "name": "code-and-reasoning",
+      "description": "Write simple code, investigate causes, design contracts, compare options and teach engineering concepts.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/write-simple-code",
+        "./skills/investigate-causality",
+        "./skills/design-contracts-and-invariants",
+        "./skills/compare-technical-options",
+        "./skills/learn-from-engineering-work",
+        "./skills/interactive-lesson"
+      ]
+    },
+    {
+      "name": "architecture-and-operations",
+      "description": "Choose a stack, design reliable systems and interfaces, and diagnose container workloads.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/start-simple-project",
+        "./skills/design-transactions",
+        "./skills/design-queues-and-jobs",
+        "./skills/secure-application-design",
+        "./skills/design-system-development",
+        "./skills/design-interactive-html",
+        "./skills/troubleshoot-container-workloads"
+      ]
+    },
+    {
+      "name": "technology-skills",
+      "description": "Work with Rails, Ruby, React, PostgreSQL, Python, LangChain and RubyLLM.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/rails-engineering",
+        "./skills/ruby-engineering",
+        "./skills/react-engineering",
+        "./skills/postgres-engineering",
+        "./skills/python-engineering",
+        "./skills/langchain-engineering",
+        "./skills/ruby-llm-engineering"
+      ]
+    },
+    {
+      "name": "engineering-workflows",
+      "description": "Author and evaluate agent skills, build MCP servers, test web apps and write technical documentation.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/author-agent-skills",
+        "./skills/build-mcp-server",
+        "./skills/test-web-app",
+        "./skills/write-technical-docs"
+      ]
+    }
+  ]
+}

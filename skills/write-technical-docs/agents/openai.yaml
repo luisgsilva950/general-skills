@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Technical Docs"
+  short_description: "Draft technical documents and check them as a reader"
+  default_prompt: "Use $write-technical-docs to turn these notes into a runbook and check whether a new operator can use it."

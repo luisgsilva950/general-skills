@@ -1,0 +1,4 @@
+interface:
+  display_name: "Author Agent Skills"
+  short_description: "Write portable skills and test selection and outcomes"
+  default_prompt: "Use $author-agent-skills to improve this skill’s activation criteria and check it against a similar request that should use another skill."

@@ -19,6 +19,33 @@ All repository artifacts are written in English, including skill instructions, i
 
 ## Install the skills
 
+### Claude Code marketplace
+
+Install just the groups you need from the [marketplace](.claude-plugin/marketplace.json).
+For example, run these commands in a terminal to get the four engineering workflows.
+
+```bash
+claude plugin marketplace add luisgsilva950/general-skills
+claude plugin install engineering-workflows@general-skills
+```
+
+Start a new Claude Code session or run `/reload-plugins`. Try
+`/engineering-workflows:test-web-app` with a local app and a concrete interaction to check.
+For another group, substitute its plugin name in the install command.
+
+| Plugin | Catalog |
+| --- | --- |
+| `engineering-workflows` | [Skill authoring, MCP, browser tests and technical documentation](#engineering-workflows) |
+| `code-and-reasoning` | [Code, investigation, decisions and learning](#code-and-reasoning) |
+| `architecture-and-operations` | [Architecture, product, security and operations](#architecture-product-security-and-operations) |
+| `technology-skills` | [Languages, frameworks and databases](#technologies) |
+
+Choose one installation method per client to avoid duplicate entries. Marketplace plugins
+use Claude Code's [plugin management commands](https://code.claude.com/docs/en/plugins/install).
+The checkout instructions below apply to the local installer.
+
+### Local checkout
+
 Run these setup commands when installation is part of the authorized task.
 The [installer](scripts/install-skills.py) uses Python 3.10+ and has no
 third-party Python dependencies. If you already have the repository, use that checkout.
@@ -98,11 +125,21 @@ Use Python 3.10 or later. The only development dependency is the YAML parser lis
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python scripts/validate.py
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
-The command validates file and scenario structure, the exact portable safe-operations boundary, and two required scenarios per skill: `<skill>-authorized-work` and `<skill>-safe-operations-boundary`. It does not enforce tool permissions, run model evaluations, or prove application behavior.
+The validator checks file and scenario structure, the exact portable safe-operations boundary, and two required scenarios per skill: `<skill>-authorized-work` and `<skill>-safe-operations-boundary`. The tests cover the validator, installer and marketplace inventory. These checks do not enforce tool permissions, run model evaluations, or prove application behavior.
 
 ## Catalog
+
+### Engineering workflows
+
+| Skill | When to use it | Expected outcome |
+| --- | --- | --- |
+| [author-agent-skills](skills/author-agent-skills/SKILL.md) | Create a skill, fix activation or evaluate a revision | A portable package with separate checks for selection and task performance |
+| [build-mcp-server](skills/build-mcp-server/SKILL.md) | Expose an operation as a Model Context Protocol tool | A scoped tool contract verified through discovery and invocation |
+| [test-web-app](skills/test-web-app/SKILL.md) | Reproduce a browser bug or stabilize a test | A repeatable check of the user-visible result and relevant persistence or timing behavior |
+| [write-technical-docs](skills/write-technical-docs/SKILL.md) | Write an RFC, decision record, specification or runbook | A document checked against a reader's actual decision or task |
 
 ### Code and reasoning
 
@@ -167,6 +204,8 @@ The core follows the [Agent Skills](https://agentskills.io/specification) format
 The proposed harness starts with clear instructions, project context, tools scoped to the requested work, and meaningful verification. Persisted notes and automation require authorization for those actions. Delegated agents retain the same scope and permission limits. Using this collection does not require building an agent framework.
 
 ## References and maintenance
+
+The [Anthropic skills collection](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) informed the engineering workflows, the design critique and the marketplace grouping. Each workflow links its sources and explains local choices. The [skill authoring example](skills/author-agent-skills/references/practices.md) shows how to start a package and test its activation.
 
 Each skill links to the sources supporting its guidance. Version-dependent APIs must be checked against the project and matching documentation. Design references are material for analysis; they are not complete official specifications for every product mentioned.
 

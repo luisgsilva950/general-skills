@@ -24,6 +24,8 @@ The structural validator checks the exact portable boundary and required scenari
 
 Before creating another skill, check whether an existing one already serves the same purpose. Separate skills when their selection criteria and procedures are meaningfully different. Avoid a generic skill that tries to replace all engineering work.
 
+For a new skill, use the [worked package example](skills/author-agent-skills/references/practices.md) as a starting point. Add it to the [catalog](README.md#catalog) and exactly one group in the [Claude Code marketplace](.claude-plugin/marketplace.json). Keep the plugin source at the repository root and list the skill directory as `./skills/<name>`. The [marketplace entry rules](https://code.claude.com/docs/en/plugins/manifest-reference) explain how a root entry selects a subset of skills.
+
 ## Keep repository artifacts in English
 
 Write documentation, instructions, skill metadata, examples, evaluation prompts and criteria, templates, code comments, and pull request descriptions in English. Preserve technical identifiers, source URLs, and proper names. Conversational responses may follow the user's language; that does not change the language of committed artifacts.
@@ -65,7 +67,10 @@ Use Python 3.10 or later. Run these commands from the repository root to prepare
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python scripts/validate.py
+.venv/bin/python -m unittest discover -s tests -v
 ```
+
+The marketplace test checks local group coverage, duplicate entries and paths against the skill directories. With Claude Code available, run `claude plugin validate .claude-plugin/marketplace.json --strict` for the client’s schema checks.
 
 `requirements-dev.txt` pins PyYAML, which parses the YAML files. CI uses Python 3.12, installs the same dependency file, and runs the same validator; the local virtual environment simply isolates installation.
 
