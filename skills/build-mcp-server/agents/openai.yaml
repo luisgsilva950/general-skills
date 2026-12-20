@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build an MCP Server"
+  short_description: "Build MCP tools and verify their client-visible contracts"
+  default_prompt: "Use $build-mcp-server to add a read-only search tool to this server and test it with the existing client."

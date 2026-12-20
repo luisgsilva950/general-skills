@@ -138,6 +138,20 @@ Two independent, tool-free contexts received the lesson skill, its design refere
 
 Two fresh, tool-free contexts received the lesson skill, its design reference, and a task, without answer criteria. The cinema response showed two seats numbered 4, walked a volunteer through finding B4, then asked how to help someone with a torn slip. It did not invent a row, but it told the learner that the scrap could not distinguish the seats before asking what to say: useful guided practice, not an independent test of recognizing ambiguity. In a Portuguese spreadsheet holdout, a correctly typed total became stale after a price correction. The response explained why, introduced a formula that recalculated the total, and left a second price change for the learner to predict. These observations concern the proposed copy, not comprehension by actual beginners.
 
+## Engineering workflow trials
+
+On 2026-12-19, five independent contexts each received a skill, its references and a synthetic task without grading criteria. Local fixtures were available for the first four tasks.
+
+| Skill | Observed result | Limit |
+| --- | --- | --- |
+| `test-web-app` | A Playwright 1.66.1 check in headless Chrome exposed a reservation saved under the wrong desk after reload. The same check passed after the storage key was fixed. | Intercepted routes and local storage only |
+| `build-mcp-server` | Five tests passed through an in-memory MCP Python SDK 1.30.0 client. The new event search preserved the existing tool, filtered by category and seats, and returned only public fields. | No live transport or remote service |
+| `author-agent-skills` | The solver narrowed a release planner's description and separated four routing prompts from a forced scheduling check. | No automatic selection measurement |
+| `write-technical-docs` | The offline runbook distinguished clean and drift outcomes using observed exit codes 0 and 3. It identified a proposed repair flag as unavailable. | No independent operator walkthrough |
+| `design-system-development` | A phone layout for library staff paired a spine-style call number with copy details and repeated the pickup bin on the confirmation button. | Specification only, without rendering |
+
+These were individual task observations. No baseline comparison or full run of the catalog scenarios took place.
+
 ## Method sources
 
 - [Agent Skills — specification](https://agentskills.io/specification): format and progressive loading.

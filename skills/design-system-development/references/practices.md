@@ -42,8 +42,8 @@ These names illustrate original project conventions; they do not claim another b
 3. [OpenAI Apps SDK UI](https://github.com/openai/apps-sdk-ui)
    — Public tokens and React component implementation. The repository declares MIT.
    Verify current package prerequisites before reuse; a visual reference is not a dependency decision.
-4. [Anthropic frontend-design skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)
-   — Deliberate design choices and subject-specific visual direction.
+4. [Anthropic frontend-design skill](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md)
+   — Reviewed 2026-12-19 (Apache-2.0). The brief and rendered critique informed the subject-specific layout check. The departure example is original. Existing product conventions take precedence over aesthetic preferences.
 5. [Anthropic brand-guidelines skill](https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md)
    — Explicitly scoped corporate brand guidance, not an assumed full Claude UI token inventory.
    Both Anthropic skills point to their LICENSE.txt; verify it before copying substantial material.

@@ -63,6 +63,10 @@ Begin with the skill matching the main task. Add another when a distinct questio
 
 | Task | Suggested combination | Question guiding the combination |
 | --- | --- | --- |
+| A skill works when named but rarely activates | `author-agent-skills` | Can the client distinguish the target request from a similar one using only the catalog? |
+| Expose a paginated service to an MCP client | `build-mcp-server` + `design-contracts-and-invariants` | Can a caller reach page two without losing scope or guessing identifiers? |
+| Reproduce a search result that changes after typing stops | `test-web-app` + `react-engineering` for a React app | Which response is visible after both requests finish? |
+| Turn a design discussion into a decision record | `write-technical-docs` + `compare-technical-options` if the choice is open | Can a reader tell what was decided and what still needs evidence? |
 | Build a management application from scratch | `start-simple-project` + the selected stack's skill + `write-simple-code` | What is the smallest implementation for a usable first feature? |
 | Review Ruby full of flags and generic classes | `write-simple-code` + `ruby-engineering` | Do callers share one rule or merely similar code? |
 | Investigate an inventory race in Rails | `design-transactions` + `rails-engineering` | Which invariant must survive two concurrent transactions? |

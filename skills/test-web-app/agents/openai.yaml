@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test a Web App"
+  short_description: "Verify browser flows and stabilize end-to-end tests"
+  default_prompt: "Use $test-web-app to reproduce the failed save in the local app and add a regression test."

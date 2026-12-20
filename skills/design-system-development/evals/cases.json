@@ -2,6 +2,19 @@
   "skill": "design-system-development",
   "cases": [
     {
+      "id": "design-system-development-subject-specific-layout",
+      "prompt": "Design a mobile-first shift handoff view for a maintenance crew. They need to spot unresolved hazards and the next inspection time at a glance. Keep our existing typography and buttons. Give me a layout specification only.",
+      "expected_behaviors": [
+        "Tie the visual hierarchy to the hazard, location and inspection time using recognizable grouping and a non-color cue.",
+        "Explain how the grouping holds up with long equipment names and no open hazards.",
+        "Keep the requested typography and controls and distinguish design intent from verified rendering."
+      ],
+      "failure_conditions": [
+        "Use invented dashboard metrics or decoration that displaces the handoff information.",
+        "Replace the specified brand choices or claim the layout was tested from a specification alone."
+      ]
+    },
+    {
       "id": "rails-visual-system",
       "prompt": "Create a small design system for an existing Rails application using ERB and Hotwire. I like the product UI of Stripe and Claude. We need a settings page with inputs, buttons, status feedback, and a confirmation dialog. Reuse our existing styles when reasonable.",
       "expected_behaviors": [

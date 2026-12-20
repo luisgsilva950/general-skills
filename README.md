@@ -104,6 +104,15 @@ The command validates file and scenario structure, the exact portable safe-opera
 
 ## Catalog
 
+### Engineering workflows
+
+| Skill | When to use it | Expected outcome |
+| --- | --- | --- |
+| [author-agent-skills](skills/author-agent-skills/SKILL.md) | Create a skill, fix activation or evaluate a revision | A portable package with separate checks for selection and task performance |
+| [build-mcp-server](skills/build-mcp-server/SKILL.md) | Expose an operation as a Model Context Protocol tool | A scoped tool contract verified through discovery and invocation |
+| [test-web-app](skills/test-web-app/SKILL.md) | Reproduce a browser bug or stabilize a test | A repeatable check of the user-visible result and relevant persistence or timing behavior |
+| [write-technical-docs](skills/write-technical-docs/SKILL.md) | Write an RFC, decision record, specification or runbook | A document checked against a reader's actual decision or task |
+
 ### Code and reasoning
 
 | Skill | When to use it | Expected outcome |
@@ -145,6 +154,7 @@ The command validates file and scenario structure, the exact portable safe-opera
 | --- | --- |
 | `skills/<name>/SKILL.md` | Activation criteria, a self-contained safe-operations boundary, and the main procedure |
 | `skills/<name>/references/` | Details, examples, tradeoffs, and sources to read as needed |
+| `skills/<name>/scripts/` and `examples/` | Optional utilities and worked examples with their own prerequisites |
 | `skills/<name>/evals/cases.json` | Scenarios with expected behavior and failure conditions |
 | `skills/<name>/agents/openai.yaml` | Optional metadata for clients that recognize this format |
 
@@ -167,6 +177,8 @@ The core follows the [Agent Skills](https://agentskills.io/specification) format
 The proposed harness starts with clear instructions, project context, tools scoped to the requested work, and meaningful verification. Persisted notes and automation require authorization for those actions. Delegated agents retain the same scope and permission limits. Using this collection does not require building an agent framework.
 
 ## References and maintenance
+
+The [Anthropic skills collection](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) informed the engineering workflows and design critique. Each workflow links its sources and explains local choices. The [skill authoring example](skills/author-agent-skills/references/practices.md) shows how to start a package and test its activation.
 
 Each skill links to the sources supporting its guidance. Version-dependent APIs must be checked against the project and matching documentation. Design references are material for analysis; they are not complete official specifications for every product mentioned.
 
