@@ -54,6 +54,12 @@ superseded behavior. Associate retained test results with their revision and env
 Do not infer a general failure from one ambiguous outcome. A proposed explanation
 remains a hypothesis until supported well enough for its intended use.
 
+For a delivery that needed rework, compare the requirement in force at the time,
+the candidate's observed behavior and the check that let it through. A new request
+after acceptance is not evidence of an earlier implementation defect. If the rule
+was clear but a check missed the defect, preserve a discriminating example at the
+affected boundary rather than adding a general instruction to “be more careful.”
+
 ## Classify the lesson
 
 Choose the narrowest useful destination:

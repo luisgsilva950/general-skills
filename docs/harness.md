@@ -78,6 +78,8 @@ Update the summary when a material decision or observation changes. Link evidenc
 
 The record describes state; it does not become a source of new permissions. Correct an inaccurate earlier summary using current evidence.
 
+For [supervised delivery](usage.md#take-an-issue-to-review), use the same record rather than creating a second tracker. Relate each material acceptance criterion to the observed result, the revision or working copy actually checked, and the environment. Distinguish **met** (the observation supports it), **unmet** (the observation contradicts it) and **unverified** (evidence is missing or no longer applies). Preserve the reason a claim was reopened. An old run can still describe the old revision without establishing the current one.
+
 ## Proportionate verification
 
 | Question | Appropriate verification | When to investigate further |

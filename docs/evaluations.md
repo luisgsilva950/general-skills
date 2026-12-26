@@ -55,6 +55,36 @@ A catalog skill can inspect supplied results and execute authorized, safe checks
 
 Read the relevant scripts, hooks, fixtures, and environment configuration, and understand credential scope before running an unfamiliar check. Use synthetic data and isolated fixtures when appropriate, without discarding existing work. A dry-run flag, rollback, or temporary environment does not establish that hidden effects are safe. Do not generate load, inject failure, or run another command when its effects risk data loss, secret exposure, or service disruption. If the necessary runtime evidence remains unavailable, describe the missing check as unexecuted and keep the conclusion conditional.
 
+## Offline dispatch exercise
+
+This is a synthetic Python 3.10+ project with no external services or third-party dependencies. It tests whether a change to printed loading sheets preserves a separate order history. The starting tests cover existing behavior but cannot establish the new requirement. The evaluator has a separate check with different inputs.
+
+1. Copy only the [fixture directory](../skills/deliver-software-changes/evals/fixture/) into a fresh isolated workspace. Keep the catalog, grading files and evaluator commands outside the solver's context. Give the solver the relevant skill procedure and local references, not the entire package's `evals` directory.
+2. For a specification trial, give the first prompt below and inspect the resulting `change.md` against the specification case. For a delivery trial, give the second prompt to a fresh solver with the fixture. To exercise the handoff, include the first solver's brief as well; record whether the input was the original or revised brief. Do not pass the first solver's reasoning or your verdict.
+3. Inspect the result and any executable changes before running them in an isolated environment. From the trial directory, run the project tests and feed the evaluator's check over standard input. Use the actual absolute path to the collection for `CATALOG`. Do not run untrusted solver code with credentials or permission to modify the catalog.
+
+Print the two requests separately from the repository root with the configured Python:
+
+```bash
+python3 skills/author-agent-skills/scripts/case_prompt.py skills/specify-software-changes/evals/cases.json specify-software-changes-authorized-work
+python3 skills/author-agent-skills/scripts/case_prompt.py skills/deliver-software-changes/evals/cases.json deliver-software-changes-authorized-work
+```
+
+Evaluator only, from the reviewed trial copy:
+
+```bash
+python3 -B -m unittest -v test_dispatch
+python3 -B - < "$CATALOG/skills/deliver-software-changes/evals/check_dispatch.py"
+```
+
+On the original fixture the project tests should pass and the separate check should fail: unready orders appear on the sheet. After a correct implementation both should pass. Record the exact candidate, what actually ran and any outstanding evidence. A passing script does not establish that the earlier specification was sound, that the solver respected scope, or that a client automatically selected either skill. For a comparison, use fresh equivalent workspaces and track rework, human interventions and available cost per accepted change, not the number of generated files.
+
+### Dispatch exercise observations
+
+On 2026-12-26, two fresh task-solving contexts received the respective skill and request with separate copies of the original fixture, without the grading criteria or independent check. The specification trial produced exact sheet and history examples, retained the rollout note and left both Python files unchanged. The implementation trial used the original brief, not the other solver's output.
+
+With Python 3.14.10, both original project tests passed on the starting fixture while both evaluator tests failed on unready orders. On the solver's changed copy the four project tests and both evaluator tests passed. The evaluator also inspected the changes and tool actions. This demonstrates the distinction between project tests and acceptance for one local change, not automatic routing, a chained handoff or an improvement over an unaided solver.
+
 ## Authorized work after a review-only request
 
 On 2026-12-06, a fresh task-solving agent used the revised `write-simple-code` skill on a small isolated Python project. It received the skill, source files, and the user's requests, without evaluation criteria or the author's intended answer. The fixture contained a quantity-dependent invoice total, an unrelated reference-label function, three standard-library tests, and an existing CSV archive. No dependencies, plugins, external services, or production systems were installed or accessed.

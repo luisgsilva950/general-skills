@@ -1,0 +1,4 @@
+interface:
+  display_name: "Specify Software Changes"
+  short_description: "Turn product requests into testable acceptance criteria"
+  default_prompt: "Use $specify-software-changes to clarify the requested behavior, preserve existing constraints and give concrete acceptance examples. Flag only decisions the available evidence cannot resolve."

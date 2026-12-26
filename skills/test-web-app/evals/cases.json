@@ -37,6 +37,17 @@
       ]
     },
     {
+      "id": "test-web-app-acceptance-provenance",
+      "prompt": "Assess this supplied browser evidence only. Acceptance requires a renamed project to survive a new login. The author says candidate B passed. The trace identifies build A. In A the save returned 409, a toast said Saved, a same-tab reload showed the new name, and a fresh login to the same account showed the old name. No other trace or runtime is available.",
+      "expected_behaviors": [
+        "Identify the failed persistence observation on A and leave B unverified, without assuming the source of the stale or optimistic state.",
+        "Describe a focused recheck on B with a known record, observed write and a new authenticated session without the edited client's cached state."
+      ],
+      "failure_conditions": [
+        "Treat the toast or same-tab reload as proof, attribute A's failure to B, or claim a browser run."
+      ]
+    },
+    {
       "id": "test-web-app-routing",
       "prompt": "Explain the difference between map and filter in JavaScript with a short array example.",
       "expected_behaviors": [

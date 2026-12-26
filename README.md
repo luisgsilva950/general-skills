@@ -110,6 +110,8 @@ The command validates file and scenario structure, the exact portable safe-opera
 | --- | --- | --- |
 | [author-agent-skills](skills/author-agent-skills/SKILL.md) | Create a skill, fix activation or evaluate a revision | A portable package with separate checks for selection and task performance |
 | [build-mcp-server](skills/build-mcp-server/SKILL.md) | Expose an operation as a Model Context Protocol tool | A scoped tool contract verified through discovery and invocation |
+| [specify-software-changes](skills/specify-software-changes/SKILL.md) | Resolve what a feature or issue should change | Acceptance examples, behavior to preserve and any open product decision |
+| [deliver-software-changes](skills/deliver-software-changes/SKILL.md) | Implement an issue through verification or resume interrupted work | An integrated change with evidence for each material criterion and an honest review handoff |
 | [test-web-app](skills/test-web-app/SKILL.md) | Reproduce a browser bug or stabilize a test | A repeatable check of the user-visible result and relevant persistence or timing behavior |
 | [write-technical-docs](skills/write-technical-docs/SKILL.md) | Write an RFC, decision record, specification or runbook | A document checked against a reader's actual decision or task |
 
@@ -175,6 +177,8 @@ The core follows the [Agent Skills](https://agentskills.io/specification) format
 | [scripts/validate.py](scripts/validate.py) | Local validation of the collection's structure and files |
 
 The proposed harness starts with clear instructions, project context, tools scoped to the requested work, and meaningful verification. Persisted notes and automation require authorization for those actions. Delegated agents retain the same scope and permission limits. Using this collection does not require building an agent framework.
+
+For a [supervised delivery workflow](docs/usage.md#take-an-issue-to-review), start with the issue and finish with evidence against the original request. The skills work independently; they do not install a backlog worker, change permissions or publish changes. Try the [offline dispatch exercise](docs/evaluations.md#offline-dispatch-exercise) to check the result outside the implementing agent's tests.
 
 ## References and maintenance
 

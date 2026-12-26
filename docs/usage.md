@@ -81,6 +81,18 @@ Begin with the skill matching the main task. Add another when a distinct questio
 
 Do not load every skill for a simple change. A settled decision need not be reopened without new evidence. A local React fix does not require selecting a stack, and creating CSS tokens does not require migrating to React.
 
+## Take an issue to review
+
+Use the current harness and the project's existing checks. In OMP, start a new session after updating the linked checkout and use `/skill:specify-software-changes` or `/skill:deliver-software-changes`. In another client, select the corresponding package. These are two entry points, not mandatory consecutive stages.
+
+- **The product rule is unclear.** Ask for a specification: “Work out who can reschedule a booking and when. Use the existing policy, show a boundary example and identify any unresolved decision. Answer in chat; do not implement.” Use `write-technical-docs` for a requested document and `design-contracts-and-invariants` for enforcement across technical boundaries.
+- **The issue is clear.** Start with delivery: “Implement the attached issue locally, verify the acceptance criteria and leave the change ready for my review. Do not post, merge or deploy.” Provide the issue text if the client cannot access it. An earlier specification is useful input, not another approval gate.
+- **The work spans sessions.** Ask to update a specific project record if needed. On resume, provide that record and the current request. The agent should reconcile them with the working copy and prior results, not replay operations or assume a former pass still applies.
+
+The implementing agent owns integration. A reviewer can check for regressions; acceptance checks the user-visible result against the original criteria. For a browser change, `test-web-app` can exercise the actual journey. If a check is blocked, report the affected criterion and missing evidence. For a small settled edit, use the relevant engineering skill directly.
+
+Keep the issue, code and evidence in the project. Bring a reusable lesson back through `learn-from-engineering-work` only when requested and supported by evidence. See [delivery state](harness.md#state-for-a-long-task) for a compact handoff.
+
 ## Use progressive loading
 
 Expose names and descriptions for selection. Read the chosen skill's body, then only the references needed for the current decision. This separation keeps examples and nuance available without making every task require reading the entire collection. The [integration guide](https://agentskills.io/client-implementation/adding-skills-support) describes this model for client implementers.
