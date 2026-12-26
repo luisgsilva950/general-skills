@@ -1,6 +1,7 @@
 ---
 name: factory-devops
 description: Implement and verify the local build, CI and operations slice of a Factory card.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

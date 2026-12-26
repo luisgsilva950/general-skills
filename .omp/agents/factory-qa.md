@@ -1,6 +1,7 @@
 ---
 name: factory-qa
 description: Verify approved Factory criteria independently at the real consumer entry point.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

@@ -1,6 +1,7 @@
 ---
 name: factory-product
 description: Specify observable outcomes and assess the final Factory delivery against the approved criteria.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

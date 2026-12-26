@@ -4,10 +4,11 @@ import { jsx, onCleanup, signal, type CanvasProps, type KeyEvent } from "@oh-my-
 import { padTo, truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
 import { agentDetails, roster, type Agent } from "./agents";
 import { locationLabel } from "./workspace";
-import { clean, column, columns, controls, decision, inReview, lanes, nextStep, priorities, reportText, type Board, type Card } from "./board";
+import { clean, column, columns, controls, decision, inReview, lanes, nextStep, priorities, reportText, teamSummary, usesMarketing, type Board, type Card } from "./board";
 import { owner, roles, team, workerResult, type Role, type TeamStep } from "./team";
 
 const tabs = ["Overview", "Tasks", "Agents", "Reviews", "Skills", "Learning", "Team"] as const;
+const workflow = "EM team → Product → You → EM → Build → Review → Security → QA → Product → You · Marketing if needed";
 export interface Navigation {
   tab: typeof tabs[number];
   selected?: string;
@@ -19,12 +20,19 @@ interface Row {
   agent?: Agent;
   role?: Role;
   card?: Card;
+  readOnly?: boolean;
   skill?: Readonly<Skill>;
   column?: number;
 }
 export interface Action { key: string; row?: Row }
 
 interface Hit { x: number; y: number; width: number; height?: number; key?: string; id?: string }
+
+function stageLabel(card: Card) {
+  if (card.stage === "Backlog" && card.chatBuild) return "Needs verification";
+  if (card.plan?.some(step => step === card.stage) && column(card) === 2) return "Awaiting review";
+  return card.stage;
+}
 
 function assignment(card: Card) {
   const step = card.pending ? card.stage : nextStep(card);
@@ -46,8 +54,8 @@ function kanban(rows: Row[], selected: Row, width: number, height: number, theme
     for (const row of items.slice(start, start + capacity)) {
       const card = row.card!;
       hits.push({ x: index * (size + 2), y: top + lines.length, width: size, height: 3, id: row.id });
-      const state = (card.problem ? "! " : card.pending ? "› " : decision(card) ? "Approve · " : "") + card.stage;
-      const title = `${row === selected ? "›" : " "} #${card.id}  ${card.priority}`;
+      const state = (card.problem ? "! " : card.pending ? "› " : decision(card) ? "Approve · " : "") + stageLabel(card);
+      const title = `${row === selected ? "›" : " "} #${card.id}${card.priority === "Normal" ? "" : "  " + card.priority}`;
       const color = card.problem ? "warning" : card.pending || decision(card) ? "accent" : card.stage === "Done" ? "success" : "muted";
       lines.push(row === selected ? theme.style("accent strong", title) : title,
         "  " + card.request.replaceAll("\n", " "), theme.fg(color, "  " + state), "");
@@ -59,7 +67,7 @@ function kanban(rows: Row[], selected: Row, width: number, height: number, theme
   }
   const card = selected.card!;
   grid.push(theme.fg("muted", "─".repeat(width)), theme.style("accent strong", `#${card.id}  ${assignment(card)}`) +
-    `    /    ${card.plan?.join(" → ") ?? card.staffing?.join(" + ") ?? "Technical EM selects specialists"}`,
+    `    /    ${teamSummary(card)}`,
     card.problem ? theme.fg("warning", card.problem) : card.request.replaceAll("\n", " "));
   return grid;
 }
@@ -75,13 +83,25 @@ function details(ctx: ExtensionContext, board: Board, row: Row): string {
       row.role === "manager" ? `Architecture: ${team.manager.architectureSkill}` : undefined, "DECISIONS & HANDOFFS");
   } else {
     const card = row.card!;
-    sections.push(`#${card.id}  /  ${card.stage}  /  ${card.priority} priority`, card.request, card.issue, assignment(card),
+    sections.push(`#${card.id}  /  ${stageLabel(card)}  /  ${card.priority} priority`, card.request, card.issue, assignment(card),
+      card.chatBuild && card.stage === "Backlog" ? `${card.chatBuild} work in chat locked the agent selection. Start at Intake to verify it; no approvals recorded.` : undefined,
       card.createdIn && `Created in: ${card.createdIn.directory} · ${card.createdIn.branch}`,
-      card.startedIn && `${card.pending ? "Started" : "Last run"} in: ${card.startedIn.directory} · ${card.startedIn.branch}`,
+      card.worktree ? `Task worktree: ${card.worktree.directory} · ${card.worktree.branch} · base ${card.worktree.base.slice(0, 12)}` :
+        card.startedIn && `${card.pending ? "Started" : "Last run"} in: ${card.startedIn.directory} · ${card.startedIn.branch}`,
       card.skill && `Skill: ${card.skill}`, card.source ? `Source: #${card.source}` : undefined,
       card.target && `Target: ${card.target}`, card.problem);
     if (lanes.some(s => s === card.stage)) {
-      sections.push(`EM intake → Product → Marketing → You → EM architecture → ${(card.plan ?? card.staffing)?.join(" → ") ?? "Specialists"}\nReview → Security → QA → Product → Launch kit → You`);
+      const allowed = controls(card);
+      const marketing = usesMarketing(card);
+      const undecided = !card.emTeam && !card.marketingOverride && allowed.marketing;
+      const positioning = marketing ? " → Positioning" : undecided ? " → Positioning if selected" : "";
+      const launch = marketing ? " → Launch kit" : undecided ? " → Launch kit if selected" : "";
+      const disabled = card.disabledRoles?.map(role => team[role].title).join(", ");
+      if (row.readOnly) sections.push("Read only. Open the original session to act on this task.");
+      sections.push(teamSummary(card),
+        `Task agents${allowed.agents ? "" : " locked"} · ${disabled ? `Disabled: ${disabled}` : "All available"}`,
+        `EM intake → Product${positioning} → You → EM architecture → ${(card.plan ?? card.staffing ?? card.emTeam?.specialists)?.join(" → ") ?? "Specialists"}\n` +
+        `Review → Security → QA → Product${launch} → You`);
       for (const lesson of board.cards.values()) {
         if (lesson.source === card.id) sections.push(`Learning #${lesson.id} · ${lesson.stage}: ${lesson.request}`);
       }
@@ -116,7 +136,7 @@ function shortcuts(tab: Navigation["tab"], row?: Row) {
     if (row.agent.status === "running") keys.x = "Stop";
     keys.t = "Agent types";
   }
-  const card = row?.card;
+  const card = row?.readOnly ? undefined : row?.card;
   if (card?.pending) keys.x = "Stop work";
   if (card && !card.pending) {
     const allowed = controls(card);
@@ -124,16 +144,19 @@ function shortcuts(tab: Navigation["tab"], row?: Row) {
       if (allowed.task) keys.g = "Run team";
       keys.r = `${card.problem ? "Retry" : "Step"} ${allowed.step}`;
     }
-    if (allowed.approval) keys.a = allowed.approval === "Applying" ? "Approve & apply" : `Approve → ${allowed.approval}`;
+    if (allowed.approval) keys.a = allowed.approval === "Architecture" ? "Approve plan & run team" :
+      allowed.approval === "Applying" ? "Approve & apply" : `Approve → ${allowed.approval}`;
     if (allowed.revise) keys.f = "Request changes";
+    if (allowed.agents) keys.e = "Task agents";
     if (allowed.staff) keys.w = "Staff";
+    if (allowed.marketing) keys.m = "Marketing";
     if (allowed.task) keys.l = "Learn";
     if (allowed.priority) keys.p = "Priority";
     if (allowed.skill) keys.s = "Skill";
   }
   keys.n = tab === "Learning" ? "New idea" : row?.skill ? "Task with skill" : "New task";
   if (tab === "Tasks" || tab === "Overview") keys.i = "GitHub issue";
-  if (tab !== "Skills") keys.d = "Workspace diff";
+  if (tab !== "Skills" && !row?.readOnly) keys.d = card?.worktree ? "Task diff" : "Workspace diff";
   return keys;
 }
 
@@ -261,26 +284,32 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
           header.push(theme.fg("warning", `Your approval needed (${approvals.length}) · 4 Reviews · ` +
             approvals.map(c => `#${c.id} ${c.stage}`).join("   ")));
         }
-        const live = tasks.find(card => card.pending) ?? ideas.find(card => card.pending);
-        if (live?.startedIn && !inspection) header.push(accent(`Running #${live.id} · ${live.stage} · ${clean(locationLabel(live.startedIn))}`));
+        const live = tasks.filter(card => card.pending);
+        const lesson = ideas.find(card => card.pending);
+        if (lesson) live.push(lesson);
+        if (live.length && !inspection) {
+          const place = live.length === 1 && (live[0].worktree ?? live[0].startedIn);
+          const location = place ? ` · ${clean(locationLabel(place))}` : "";
+          header.push(accent(`Running (${live.length}) · ${live.map(card => `#${card.id} ${card.stage}`).join("   ")}${location}`));
+        }
         const grid = nav.tab === "Tasks" && tasks.length > 0 && w >= 88 && height >= 19;
         const body: string[] = [];
         let empty = "";
         if (nav.tab === "Team") {
-          const current = live && owner[live.stage as TeamStep];
           header.push(muted("  ROLE                            MODEL" + (w >= 84 ? "                         PRIMARY SKILL" : "")));
           rows = roles.map(role => {
             const member = team[role];
             const model = board.models[role] ?? "OMP routing";
             const label = padTo(member.title, 32) + (w >= 84 ? padTo(truncate(model, 26), 30) + (member.skill ?? "Role instructions") : model);
-            return { id: `role:${role}`, role, label: role === current ? `#${live!.id} active · ${label}` : label };
+            const ids = live.filter(card => owner[card.stage as TeamStep] === role).map(card => `#${card.id}`);
+            return { id: `role:${role}`, role, label: ids.length ? `${ids.join(", ")} active · ${label}` : label };
           });
         } else if (nav.tab === "Overview" || nav.tab === "Agents") {
           const agents = roster(pi, ctx);
           if (nav.tab === "Overview" && height >= 15) {
             const totals = [
               ["Active agents", agents.filter(a => a.status === "running").length],
-              ["In progress", live ? 1 : 0],
+              ["In progress", live.length],
               ["Review queue", waiting.length], ["Done", tasks.filter(c => c.stage === "Done").length],
             ] as const;
             if (w >= 60) {
@@ -291,7 +320,7 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
           }
           header.push(muted(compact ? "  AGENT           STATE       ACTIVITY" : "  AGENT               STATE        ELAPSED   CURRENT ACTIVITY"));
           rows = agents.map(agent => {
-            const activity = agent.id === ctx.agent.id && live ? `#${live.id} ${live.stage} · ${live.request}` : agent.activity;
+            const activity = agent.id === ctx.agent.id && lesson ? `#${lesson.id} ${lesson.stage} · ${lesson.request}` : agent.activity;
             const label = padTo(line(agent.id), compact ? 16 : 20) + padTo(agent.status, compact ? 12 : 13) +
               (compact ? "" : padTo(age(agent.started), 10)) + (agent.progress == null ? "" : `${agent.progress}%  `) +
               line(activity || agent.model || "");
@@ -308,18 +337,21 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
             header.push(muted("REPEATED TOOL ERRORS  /  SESSION"), failures.length ? failures.map(([name, n]) => `${line(name)} ×${n}`).join("   ") : "No repeated errors recorded.", "");
           }
           if (nav.tab === "Tasks" && !grid && w >= 62 && height >= 14) {
-            const active = lanes.filter(stage => tasks.some(c => c.stage === stage));
-            header.push(muted(active.map(stage => `${stage} ${tasks.filter(c => c.stage === stage).length}`).join("   /   ") || "EM → Product → Marketing → You → EM → Build → Review → Security → QA → Product → Launch kit → You"), "");
+            const active = new Map<string, number>();
+            for (const task of tasks) active.set(stageLabel(task), (active.get(stageLabel(task)) ?? 0) + 1);
+            header.push(muted([...active].map(([stage, count]) => `${stage} ${count}`).join("   /   ") || workflow), "");
           }
           if (!grid) header.push(muted(compact ? "  ID    STAGE              REQUEST" : "  ID     PRIORITY   STAGE                  REQUEST"));
           choices.sort((a, b) => (nav.tab === "Reviews" ? Number(!!decision(b)) - Number(!!decision(a)) : 0) ||
             column(a) - column(b) || priorities.indexOf(a.priority) - priorities.indexOf(b.priority) || a.id - b.id);
+          const sessionId = ctx.sessionManager.getSessionId();
           rows = choices.map(card => {
-            if (grid) return { id: `card:${card.id}`, label: "", card, column: column(card) };
-            const status = (card.problem ? "! " : card.pending ? "› " : "") + card.stage;
+            const readOnly = !!card.sessionId && card.sessionId !== sessionId;
+            if (grid) return { id: `card:${card.id}`, label: "", card, readOnly, column: column(card) };
+            const status = (card.problem ? "! " : card.pending ? "› " : "") + stageLabel(card);
             const label = padTo(`#${card.id}`, compact ? 6 : 7) + (compact ? "" : padTo(card.priority, 11)) +
               padTo(status, compact ? 19 : 23) + line(card.request);
-            return { id: `card:${card.id}`, label, card };
+            return { id: `card:${card.id}`, label, card, readOnly };
           });
           empty = nav.tab === "Reviews" ? "No changes awaiting review." : nav.tab === "Learning" ? "Press N to record a lesson or L on a task to link feedback." : "Create a task with N or select a GitHub issue with I.";
         }
@@ -368,8 +400,7 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
           if (!row) body.push(muted(empty));
           if (overview) {
             const next = tasks.find(c => c.stage !== "Done" && !c.pending);
-            body.push("", muted("DELIVERY TEAM  /  7 Team to configure models"),
-              "EM → Product → Marketing → You → EM → Build → Review → Security → QA → Product → Launch kit → You");
+            body.push("", muted("DELIVERY TEAM  /  7 Team to configure models"), workflow);
             body.push(next ? `#${next.id}  ${assignment(next)} · ${line(next.request)}` : muted(`${tasks.filter(c => c.stage !== "Done").length} open tasks  /  ${ctx.skills.length} loaded skills`));
           } else if (preview && row.role) {
             body.push(rule, accent(`factory-${row.role}  /  ${team[row.role].skill ?? "Role instructions"}`), team[row.role].duty);

@@ -14,11 +14,42 @@ function updateSession(session, update) {
     throw new Error('Session changed. Reopen /factory-web and reconnect.');
   }
   if (update.cards) {
-    for (const card of update.cards) card.session = session;
+    for (const card of update.cards) {
+      card.session = session;
+      // Already-running OMP sessions may still group completed builds under Build.
+      if ((card.stage === 'Backlog' && card.chatBuild) ||
+          (card.plan?.includes(card.stage) && card.controls.step === 'Review')) card.column = 2;
+    }
   }
-  session.data = {...session.data,...update};
+  const data = session.data = {...session.data,...update};
+  // A connected session can still be running a pre-tracking extension. Its
+  // roster is live, but a name alone is never evidence or a workflow change.
+  let activityChanged = false;
+  for (const card of data.cards) {
+    if (card.chatBuild !== undefined || card.sessionId !== data.sessionId || card.stage !== 'Backlog') continue;
+    const prefix = `Factory${card.id}`;
+    let worker;
+    for (const agent of data.agents) {
+      if (!agent.id.startsWith(prefix)) continue;
+      const step = agent.id.slice(prefix.length);
+      if (!['Frontend','Backend','DevOps'].includes(step) || card.disabledRoles?.includes(data.owner[step])) continue;
+      if (agent.status === 'running') {
+        worker = agent;
+        break;
+      }
+      if (agent.status === 'idle' || agent.status === 'parked') worker ??= agent;
+    }
+    const build = worker?.id.slice(prefix.length);
+    if (build !== card.liveBuild || worker?.status !== card.workerStatus) {
+      activityChanged = true;
+      card.liveBuild = build;
+      card.workerStatus = worker?.status;
+      card.column = !worker ? 0 : worker.status === 'running' ? 1 : 2;
+    }
+  }
   session.offline = false;
   if (active === session) state = session.data;
+  return activityChanged;
 }
 function focusSession(session) {
   active = session;
@@ -125,7 +156,7 @@ document.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'n') $('#create').click();
   if (/^[1-6]$/.test(event.key)) $('nav').children[Number(event.key)-1].click();
 });
-const gate = {Ready:'Approve specification', Done:'Accept delivery', Applying:'Approve skill change', Adopted:'Accept learning'};
+const gate = {Architecture:'Approve plan & run team', Done:'Accept delivery', Applying:'Approve skill change', Adopted:'Accept learning'};
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -140,6 +171,7 @@ function button(text, click, cls) {
 }
 function select(label, options, current, change) {
   const field = el('label', label), menu = el('select');
+  menu.id = 'task-' + label.replaceAll(' ', '-');
   for (const [value, name] of options) menu.add(new Option(name, value, false, value === current));
   menu.onchange = () => change(menu.value);
   field.append(menu);
@@ -199,26 +231,45 @@ function warn(error) {
   $('#notice').textContent = error.message;
   if (dialog.open) detail.prepend(el('p', error.message, 'warning'));
 }
-async function send(action, value = '', id, role, revision = state.revision) {
+async function send(action, value = '', id, role, revision = state.revision, current = state.current) {
   if (sending) return;
   sending = true;
+  const editor = detail.firstElementChild;
+  const picker = $('.task-agents');
+  if (picker) picker.disabled = true;
   generation++;
   try {
     const session = active;
-    const {sessionId,current} = state;
+    const {sessionId} = state;
     const update = await api('action', { action, id, value, role, revision, sessionId, directory:current.directory, branch:current.branch },session);
     updateSession(session,update);
-    if (active !== session) return;
+    if (active !== session) return render();
     $('#notice').textContent = action === 'guide' ? `Guidance sent to #${id} · ${shortId(sessionId)}` : '';
     if (action === 'new' || action === 'learn') {
       page = action === 'new' ? 'Board' : 'Learning';
-      id = state.cards.at(-1).id;
+      id = update.createdId;
+      if (!id) dialog.close();
     }
     render();
-    if (id) inspect(id);
+    // A late reply must not reopen a dismissed editor or replace another task.
+    if (id && dialog.open) {
+      if (editor.isConnected) inspect(id);
+      else if (selected) inspect(selected);
+    }
     return true;
-  } catch (error) { warn(error); }
-  finally { sending = false; }
+  } catch (error) {
+    if (action === 'agents' && picker?.isConnected && dialog.open) {
+      const feedback = picker.querySelector('[role=status]');
+      feedback.className = 'warning';
+      feedback.textContent = `Agents not saved. ${error.message}`;
+    } else if (editor.isConnected) warn(error);
+    else $('#notice').textContent = error.message;
+  }
+  finally {
+    sending = false;
+    const current = $('.task-agents');
+    if (current) current.disabled = false;
+  }
 }
 function locationText(place) {
   return place ? `${place.project} · ${place.branch}` : 'Not recorded';
@@ -240,44 +291,141 @@ function showWorkspace() {
   for (const card of allCards().filter(c => c.pending)) {
     const row = el('div',null,'row');
     row.append(button(`${card.session.offline ? 'Offline' : 'Running'} #${card.id} · ${card.stage} →`, () => inspect(card.id,card.session)),
-      locationRow(shortId(card.sessionId),card.startedIn));
+      locationRow(shortId(card.sessionId),card.worktree ?? card.startedIn));
     running.append(row);
   }
   const info = $('#workspace');
   if (!info) return;
   const card = state.cards.find(c => c.id === selected);
-  info.replaceChildren(locationRow('Current',current),el('small',current.directory),el('small',`Session ${card?.sessionId ?? state.sessionId}`));
+  const place = card?.worktree ?? current;
+  info.replaceChildren(el('summary',locationText(place)),el('small',place.directory),el('small',`Session ${card?.sessionId ?? state.sessionId}`));
   if (active.offline) info.append(el('p','Offline. Reconnect the original OMP session.', 'warning'));
   if (!card) return;
-  info.append(locationRow('Created in',card.createdIn));
-  if (card.startedIn) info.append(locationRow(card.pending ? 'Started in' : 'Last run',card.startedIn));
   const differs = p => p && (p.directory !== current.directory || p.branch !== current.branch);
+  if (differs(card.createdIn)) info.append(locationRow('Created in',card.createdIn));
+  if (card.worktree) {
+    info.append(el('small',`Task worktree · base ${card.worktree.base.slice(0,12)}`), locationRow('Session checkout',current));
+  } else if (card.startedIn) info.append(locationRow(card.pending ? 'Started in' : 'Last run',card.startedIn));
   if (differs(card.createdIn) || differs(card.startedIn)) {
+    info.open = true;
     info.append(el('p','Workspace changed. Return to the original checkout to run this task.', 'warning'));
   }
 }
 function workspaceInfo() {
-  const info = el('section');
+  const info = el('details');
   info.id = 'workspace';
   detail.append(info);
   showWorkspace();
 }
 function compose(action, title, id) {
   selected = undefined;
-  const revision = state.revision;
+  const {revision,current} = state;
   const form = el('form'), input = el('textarea'), label = el('label', title);
   input.required = true;
   input.maxLength = 6000;
   label.append(input);
   form.append(label, el('button', action === 'new' ? 'Create task' : action === 'guide' ? 'Send guidance' : 'Save feedback', 'primary'));
-  form.onsubmit = e => { e.preventDefault(); send(action, input.value, id, undefined, revision); };
+  form.onsubmit = e => { e.preventDefault(); send(action, input.value, id, undefined, revision, current); };
   detail.replaceChildren();
   workspaceInfo();
   detail.append(form);
   dialog.showModal();
   input.focus();
 }
+function taskAgents(card, act, controls, expanded) {
+  const saved = card.disabledRoles ?? [];
+  const title = role => state.team[role]?.title ?? role;
+  if (!act || !card.controls.agents || !state.optionalRoles?.length) {
+    if (state.optionalRoles?.length) {
+      const status = saved.length ? 'Disabled: ' + saved.map(title).join(', ') : 'All available';
+      detail.append(el('p',`Task agents${card.controls.agents ? '' : ' locked'} · ${status}`));
+    }
+    return;
+  }
+
+  const group = el('fieldset', null, 'task-agents');
+  group.disabled = sending;
+  const hint = el('p','Checked roles are available, not assigned. Keep at least one specialist enabled. Dispatch or prior work linked from chat locks this selection. Both approvals remain required.');
+  hint.id = 'agent-policy';
+  group.setAttribute('aria-describedby','agent-policy agent-feedback');
+  const choices = el('div',null,'agent-choices');
+  const inputs = state.optionalRoles.map(role => {
+    const label = el('label'), input = el('input');
+    input.type = 'checkbox';
+    input.id = 'agent-' + role;
+    input.value = role;
+    input.checked = input.defaultChecked = !saved.includes(role);
+    label.append(input,title(role));
+    choices.append(label);
+    return input;
+  });
+  const feedback = el('p');
+  feedback.id = 'agent-feedback';
+  feedback.setAttribute('role','status');
+  const disabled = () => inputs.filter(input => !input.checked).map(input => input.value);
+  const save = button('Save agents', async () => {
+    if (sending) return;
+    feedback.textContent = 'Saving agents…';
+    await act('agents',disabled().join(','));
+    if (group.isConnected && dialog.open && !dialog.contains(document.activeElement)) save.focus();
+  }, 'primary');
+  const enable = button('Enable all', () => {
+    for (const input of inputs) input.checked = true;
+    update();
+    inputs[0].focus();
+  });
+  const undo = button('Discard edits', () => {
+    for (const input of inputs) input.checked = input.defaultChecked;
+    update();
+    inputs[0].focus();
+  });
+  function update() {
+    const off = disabled();
+    const dirty = inputs.some(input => input.checked !== input.defaultChecked);
+    const conflicts = card.staffing?.filter(step => off.includes(state.owner[step]));
+    const error = !inputs.some(input => input.checked && input.value !== 'marketing')
+      ? 'Keep at least one specialist enabled: Frontend, Backend or DevOps.'
+      : conflicts?.length ? `Staff includes ${conflicts.join(' + ')}. Re-enable them or discard edits and change Specialists first.`
+      : card.marketingOverride === 'include' && off.includes('marketing')
+        ? 'Marketing is set to Include. Re-enable it or discard edits and change Marketing in Task settings first.' : '';
+    controls.disabled = dirty;
+    summary.textContent = 'Task agents · ' + (dirty ? 'Unsaved edits' : saved.length ? `${saved.length} disabled` : 'All available');
+    save.disabled = !dirty || !!error;
+    enable.disabled = !off.length;
+    undo.disabled = !dirty;
+    feedback.className = error ? 'warning' : '';
+    feedback.textContent = error || (dirty ? 'Save or discard edits before other actions.' : saved.length ? 'Disabled: ' + saved.map(title).join(', ') : 'All available');
+  }
+  group.onchange = update;
+  const buttons = el('div',null,'actions');
+  buttons.append(save,enable,undo);
+  group.append(el('legend','Available to the EM'),hint,choices,feedback,buttons);
+  const section = el('details', null, 'agent-settings');
+  section.open = expanded;
+  const summary = el('summary');
+  section.append(summary,group);
+  detail.append(section);
+  update();
+}
+function stageLabel(card) {
+  if (card.stage === 'Backlog' && (card.chatBuild || card.liveBuild)) {
+    return card.workerStatus === 'running' ? `${card.liveBuild} · running in chat` : 'Needs verification';
+  }
+  if (card.plan?.includes(card.stage) && card.column === 2) return 'Awaiting review';
+  return card.stage;
+}
 function inspect(id, session = active) {
+  const refresh = active === session && dialog.open && id === selected;
+  const expanded = refresh && $('.agent-settings')?.open;
+  const settingsOpen = refresh && $('.task-options')?.open;
+  const focusId = refresh && detail.contains(document.activeElement) && document.activeElement.id;
+  function showCard() {
+    if (!dialog.open) return dialog.showModal();
+    // Replacing the form or a saved setting removes the focused control.
+    if (dialog.contains(document.activeElement)) return;
+    const previous = focusId && document.getElementById(focusId);
+    (previous || $('.agent-settings summary') || $('#close')).focus();
+  }
   if (active !== session) focusSession(session);
   const card = state.cards.find(c => c.id === id);
   if (!card) return;
@@ -285,11 +433,22 @@ function inspect(id, session = active) {
   const revision = state.revision, c = card.controls;
   const act = (name, value) => send(name, value, id, undefined, revision);
   const actions = el('div', null, 'actions');
-  detail.replaceChildren(el('small', `#${id} / ${card.stage}`), el('h2', card.request));
+  const build = card.stage === 'Backlog' && (card.chatBuild || card.liveBuild);
+  detail.replaceChildren(el('small', `#${id} / ${stageLabel(card)}`), el('h2', card.request));
   workspaceInfo();
+  if (card.stage === 'Backlog' && card.chatBuild) {
+    detail.append(el('p',`${card.chatBuild} work in chat locked the agent selection. Start at Intake to verify it; no approvals recorded.`));
+  } else if (build) {
+    detail.append(el('p',`Worker: Factory${card.id}${build} (${card.workerStatus}). Supervised workflow: Backlog. Inspect existing work at Intake; no approvals were recorded.`));
+  }
+  if (c.task && card.teamSummary) detail.append(el('p',card.teamSummary));
+  if (c.task && !card.teamSummary && c.step === 'Positioning') {
+    detail.append(el('p','This session still uses the previous routing rules. Restart OMP and resume the session for EM team selection.', 'warning'));
+  }
   if (active.offline || card.sessionId !== state.sessionId) {
+    if (c.task) taskAgents(card);
     detail.append(el('p','Read only. Open the original session to act on this task.'));
-    dialog.showModal();
+    showCard();
     return;
   }
   if (card.pending) actions.append(button('Send guidance', () => compose('guide',`Guidance for #${id} · ${card.stage}`,id),'primary'));
@@ -302,24 +461,36 @@ function inspect(id, session = active) {
     if (c.task) actions.append(button('Run team', () => act('run'), 'primary'));
     actions.append(button('Step: ' + c.step, () => act('step')));
   }
-  if (card.pending) actions.append(button('Stop work', () => confirm('Interrupt this assignment and keep edits?') && act('stop')));
+  if (card.pending) actions.append(button('Stop work', () => confirm(`Stop only #${id} and keep existing edits?`) && act('stop')));
   if (['Applying','Adopted'].includes(c.approval) || c.step === 'Applying') detail.append(el('p','Use /factory → Learning for workspace skill changes.'));
   if (c.revise) actions.append(button('Request changes', () => compose('revise', 'What needs to change?', id)));
   if (c.task && !card.pending) actions.append(button('Record lesson', () => compose('learn', 'What did you learn?', id)));
-  detail.append(actions);
-  if (c.priority) detail.append(select('Priority', state.priorities.map(p => [p,p]), card.priority, v => act('priority',v)));
-  if (c.staff) detail.append(select('Specialists', [['','Technical EM decides'], ...state.staffingChoices.map(s => [s.join(','),s.join(' + ')])], card.staffing?.join(',') || '', v => act('staff',v)));
-  if (c.skill) detail.append(select('Additional skill', [['','Automatic'], ...state.skills.map(s => [s.name,s.name])], card.skill || '', v => act('skill',v)));
+  const controls = el('fieldset',null,'card-controls');
+  controls.append(actions);
+  const options = el('details', null, 'task-options');
+  options.open = settingsOpen;
+  options.append(el('summary', 'Task settings'));
+  if (c.priority) options.append(select('Priority', state.priorities.map(p => [p,p]), card.priority, v => act('priority',v)));
+  if (c.staff) {
+    const choices = state.staffingChoices.filter(steps => steps.every(step => !card.disabledRoles?.includes(state.owner[step])));
+    options.append(select('Specialists', [['','Technical EM decides'], ...choices.map(s => [s.join(','),s.join(' + ')])], card.staffing?.join(',') || '', v => act('staff',v)));
+  }
+  if (c.marketing) options.append(select('Marketing', [['','Technical EM decides'],['include','Include Marketing'],['skip','Skip Marketing']],
+    card.marketingOverride || '', v => act('marketing',v)));
+  if (c.skill) options.append(select('Additional skill', [['','Automatic'], ...state.skills.map(s => [s.name,s.name])], card.skill || '', v => act('skill',v)));
+  if (options.childElementCount > 1) controls.append(options);
+  detail.append(controls);
+  if (c.task) taskAgents(card,act,controls,expanded);
   const history = el('div');
   detail.append(el('h3', 'Decisions & evidence'), history);
-  dialog.showModal();
+  showCard();
   api('history/' + id).then(events => {
     if (!history.isConnected) return;
     if (!events.length) history.append(el('p', 'No reports yet.', 'empty'));
     for (const event of events) {
       const item = el('details');
       item.open = !history.childElementCount || (!event.superseded &&
-        ((c.approval === 'Ready' && event.label === 'Specification') ||
+        ((c.approval === 'Architecture' && event.label === 'Specification') ||
          (c.approval === 'Done' && event.label === 'Delivery') || event.label === 'Launch'));
       item.append(el('summary', event.label + (event.superseded ? ' · superseded' : '')));
       if (event.agent) item.append(el('small', [event.agent,event.model].filter(Boolean).join(' / ')));
@@ -339,18 +510,32 @@ function inspect(id, session = active) {
       }
       history.append(item);
     }
-    if (['Ready','Done'].includes(c.approval)) actions.prepend(button(gate[c.approval], () => {
-      if (confirm(`Reviewed the evidence for #${id}? ${gate[c.approval]}?`)) act('approve',c.approval);
+    if (['Architecture','Done'].includes(c.approval)) actions.prepend(button(gate[c.approval], () => {
+      const action = c.approval === 'Architecture' ? 'Approve the plan and start Architecture now? The team runs until a decision or blocker.' : 'Accept delivery?';
+      if (confirm(`Reviewed the evidence for #${id}? ${action}`)) act('approve',c.approval);
     }, 'primary'));
   }).catch(warn);
 }
 function tile(card) {
-  const c = card.controls;
   const node = button('', () => inspect(card.id,card.session), 'tile');
-  node.append(el('small', `#${card.id}  /  ${card.priority} · ${shortId(card.sessionId)}${card.session.offline ? ' · Offline' : ''}`), el('p',card.request),
-    el('span', gate[c.approval] || (card.problem ? 'Blocked · ' : card.pending ? 'Running · ' : '') + card.stage, c.approval || card.problem ? 'warning' : 'stage'));
-  if (card.pending || card.createdIn) node.append(locationRow(card.pending ? 'Started' : '',card.pending ? card.startedIn : card.createdIn));
-  if (c.step) node.append(el('span', 'Next · ' + (state.team[state.owner[c.step]]?.title || c.step)));
+  node.id = `card-${card.session.data.sessionId}-${card.id}`;
+  node.setAttribute('aria-haspopup','dialog');
+  const meta = el('span',null,'tile-meta');
+  const priority = card.priority === 'Normal' ? '' : ` · ${card.priority} priority`;
+  const decision = gate[card.controls.approval];
+  const stage = stageLabel(card);
+  const status = card.session.offline ? `Offline · ${stage}` :
+    decision || (card.problem ? 'Blocked · ' : card.pending ? 'Running · ' : '') + stage;
+  const tone = card.session.offline || card.problem || decision ? 'attention' :
+    card.pending || card.workerStatus === 'running' || card.stage === 'Done' || card.stage === 'Adopted' ? 'progress' : '';
+  meta.append(el('small',`#${card.id}${priority}`),el('b',status,tone));
+  node.append(el('span',card.request,'tile-title'),meta);
+  if (sessions.length > 1) {
+    const place = (card.pending && card.startedIn) || card.createdIn;
+    const source = el('small',shortId(card.sessionId),'tile-source');
+    if (place) source.prepend(el('span',locationText(place)));
+    node.append(source);
+  }
   return node;
 }
 function render() {
@@ -394,7 +579,7 @@ function render() {
     const flow = el('section',null,'flow');
     flow.append(el('h3','Delivery workflow'));
     const steps = el('div');
-    for (const phase of ['EM intake','Product','Marketing','Your approval','EM architecture','Specialists','Review','Security','QA','Product','Launch kit','Your acceptance']) {
+    for (const phase of ['EM selects team','Product','Positioning if needed','Your approval','EM architecture','Specialists','Review','Security','QA','Product','Launch kit if needed','Your acceptance']) {
       if (steps.childElementCount) steps.append(' → ');
       steps.append(el(phase.startsWith('Your') ? 'b' : 'span',phase));
     }
@@ -454,13 +639,33 @@ async function sync() {
       const previous = session.data;
       const update = await api('state?since=' + (previous?.revision ?? ''), undefined, session);
       if (stamp !== generation || !sessions.includes(session)) return;
-      const changed = update.cards || session.offline || (session === active && page === 'Agents' &&
-        JSON.stringify(previous.agents) !== JSON.stringify(update.agents));
+      const offline = session.offline;
       const moved = update.current?.directory !== previous?.current.directory || update.current?.branch !== previous?.current.branch;
-      updateSession(session,update);
+      const changed = updateSession(session,update) || update.cards || offline || (session === active && page === 'Agents' &&
+        JSON.stringify(previous.agents) !== JSON.stringify(update.agents));
       if (changed) render();
       else if (moved) showWorkspace();
-      if (changed && session === active && selected && dialog.open) inspect(selected);
+      if (changed && session === active && selected && dialog.open) {
+        const before = previous?.cards.find(card => card.id === selected);
+        const after = state.cards.find(card => card.id === selected);
+        if (!offline && before?.revision !== undefined && before.revision === after?.revision &&
+            previous.modelRevision === state.modelRevision) return;
+        const draft = $('.card-controls:disabled') && $('.task-agents');
+        if (draft) {
+          if (!draft.disabled) {
+            const editing = draft.contains(document.activeElement);
+            draft.disabled = true;
+            draft.parentElement.open = true;
+            const feedback = draft.querySelector('[role=status]');
+            feedback.className = 'warning';
+            feedback.textContent = 'Board changed. Reload to review the latest settings before editing.';
+            const reload = button('Discard edits and reload', () => inspect(selected));
+            reload.setAttribute('aria-describedby',feedback.id);
+            draft.after(reload);
+            if (editing) reload.focus();
+          }
+        } else inspect(selected);
+      }
     } catch (error) {
       if (stamp !== generation || !sessions.includes(session)) return;
       if (session.data && !session.offline) {
@@ -475,6 +680,12 @@ async function sync() {
 }
 $('#sessions').onclick = () => state && sessionList();
 $('#close').onclick = () => dialog.close();
+dialog.onclose = () => {
+  // Saving or syncing replaces the tile that originally opened the dialog.
+  if (!dialog.open && selected && (dialog.contains(document.activeElement) || document.activeElement === document.body)) {
+    (document.getElementById(`card-${state.sessionId}-${selected}`) ?? $('#create')).focus();
+  }
+};
 $('#create').onclick = () => state && compose('new','What should we build?');
 sync();
 setInterval(sync, 1800);

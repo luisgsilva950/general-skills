@@ -1,6 +1,7 @@
 ---
 name: factory-reviewer
 description: Independently review the actual Factory candidate and affected callers for defects.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none
