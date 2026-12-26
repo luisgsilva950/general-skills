@@ -73,6 +73,46 @@ function select(label, options, current, change) {
   field.append(menu);
   return field;
 }
+function chooseModel(role) {
+  selected = undefined;
+  const revision = state.revision;
+  const title = state.team[role].title;
+  const current = state.selectedModels[role] || '';
+  const form = el('form', null, 'model-picker');
+  const options = el('fieldset');
+  options.append(el('legend', 'Model for the next assignment'));
+  const save = el('button', 'Save model', 'primary');
+  save.disabled = true;
+  for (const value of ['', ...state.models]) {
+    const label = el('label');
+    const radio = el('input');
+    radio.type = 'radio';
+    radio.name = 'model';
+    radio.value = value;
+    radio.checked = value === current;
+    radio.onchange = () => { save.disabled = value === current; };
+    label.append(radio, el('span', value || 'OMP routing'));
+    options.append(label);
+  }
+  form.append(el('h2', title), options, save);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const value = new FormData(form).get('model');
+    if (value === null || sending) return;
+    save.disabled = true;
+    if (await send('model', value, undefined, role, revision)) {
+      if (form.isConnected) {
+        dialog.close();
+        document.getElementById(`model-${role}`)?.focus({preventScroll:true});
+      }
+    } else save.disabled = false;
+  };
+  detail.replaceChildren(form);
+  dialog.showModal();
+  const active = options.querySelector(':checked') || options.querySelector('input');
+  active.focus({preventScroll:true});
+  active.scrollIntoView({block:'nearest'});
+}
 async function api(path, command) {
   const response = await fetch('/api/' + path, {
     method: command ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -99,6 +139,7 @@ async function send(action, value = '', id, role, revision = state.revision) {
     }
     render();
     if (id) inspect(id);
+    return true;
   } catch (error) { warn(error); }
   finally { sending = false; }
 }
@@ -214,13 +255,32 @@ function render() {
     flow.append(steps);
     content.append(flow);
   } else if (page === 'Team') {
-    const grid = el('div',null,'team');
-    for (const [role,member] of Object.entries(state.team)) {
-      const box = el('article',null,'box');
-      box.append(el('small', member.skill),el('h2',member.title),el('p',member.duty),select('Model', [['','OMP routing'],...state.models.map(m => [m,m])],state.selectedModels[role] || '',v => send('model',v,undefined,role)));
-      grid.append(box);
+    const groups = [
+      ['Planning', ['manager','product','lead']],
+      ['Implementation', ['frontend','backend','devops']],
+      ['Verification', ['reviewer','security','qa']],
+    ];
+    for (const [title,roles] of groups) {
+      const group = el('section',null,'roster');
+      group.append(el('h2',title));
+      const rows = el('div');
+      for (const role of roles) {
+        const member = state.team[role];
+        const row = el('article');
+        const identity = el('div');
+        identity.append(el('h3',member.title),el('small',member.skill));
+        const current = state.selectedModels[role];
+        const picker = button('', () => chooseModel(role), 'model-button');
+        picker.id = `model-${role}`;
+        picker.setAttribute('aria-label', `${member.title} model: ${current || 'OMP routing'}`);
+        picker.setAttribute('aria-haspopup', 'dialog');
+        picker.append(el('span', current || 'OMP routing', current ? 'override' : ''),icon('M6 9l6 6 6-6'));
+        row.append(identity,el('p',member.duty),picker);
+        rows.append(row);
+      }
+      group.append(rows);
+      content.append(group);
     }
-    content.append(grid);
   } else if (page === 'Agents' || page === 'Skills') {
     const list = el('div',null,'list');
     for (const entry of page === 'Agents' ? state.agents : state.skills) {
