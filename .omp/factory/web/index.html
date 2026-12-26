@@ -1,5 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OMP Factory</title><link rel="stylesheet" href="/factory.css"><link rel="icon" href="data:,"><script defer src="/factory.js"></script></head>
-<body><header><strong><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#b9fa93"/><path d="M5 21V11l6 4V9l6 4V6h5v15z" fill="#163932"/></svg>Factory</strong><span id="project"></span><nav></nav><small id="connection" role="status">Connecting</small></header>
-<main><section class="heading"><div><small>OMP / WORKSPACE</small><h1>Delivery board</h1></div><button id="create" class="primary">＋ New task</button></section><div id="notice" role="alert"></div><section id="content"></section></main>
-<dialog><button id="close" aria-label="Close">×</button><div id="detail"></div></dialog></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>omp factory</title>
+  <link rel="stylesheet" href="/factory.css">
+  <link rel="icon" href="data:,">
+  <script defer src="/factory.js"></script>
+</head>
+<body>
+  <header>
+    <strong><span class="mark" aria-hidden="true">π</span> omp <span>/</span> factory</strong>
+    <span id="project"></span>
+    <small id="connection" role="status">Connecting</small>
+    <button id="theme" title="Theme: system" aria-label="Theme: system"></button>
+  </header>
+  <aside>
+    <nav aria-label="Factory"></nav>
+    <footer><kbd>1</kbd> – <kbd>6</kbd> Navigate<br><kbd>N</kbd> New task</footer>
+  </aside>
+  <main>
+    <section class="heading"><div><h1>Delivery board</h1><p id="subtitle"></p></div><button id="create" class="primary">＋ New task</button></section>
+    <div id="notice" role="alert"></div>
+    <section id="content"></section>
+  </main>
+  <dialog aria-label="Factory task"><button id="close" aria-label="Close">×</button><div id="detail"></div></dialog>
+</body>
+</html>

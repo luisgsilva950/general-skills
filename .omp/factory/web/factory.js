@@ -5,6 +5,54 @@ if (key) sessionStorage.setItem('factory', key);
 history.replaceState(null, '', '/');
 let state, page = 'Board', sending = false, selected, generation = 0;
 const pages = ['Board', 'Approvals', 'Team', 'Agents', 'Learning', 'Skills'];
+const subtitles = [
+  'Track work from intake to acceptance in this session.',
+  'Review the evidence before approving or requesting changes.',
+  'Choose the model for each role’s next assignment.',
+  'Main and the workers in this session.',
+  'Lessons, proposed improvements and adopted changes.',
+  'Skills available in this OMP session.',
+];
+const paths = [
+  'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12l3 3 5-6',
+  'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2 M18 4q6 3 0 7',
+  'M2 12h5l3-9 4 18 3-9h5',
+  'M12 5Q6 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15',
+  'M14 7l4-4a6 6 0 0 0-8 7l-7 7a3 3 0 0 0 4 4l7-7a6 6 0 0 0 7-8l-4 4z',
+];
+function icon(path) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg'), line = document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  line.setAttribute('d',path);
+  svg.append(line);
+  return svg;
+}
+const themes = {
+  system:'M2 4h20v14H2z M12 18v3 M8 21h8',
+  light:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+  dark:'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z',
+};
+function theme(mode) {
+  document.documentElement.dataset.theme = mode;
+  const toggle = $('#theme');
+  toggle.replaceChildren(icon(themes[mode]));
+  toggle.title = `Theme: ${mode}`;
+  toggle.setAttribute('aria-label', toggle.title);
+  toggle.onclick = () => {
+    const next = {system:'light',light:'dark',dark:'system'}[mode];
+    localStorage.setItem('theme',next);
+    theme(next);
+  };
+}
+theme(localStorage.getItem('theme') || 'system');
+document.addEventListener('keydown', event => {
+  if (dialog.open || event.metaKey || event.ctrlKey || event.altKey || !state) return;
+  if (event.key.toLowerCase() === 'n') $('#create').click();
+  if (/^[1-6]$/.test(event.key)) $('nav').children[Number(event.key)-1].click();
+});
 const gate = {Ready:'Approve specification', Done:'Accept delivery', Applying:'Approve skill change', Adopted:'Accept learning'};
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -123,29 +171,48 @@ function render() {
   const approvals = state.cards.filter(c => c.controls.approval);
   $('#project').textContent = state.project;
   $('h1').textContent = page === 'Board' ? 'Delivery board' : page;
-  $('nav').replaceChildren(...pages.map(name => {
-    const tab = button(name === 'Approvals' ? `${name} (${approvals.length})` : name, () => { page = name; render(); $('nav').children[pages.indexOf(name)].focus(); });
+  $('#subtitle').textContent = subtitles[pages.indexOf(page)];
+  $('nav').replaceChildren(...pages.map((name,index) => {
+    const tab = button(name, () => { page = name; render(); $('nav').children[index].focus(); });
+    tab.prepend(icon(paths[index]));
+    if (name === 'Approvals') tab.append(el('span',approvals.length,approvals.length ? 'badge pending' : 'badge'));
     if (name === page) tab.setAttribute('aria-current','page');
     return tab;
   }));
   content.replaceChildren();
   if (page === 'Board') {
-    if (approvals.length) content.append(button(`Your approval needed · ${approvals.length}   →`, () => { page = 'Approvals'; render(); }, 'warning flow'));
-    const flow = el('div', null, 'flow');
-    for (const phase of ['Manager','Product','Your approval','Tech Lead','Specialists','Review','Security','QA','Product','Your acceptance']) {
-      if (flow.childElementCount) flow.append(' → ');
-      flow.append(el(phase.startsWith('Your') ? 'b' : 'span', phase));
+    const tasks = state.cards.filter(c => c.controls.task);
+    const metrics = el('section',null,'metrics');
+    for (const [label,value,hint,target] of [
+      ['Open tasks',tasks.filter(c => c.stage !== 'Done').length,`${tasks.filter(c => c.pending).length} running`],
+      ['Approvals',approvals.length,approvals.length ? 'Waiting for you →' : 'None pending','Approvals'],
+      ['Team roles',Object.keys(state.team).length,`${Object.values(state.selectedModels).filter(Boolean).length} model overrides`,'Team'],
+      ['Completed',tasks.filter(c => c.stage === 'Done').length,'Accepted deliveries'],
+    ]) {
+      const metric = target ? button('',() => $('nav').children[pages.indexOf(target)].click()) : el('div');
+      metric.append(el('span',label),el('b',value),el('small',hint));
+      if (target === 'Approvals' && value) metric.className = 'pending';
+      metrics.append(metric);
     }
     const grid = el('div', null, 'board');
-    content.append(flow, grid);
+    content.append(metrics, grid);
     state.columns.forEach((name,index) => {
-      const cards = state.cards.filter(c => c.controls.task && c.column === index).sort((a,b) => state.priorities.indexOf(a.priority) - state.priorities.indexOf(b.priority));
+      const cards = tasks.filter(c => c.column === index).sort((a,b) => state.priorities.indexOf(a.priority) - state.priorities.indexOf(b.priority));
       const lane = el('section',null,'lane'), heading = el('div',null,'row');
       heading.append(el('h3',name),el('small',cards.length));
       lane.append(heading, ...cards.map(tile));
       if (!cards.length) lane.append(index ? el('p',['','No builds in progress','No checks pending','No accepted deliveries'][index],'empty') : button('＋ Add a request', () => $('#create').click(), 'tile'));
       grid.append(lane);
     });
+    const flow = el('section',null,'flow');
+    flow.append(el('h3','Delivery workflow'));
+    const steps = el('div');
+    for (const phase of ['Manager','Product','Your approval','Tech Lead','Specialists','Review','Security','QA','Product','Your acceptance']) {
+      if (steps.childElementCount) steps.append(' → ');
+      steps.append(el(phase.startsWith('Your') ? 'b' : 'span',phase));
+    }
+    flow.append(steps);
+    content.append(flow);
   } else if (page === 'Team') {
     const grid = el('div',null,'team');
     for (const [role,member] of Object.entries(state.team)) {
