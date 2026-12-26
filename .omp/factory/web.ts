@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { workspace } from "./workspace";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { roster } from "./agents";
 import { column, columns, controls, priorities, reportText, staffingChoices, type Board } from "./board";
@@ -18,18 +18,21 @@ export function availableModels(ctx: ExtensionContext) {
 }
 
 // The browser receives board data, not the session transcript, working tree or agent prompts.
-export function snapshot(pi: ExtensionAPI, ctx: ExtensionContext, board: Board, since: string | null) {
+export async function snapshot(pi: ExtensionAPI, ctx: ExtensionContext, board: Board, since: string | null) {
+  const current = await workspace(ctx.cwd);
   const live = {
+    current,
     revision: board.revision, busy: !ctx.isIdle() || ctx.hasPendingMessages(),
     agents: roster(pi, ctx).map(({ id, status, model, started, progress }) => ({ id, status, model, started, progress })),
   };
   if (since === String(board.revision)) return live;
   return {
-    ...live, project: basename(ctx.cwd), team, owner, priorities, columns, staffingChoices,
+    ...live, team, owner, priorities, columns, staffingChoices,
     models: availableModels(ctx), selectedModels: board.models,
     skills: ctx.skills.map(({ name, description }) => ({ name, description })),
     cards: [...board.cards.values()].map(card => ({
       id: card.id, request: card.request, stage: card.stage, priority: card.priority, column: column(card),
+      createdIn: card.createdIn, startedIn: card.startedIn,
       skill: card.skill, source: card.source, staffing: card.staffing, plan: card.plan, pending: !!card.pending,
       problem: card.problem, feedback: card.feedback, controls: controls(card),
     })),
@@ -85,7 +88,7 @@ export function serveDashboard(dashboard: Dashboard) {
       }
       if (request.headers.get("Authorization") !== `Bearer ${key}`) return error(401, "Open /factory-web in OMP.");
       if (request.method === "GET" && url.pathname === "/api/state") {
-        return Response.json(dashboard.state(url.searchParams.get("since")), { headers });
+        return Response.json(await dashboard.state(url.searchParams.get("since")), { headers });
       }
       const match = /^\/api\/history\/(\d+)$/.exec(url.pathname);
       if (request.method === "GET" && match) {
@@ -100,7 +103,7 @@ export function serveDashboard(dashboard: Dashboard) {
           (body.role !== undefined && typeof body.role !== "string")) return error(400, "Invalid Factory action.");
       try {
         await dashboard.apply({ action: body.action, value: body.value ?? "", revision: body.revision, id: body.id, role: body.role });
-        return Response.json(dashboard.state(null), { headers });
+        return Response.json(await dashboard.state(null), { headers });
       } catch (cause) {
         return error(409, cause instanceof Error ? cause.message : "Action not completed. Check OMP.");
       }

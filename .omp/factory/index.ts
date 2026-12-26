@@ -2,6 +2,7 @@ import { realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { message, stop } from "./agents";
+import { locationLabel, workspace } from "./workspace";
 import {
   approvalTarget, clean, controls, decision, dispatch, entryType, interrupted, modelEntryType, nextStep, priorities, staffingChoices,
   record, restore, revise, settle, type Board, type Card, type Run, type Step,
@@ -57,7 +58,12 @@ export default function factory(pi: ExtensionAPI) {
     record(view, card);
   }
 
-  function start(ctx: ExtensionContext, view: Board, candidate: Card, step: Step, corrections?: number) {
+  async function start(ctx: ExtensionContext, view: Board, candidate: Card, step: Step, corrections?: number) {
+    const previous = view.cards.get(candidate.id);
+    const startedIn = await workspace(ctx.cwd);
+    if (view !== board || previous !== view.cards.get(candidate.id) || startedIn.directory !== ctx.cwd) {
+      throw new Error("The card or workspace changed. Reopen the task.");
+    }
     if (running || !ctx.isIdle() || ctx.hasPendingMessages()) throw new Error("Main is busy. Wait for it to finish.");
     if (!ctx.model) throw new Error("Select a model with /model before running work.");
     const modes = ctx.sessionModes?.getState();
@@ -72,6 +78,7 @@ export default function factory(pi: ExtensionAPI) {
       if (model && !models(ctx).includes(model)) throw new Error(`${model} unavailable. Choose another model in Team.`);
       run.job.model = model;
     }
+    run.card.startedIn = startedIn;
     save(view, run.card);
     const active = running = { ...run, corrections };
     // Keep the board interactive while OMP owns execution, approvals and cancellation.
@@ -106,10 +113,10 @@ export default function factory(pi: ExtensionAPI) {
     if (corrections !== undefined && step && !card.problem && (!rework || corrections > 0)) {
       // Leave the agent_end callback before starting a fresh Main turn. A user
       // message, card edit or branch switch in between cancels the continuation.
-      ctx.setTimeout(() => {
+      ctx.setTimeout(async () => {
         if (board !== view || view.cards.get(card.id) !== card || running) return;
         try {
-          start(ctx, view, card, step, rework ? corrections - 1 : corrections);
+          await start(ctx, view, card, step, rework ? corrections - 1 : corrections);
         } catch (error) {
           ctx.ui.notify(error instanceof Error ? clean(error.message) : "Team paused. Reopen /factory.", "warning");
         }
@@ -165,11 +172,12 @@ export default function factory(pi: ExtensionAPI) {
               continue;
             }
             const title = learning ? "What happened and what should improve?" : issue ? `Scope for issue #${issue.number} · in your words` : "New task · describe the desired outcome";
-            const request = clean(await ui.input(title) ?? "");
+            const createdIn = await workspace(ctx.cwd);
+            const request = clean(await ui.input(`${title} · ${clean(locationLabel(createdIn))}`) ?? "");
             if (!request) continue;
             const id = view.cards.size + 1;
             save(view, {
-              id, request, priority: "Normal", issue: issue?.url, skill: row?.skill?.name,
+              id, request, createdIn, priority: "Normal", issue: issue?.url, skill: row?.skill?.name,
               source: key === "l" ? card?.id : undefined, stage: learning ? "Idea" : "Backlog", reports: {},
             });
             nav.tab = learning ? "Learning" : "Tasks";
@@ -238,7 +246,7 @@ export default function factory(pi: ExtensionAPI) {
                 candidate = { ...card, target };
               }
               if (panel !== token) return;
-              start(ctx, view, candidate, step, key === "g" ? 1 : undefined);
+              await start(ctx, view, candidate, step, key === "g" ? 1 : undefined);
             }
           }
         } catch (error) {
@@ -265,7 +273,9 @@ export default function factory(pi: ExtensionAPI) {
       view.revision++;
     } else if (cmd.action === "new" || cmd.action === "learn") {
       if (!value || (cmd.action === "learn" && (!card || !controls(card).task))) throw new Error("Enter the requested outcome.");
-      save(view, { id: view.cards.size + 1, stage: cmd.action === "new" ? "Backlog" : "Idea",
+      const createdIn = await workspace(ctx.cwd);
+      if (cmd.revision !== view.revision || panel) throw new Error("Board changed. Reopen the form.");
+      save(view, { id: view.cards.size + 1, createdIn, stage: cmd.action === "new" ? "Backlog" : "Idea",
         source: cmd.action === "learn" ? card?.id : undefined, request: value, priority: "Normal", reports: {} });
     } else {
       if (!card) throw new Error("Unknown card.");
@@ -277,7 +287,7 @@ export default function factory(pi: ExtensionAPI) {
         approvalTarget(card, id => ctx.sessionManager.getEntry(id));
         save(view, { ...card, stage: value });
       } else if ((cmd.action === "run" || cmd.action === "step") && allowed.step && allowed.step !== "Applying") {
-        start(ctx, view, card, allowed.step, cmd.action === "run" ? 1 : undefined);
+        await start(ctx, view, card, allowed.step, cmd.action === "run" ? 1 : undefined);
       } else if (cmd.action === "revise" && allowed.revise && value) save(view, revise(card, value));
       else if (cmd.action === "priority" && allowed.priority && priorities.some(p => p === value)) {
         save(view, { ...card, priority: value as Card["priority"] });

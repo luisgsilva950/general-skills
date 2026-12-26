@@ -17,6 +17,8 @@ Rerunning skips identical files. A conflicting file stops preflight before copyi
 
 ## Operate the Factory
 
+Check the project and Git branch before creating or running work. The dashboard shows the current checkout, the card's creation context and where its latest step started. Changing branches does not move or isolate work: subsequent steps use the current checkout. A warning in the card flags differences; older cards without recorded context show “Not recorded”. A detached HEAD shows a short commit ID.
+
 - `/factory` or Ctrl+Alt+F opens the terminal. Click tabs, cards and bracketed actions, or use 1–7, arrows, Enter and Esc. **Team** shows responsibilities; C selects an available model for future assignments on this session branch. **Agents** shows actual workers. M sends guidance, X stops work after confirmation. Alt+A opens OMP's Agent Hub.
 - `/factory-web` opens the same board in the default browser. `/factory-web --no-open` displays a private local link instead. Never share it. The local server binds to loopback on a free port. Close the terminal panel before submitting browser actions. `/factory-web stop` disconnects the dashboard without cancelling work. Session changes and shutdown also disconnect it.
 - Create a request with **New task** (N), or use I in the terminal to pick an open GitHub issue with authenticated `gh`. Set priority, attach an optional skill, or use **Staff** (W) to choose specialists. Otherwise the Tech Lead chooses.

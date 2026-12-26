@@ -143,6 +143,44 @@ async function send(action, value = '', id, role, revision = state.revision) {
   } catch (error) { warn(error); }
   finally { sending = false; }
 }
+function locationText(place) {
+  return place ? `${place.project} · ${place.branch}` : 'Not recorded';
+}
+function locationRow(label, place) {
+  const row = el('div',null,'location');
+  row.append(icon('M6 8v8 M6 16Q6 11 17 11V8 M9 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M20 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M9 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0'));
+  if (label) row.append(el('small',label));
+  row.append(el('span',locationText(place)));
+  if (place) row.title = place.directory;
+  return row;
+}
+function showWorkspace() {
+  const current = state.current;
+  $('#project').replaceChildren(locationRow('',current));
+  const active = state.cards.find(c => c.pending);
+  const running = $('#running');
+  running.replaceChildren();
+  if (active) {
+    running.append(button(`Running #${active.id} · ${active.stage} →`, () => inspect(active.id)), locationRow('Started in',active.startedIn));
+  }
+  const info = $('#workspace');
+  if (!info) return;
+  const card = state.cards.find(c => c.id === selected);
+  info.replaceChildren(locationRow('Current',current),el('small',current.directory));
+  if (!card) return;
+  info.append(locationRow('Created in',card.createdIn));
+  if (card.startedIn) info.append(locationRow(card.pending ? 'Started in' : 'Last run',card.startedIn));
+  const differs = p => p && (p.directory !== current.directory || p.branch !== current.branch);
+  if (differs(card.createdIn) || differs(card.startedIn)) {
+    info.append(el('p','Workspace changed. New steps use the current checkout. Factory does not switch branches.', 'warning'));
+  }
+}
+function workspaceInfo() {
+  const info = el('section');
+  info.id = 'workspace';
+  detail.append(info);
+  showWorkspace();
+}
 function compose(action, title, id) {
   selected = undefined;
   const revision = state.revision;
@@ -152,7 +190,9 @@ function compose(action, title, id) {
   label.append(input);
   form.append(label, el('button', action === 'new' ? 'Create task' : 'Save feedback', 'primary'));
   form.onsubmit = e => { e.preventDefault(); send(action, input.value, id, undefined, revision); };
-  detail.replaceChildren(form);
+  detail.replaceChildren();
+  workspaceInfo();
+  detail.append(form);
   dialog.showModal();
   input.focus();
 }
@@ -164,6 +204,7 @@ function inspect(id) {
   const act = (name, value) => send(name, value, id, undefined, revision);
   const actions = el('div', null, 'actions');
   detail.replaceChildren(el('small', `#${id} / ${card.stage}`), el('h2', card.request));
+  workspaceInfo();
   if (card.problem) detail.append(el('p', card.problem, 'warning'));
   if (card.plan) detail.append(el('p', 'Implementation: ' + card.plan.join(' → ')));
   if (c.approval) detail.append(el('p', 'Your decision · ' + gate[c.approval], 'warning'));
@@ -205,12 +246,13 @@ function tile(card) {
   const node = button('', () => inspect(card.id), 'tile');
   node.append(el('small', `#${card.id}  /  ${card.priority}`), el('p',card.request),
     el('span', gate[c.approval] || (card.problem ? 'Blocked · ' : card.pending ? 'Running · ' : '') + card.stage, c.approval || card.problem ? 'warning' : 'stage'));
+  if (card.pending || card.createdIn) node.append(locationRow(card.pending ? 'Started' : '',card.pending ? card.startedIn : card.createdIn));
   if (c.step) node.append(el('span', 'Next · ' + (state.team[state.owner[c.step]]?.title || c.step)));
   return node;
 }
 function render() {
   const approvals = state.cards.filter(c => c.controls.approval);
-  $('#project').textContent = state.project;
+  showWorkspace();
   $('h1').textContent = page === 'Board' ? 'Delivery board' : page;
   $('#subtitle').textContent = subtitles[pages.indexOf(page)];
   $('nav').replaceChildren(...pages.map((name,index) => {
@@ -304,9 +346,16 @@ async function sync() {
     const update = await api('state?since=' + (state?.revision ?? ''));
     if (stamp !== generation) return;
     const changed = update.cards || (page === 'Agents' && JSON.stringify(state.agents) !== JSON.stringify(update.agents));
+    if (!update.current) {
+      $('#notice').textContent = 'Restart OMP and run /factory-web to load project and branch tracking.';
+      $('#connection').textContent = 'Restart required';
+      return;
+    }
+    const moved = update.current.directory !== state?.current.directory || update.current.branch !== state?.current.branch;
     state = {...state,...update};
     $('#connection').textContent = state.busy ? '● Working' : '● Connected';
     if (changed) render();
+    else if (moved) showWorkspace();
     if (update.cards && selected && dialog.open) inspect(selected);
   } catch (error) { $('#connection').textContent = 'Disconnected · reopen /factory-web'; }
 }

@@ -1,4 +1,5 @@
 import type { SessionEntry } from "@oh-my-pi/pi-coding-agent";
+import type { Workspace } from "./workspace";
 import {
   assignments, owner, roles, team, verification, workerResult,
   type Job, type Role, type Specialist, type TeamStep,
@@ -13,6 +14,8 @@ export type Step = TeamStep | "Proposal" | "Applying";
 type Stage = typeof lanes[number] | "Idea" | "Proposal" | "Applying" | "Adopted";
 export interface Card {
   id: number;
+  createdIn?: Workspace;
+  startedIn?: Workspace;
   request: string;
   priority: typeof priorities[number];
   stage: Stage;

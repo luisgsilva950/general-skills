@@ -3,6 +3,7 @@ import type { ExtensionAPI, ExtensionContext, ExtensionTheme, Skill } from "@oh-
 import { jsx, onCleanup, signal, type CanvasProps, type KeyEvent } from "@oh-my-pi/pi-tui";
 import { padTo, truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
 import { agentDetails, roster, type Agent } from "./agents";
+import { locationLabel } from "./workspace";
 import { clean, column, columns, controls, decision, inReview, lanes, nextStep, priorities, reportText, type Board, type Card } from "./board";
 import { owner, roles, team, workerResult, type Role, type TeamStep } from "./team";
 
@@ -74,6 +75,8 @@ function details(ctx: ExtensionContext, board: Board, row: Row): string {
   } else {
     const card = row.card!;
     sections.push(`#${card.id}  /  ${card.stage}  /  ${card.priority} priority`, card.request, card.issue, assignment(card),
+      card.createdIn && `Created in: ${card.createdIn.directory} · ${card.createdIn.branch}`,
+      card.startedIn && `${card.pending ? "Started" : "Last run"} in: ${card.startedIn.directory} · ${card.startedIn.branch}`,
       card.skill && `Skill: ${card.skill}`, card.source ? `Source: #${card.source}` : undefined,
       card.target && `Target: ${card.target}`, card.problem);
     if (lanes.some(s => s === card.stage)) {
@@ -258,6 +261,7 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
             approvals.map(c => `#${c.id} ${c.stage}`).join("   ")));
         }
         const live = tasks.find(card => card.pending) ?? ideas.find(card => card.pending);
+        if (live?.startedIn && !inspection) header.push(accent(`Running #${live.id} · ${live.stage} · ${clean(locationLabel(live.startedIn))}`));
         const grid = nav.tab === "Tasks" && tasks.length > 0 && w >= 88 && height >= 19;
         const body: string[] = [];
         let empty = "";
