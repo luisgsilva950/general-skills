@@ -1,0 +1,129 @@
+import { basename } from "node:path";
+import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { roster } from "./agents";
+import { column, columns, controls, priorities, reportText, staffingChoices, type Board } from "./board";
+import { owner, team, workerResult } from "./team";
+
+export interface Command {
+  action: string;
+  value: string;
+  revision: number;
+  id?: number;
+  role?: string;
+}
+
+export function availableModels(ctx: ExtensionContext) {
+  const available = ctx.models.list().map(model => `${model.provider}/${model.id}`);
+  return [...new Set(available)].sort();
+}
+
+// The browser receives board data, not the session transcript, working tree or agent prompts.
+export function snapshot(pi: ExtensionAPI, ctx: ExtensionContext, board: Board, since: string | null) {
+  const live = {
+    revision: board.revision, busy: !ctx.isIdle() || ctx.hasPendingMessages(),
+    agents: roster(pi, ctx).map(({ id, status, model, started, progress }) => ({ id, status, model, started, progress })),
+  };
+  if (since === String(board.revision)) return live;
+  return {
+    ...live, project: basename(ctx.cwd), team, owner, priorities, columns, staffingChoices,
+    models: availableModels(ctx), selectedModels: board.models,
+    skills: ctx.skills.map(({ name, description }) => ({ name, description })),
+    cards: [...board.cards.values()].map(card => ({
+      id: card.id, request: card.request, stage: card.stage, priority: card.priority, column: column(card),
+      skill: card.skill, source: card.source, staffing: card.staffing, plan: card.plan, pending: !!card.pending,
+      problem: card.problem, feedback: card.feedback, controls: controls(card),
+    })),
+  };
+}
+
+export function history(ctx: ExtensionContext, board: Board, id: number) {
+  const card = board.cards.get(id);
+  if (!card) return;
+  const current = new Set(Object.values(card.reports));
+  return board.history.get(id)?.map(item => {
+    const entry = item.report ? ctx.sessionManager.getEntry(item.report) : undefined;
+    const worker = workerResult(entry);
+    return {
+      label: item.label, role: item.role, agent: worker?.id, model: worker?.resolvedModel,
+      text: item.report ? reportText(entry) || "Report unavailable" : undefined,
+      superseded: item.report && !current.has(item.report) && card.rejection?.id !== item.report,
+    };
+  }).reverse();
+}
+
+interface Dashboard {
+  state(since: string | null): unknown;
+  history(id: number): unknown;
+  apply(command: Command): Promise<void>;
+}
+
+const headers = {
+  "Cache-Control": "no-store",
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+};
+
+export function serveDashboard(dashboard: Dashboard) {
+  const key = crypto.randomUUID();
+  let closed = false;
+  const server = Bun.serve({
+    hostname: "127.0.0.1", port: 0, development: false, maxRequestBodySize: 32_768,
+    async fetch(request, host) {
+      const url = new URL(request.url);
+      const origin = `http://127.0.0.1:${host.port}`;
+      const error = (status: number, message: string) => Response.json({ error: message }, { status, headers });
+      const source = request.headers.get("Origin");
+      if (closed || request.headers.get("Host") !== `127.0.0.1:${host.port}` || (source && source !== origin)) {
+        return error(403, "Not a local Factory request.");
+      }
+      if (request.method === "GET") {
+        const asset = url.pathname === "/" ? "index.html" : url.pathname === "/factory.js" ? "factory.js" :
+          url.pathname === "/factory.css" ? "factory.css" : undefined;
+        if (asset) return new Response(Bun.file(new URL(`./web/${asset}`, import.meta.url)), { headers });
+      }
+      if (request.headers.get("Authorization") !== `Bearer ${key}`) return error(401, "Open /factory-web in OMP.");
+      if (request.method === "GET" && url.pathname === "/api/state") {
+        return Response.json(dashboard.state(url.searchParams.get("since")), { headers });
+      }
+      const match = /^\/api\/history\/(\d+)$/.exec(url.pathname);
+      if (request.method === "GET" && match) {
+        const entries = dashboard.history(Number(match[1]));
+        return entries ? Response.json(entries, { headers }) : error(404, "Unknown card.");
+      }
+      if (request.method !== "POST" || url.pathname !== "/api/action") return error(404, "Unknown endpoint.");
+      if (source !== origin || request.headers.get("Content-Type") !== "application/json") return error(403, "Invalid submission.");
+      const body = await request.json().catch(() => null);
+      if (closed || !body || typeof body.action !== "string" || !Number.isSafeInteger(body.revision) ||
+          (body.value !== undefined && typeof body.value !== "string") || (body.id !== undefined && !Number.isSafeInteger(body.id)) ||
+          (body.role !== undefined && typeof body.role !== "string")) return error(400, "Invalid Factory action.");
+      try {
+        await dashboard.apply({ action: body.action, value: body.value ?? "", revision: body.revision, id: body.id, role: body.role });
+        return Response.json(dashboard.state(null), { headers });
+      } catch (cause) {
+        return error(409, cause instanceof Error ? cause.message : "Action not completed. Check OMP.");
+      }
+    },
+    error: () => new Response("Dashboard unavailable.", { status: 500, headers }),
+  });
+  server.unref();
+  // The fragment never reaches HTTP access logs. The client removes it on load.
+  return {
+    url: `http://127.0.0.1:${server.port}/#${key}`,
+    stop() {
+      closed = true;
+      void server.stop(true);
+    },
+  };
+}
+
+export async function openDashboard(pi: ExtensionAPI, ctx: ExtensionContext, url: string, manual: boolean) {
+  if (!manual) {
+    const [program, ...args] = process.platform === "darwin" ? ["open", url] :
+      process.platform === "win32" ? ["rundll32.exe", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
+    const result = await pi.exec(program, args, { timeout: 5000 }).catch(() => undefined);
+    if (result?.code === 0) return;
+  }
+  await ctx.ui.select("Private local link · copy into your browser, then press Esc. Do not share.", [url]);
+}

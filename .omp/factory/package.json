@@ -1,0 +1,9 @@
+{
+  "name": "omp-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A supervised delivery board for the current Oh My Pi session.",
+  "omp": { "extensions": ["./index.ts"] },
+  "scripts": { "test": "bun test" }
+}
