@@ -59,7 +59,7 @@ function kanban(rows: Row[], selected: Row, width: number, height: number, theme
   }
   const card = selected.card!;
   grid.push(theme.fg("muted", "─".repeat(width)), theme.style("accent strong", `#${card.id}  ${assignment(card)}`) +
-    `    /    ${card.plan?.join(" → ") ?? card.staffing?.join(" + ") ?? "Tech Lead selects specialists"}`,
+    `    /    ${card.plan?.join(" → ") ?? card.staffing?.join(" + ") ?? "Technical EM selects specialists"}`,
     card.problem ? theme.fg("warning", card.problem) : card.request.replaceAll("\n", " "));
   return grid;
 }
@@ -71,7 +71,8 @@ function details(ctx: ExtensionContext, board: Board, row: Row): string {
   if (row.role) {
     const role = team[row.role];
     sections.push(`${role.title}  /  factory-${row.role}`, role.duty,
-      `Model: ${board.models[row.role] ?? "OMP routing"}\nSkill: ${role.skill}`, "DECISIONS & HANDOFFS");
+      `Model: ${board.models[row.role] ?? "OMP routing"}\n${role.skill ? `Skill: ${role.skill}` : "Built-in role instructions"}`,
+      row.role === "manager" ? `Architecture: ${team.manager.architectureSkill}` : undefined, "DECISIONS & HANDOFFS");
   } else {
     const card = row.card!;
     sections.push(`#${card.id}  /  ${card.stage}  /  ${card.priority} priority`, card.request, card.issue, assignment(card),
@@ -80,7 +81,7 @@ function details(ctx: ExtensionContext, board: Board, row: Row): string {
       card.skill && `Skill: ${card.skill}`, card.source ? `Source: #${card.source}` : undefined,
       card.target && `Target: ${card.target}`, card.problem);
     if (lanes.some(s => s === card.stage)) {
-      sections.push(`Manager → Product → You → Tech Lead → ${(card.plan ?? card.staffing)?.join(" → ") ?? "Specialists"}\nReview → Security → QA → Product → You`);
+      sections.push(`EM intake → Product → Marketing → You → EM architecture → ${(card.plan ?? card.staffing)?.join(" → ") ?? "Specialists"}\nReview → Security → QA → Product → Launch kit → You`);
       for (const lesson of board.cards.values()) {
         if (lesson.source === card.id) sections.push(`Learning #${lesson.id} · ${lesson.stage}: ${lesson.request}`);
       }
@@ -267,11 +268,11 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
         let empty = "";
         if (nav.tab === "Team") {
           const current = live && owner[live.stage as TeamStep];
-          header.push(muted("  ROLE                    MODEL" + (w >= 84 ? "                         PRIMARY SKILL" : "")));
+          header.push(muted("  ROLE                            MODEL" + (w >= 84 ? "                         PRIMARY SKILL" : "")));
           rows = roles.map(role => {
             const member = team[role];
             const model = board.models[role] ?? "OMP routing";
-            const label = padTo(member.title, 24) + (w >= 84 ? padTo(truncate(model, 26), 30) + member.skill : model);
+            const label = padTo(member.title, 32) + (w >= 84 ? padTo(truncate(model, 26), 30) + (member.skill ?? "Role instructions") : model);
             return { id: `role:${role}`, role, label: role === current ? `#${live!.id} active · ${label}` : label };
           });
         } else if (nav.tab === "Overview" || nav.tab === "Agents") {
@@ -308,7 +309,7 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
           }
           if (nav.tab === "Tasks" && !grid && w >= 62 && height >= 14) {
             const active = lanes.filter(stage => tasks.some(c => c.stage === stage));
-            header.push(muted(active.map(stage => `${stage} ${tasks.filter(c => c.stage === stage).length}`).join("   /   ") || "Manager → Product → Tech Lead → Build → Review → Security → QA → Product"), "");
+            header.push(muted(active.map(stage => `${stage} ${tasks.filter(c => c.stage === stage).length}`).join("   /   ") || "EM → Product → Marketing → You → EM → Build → Review → Security → QA → Product → Launch kit → You"), "");
           }
           if (!grid) header.push(muted(compact ? "  ID    STAGE              REQUEST" : "  ID     PRIORITY   STAGE                  REQUEST"));
           choices.sort((a, b) => (nav.tab === "Reviews" ? Number(!!decision(b)) - Number(!!decision(a)) : 0) ||
@@ -368,10 +369,10 @@ export function openPanel(pi: ExtensionAPI, ctx: ExtensionContext, board: Board,
           if (overview) {
             const next = tasks.find(c => c.stage !== "Done" && !c.pending);
             body.push("", muted("DELIVERY TEAM  /  7 Team to configure models"),
-              "Manager → Product → You → Tech Lead → Specialists → Review → Security → QA → Product → You");
+              "EM → Product → Marketing → You → EM → Build → Review → Security → QA → Product → Launch kit → You");
             body.push(next ? `#${next.id}  ${assignment(next)} · ${line(next.request)}` : muted(`${tasks.filter(c => c.stage !== "Done").length} open tasks  /  ${ctx.skills.length} loaded skills`));
           } else if (preview && row.role) {
-            body.push(rule, accent(`factory-${row.role}  /  ${team[row.role].skill}`), team[row.role].duty);
+            body.push(rule, accent(`factory-${row.role}  /  ${team[row.role].skill ?? "Role instructions"}`), team[row.role].duty);
           } else if (preview && row.card) {
             body.push(rule, accent(assignment(row.card)), row.card.problem ? theme.fg("warning", row.card.problem) : line(row.card.request));
           }

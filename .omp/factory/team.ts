@@ -1,9 +1,9 @@
 import type { SessionEntry } from "@oh-my-pi/pi-coding-agent";
 
 export const team = {
-  manager: { title: "Engineering Manager", skill: "deliver-software-changes", duty: "Frame risks, dependencies and constraints for Product." },
+  manager: { title: "Technical Engineering Manager", skill: "deliver-software-changes", architectureSkill: "design-contracts-and-invariants", duty: "Frame risks for Product, design the approved change and assign work and corrections." },
   product: { title: "Product Manager", skill: "specify-software-changes", duty: "Specify scope and criteria, then assess the verified delivery." },
-  lead: { title: "Tech Lead", skill: "design-contracts-and-invariants", duty: "Decide architecture, assign work and route corrections." },
+  marketing: { title: "Marketing & Paid Acquisition", skill: null, duty: "Plan positioning and draft launch copy and paid experiments. No publishing or spend." },
   frontend: { title: "Frontend Developer", skill: "design-system-development", duty: "Implement and exercise the client and user interface." },
   backend: { title: "Backend Developer", skill: "write-simple-code", duty: "Implement and test application, service and data behavior." },
   devops: { title: "DevOps Engineer", skill: "deliver-software-changes", duty: "Validate local build, CI and operations changes. No deployment." },
@@ -14,7 +14,8 @@ export const team = {
 export type Role = keyof typeof team;
 export const roles = Object.keys(team) as Role[];
 export const owner = {
-  Intake: "manager", Specification: "product", Architecture: "lead",
+  Intake: "manager", Specification: "product", Architecture: "manager",
+  Positioning: "marketing", Launch: "marketing",
   Frontend: "frontend", Backend: "backend", DevOps: "devops",
   Review: "reviewer", Security: "security", Acceptance: "qa", Delivery: "product",
 } as const satisfies Record<string, Role>;

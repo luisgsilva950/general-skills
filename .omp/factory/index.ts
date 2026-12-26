@@ -1,10 +1,10 @@
 import { realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import { message, stop } from "./agents";
-import { locationLabel, workspace } from "./workspace";
+import { message, roster, stop } from "./agents";
+import { assertWorkspace, locationLabel, workspace } from "./workspace";
 import {
-  approvalTarget, clean, controls, decision, dispatch, entryType, interrupted, modelEntryType, nextStep, priorities, staffingChoices,
+  approvalTarget, clean, controls, decision, dispatch, entryType, interrupted, messageText, modelEntryType, nextStep, priorities, staffingChoices,
   record, restore, revise, settle, type Board, type Card, type Run, type Step,
 } from "./board";
 import { openPanel, type Navigation } from "./panel";
@@ -13,7 +13,7 @@ import { availableModels as models, history, openDashboard, serveDashboard, snap
 
 async function chooseStaff(ctx: ExtensionContext, card: Card) {
   const choices = staffingChoices;
-  const labels = ["Tech Lead decides", ...choices.map(choice => choice.join(" + "))];
+  const labels = ["Technical EM decides", ...choices.map(choice => choice.join(" + "))];
   const selected = await ctx.ui.select(`Implementation team for #${card.id}`, labels);
   if (!selected) return;
   const staffing = choices[labels.indexOf(selected) - 1];
@@ -64,6 +64,9 @@ export default function factory(pi: ExtensionAPI) {
     if (view !== board || previous !== view.cards.get(candidate.id) || startedIn.directory !== ctx.cwd) {
       throw new Error("The card or workspace changed. Reopen the task.");
     }
+    const sessionId = ctx.sessionManager.getSessionId();
+    if (candidate.sessionId && candidate.sessionId !== sessionId) throw new Error("Open the task in its original OMP session.");
+    assertWorkspace(candidate.createdIn ?? candidate.startedIn, startedIn);
     if (running || !ctx.isIdle() || ctx.hasPendingMessages()) throw new Error("Main is busy. Wait for it to finish.");
     if (!ctx.model) throw new Error("Select a model with /model before running work.");
     const modes = ctx.sessionModes?.getState();
@@ -78,6 +81,7 @@ export default function factory(pi: ExtensionAPI) {
       if (model && !models(ctx).includes(model)) throw new Error(`${model} unavailable. Choose another model in Team.`);
       run.job.model = model;
     }
+    run.card.sessionId = sessionId;
     run.card.startedIn = startedIn;
     save(view, run.card);
     const active = running = { ...run, corrections };
@@ -177,7 +181,7 @@ export default function factory(pi: ExtensionAPI) {
             if (!request) continue;
             const id = view.cards.size + 1;
             save(view, {
-              id, request, createdIn, priority: "Normal", issue: issue?.url, skill: row?.skill?.name,
+              id, request, createdIn, sessionId: ctx.sessionManager.getSessionId(), priority: "Normal", issue: issue?.url, skill: row?.skill?.name,
               source: key === "l" ? card?.id : undefined, stage: learning ? "Idea" : "Backlog", reports: {},
             });
             nav.tab = learning ? "Learning" : "Tasks";
@@ -261,7 +265,9 @@ export default function factory(pi: ExtensionAPI) {
   }
 
   async function submit(ctx: ExtensionContext, view: Board, cmd: Command) {
-    if (view !== board || cmd.revision !== view.revision || panel) throw new Error("Board changed or terminal panel open. Close it and refresh.");
+    const sessionId = ctx.sessionManager.getSessionId();
+    if (cmd.sessionId !== sessionId) throw new Error("Wrong OMP session. Reconnect this workspace.");
+    if (view !== board || cmd.revision !== view.revision || (panel && cmd.action !== "guide")) throw new Error("Board changed or terminal panel open. Close it and refresh.");
     const value = clean(cmd.value);
     const card = view.cards.get(cmd.id ?? 0);
     if (cmd.action === "model") {
@@ -275,12 +281,22 @@ export default function factory(pi: ExtensionAPI) {
       if (!value || (cmd.action === "learn" && (!card || !controls(card).task))) throw new Error("Enter the requested outcome.");
       const createdIn = await workspace(ctx.cwd);
       if (cmd.revision !== view.revision || panel) throw new Error("Board changed. Reopen the form.");
-      save(view, { id: view.cards.size + 1, createdIn, stage: cmd.action === "new" ? "Backlog" : "Idea",
+      if (cmd.directory !== createdIn.directory || cmd.branch !== createdIn.branch) throw new Error("Checkout changed. Review the current workspace.");
+      save(view, { id: view.cards.size + 1, sessionId, createdIn, stage: cmd.action === "new" ? "Backlog" : "Idea",
         source: cmd.action === "learn" ? card?.id : undefined, request: value, priority: "Normal", reports: {} });
     } else {
       if (!card) throw new Error("Unknown card.");
       const allowed = controls(card);
-      if (cmd.action === "stop" && running?.card === card) {
+      if (card.sessionId && card.sessionId !== sessionId) throw new Error("This card belongs to another session.");
+      if (cmd.action === "guide" && card.pending && running?.card === card && !running.stopped && value) {
+        const marker = card.pending;
+        const agents = roster(pi, ctx);
+        const worker = running.job ? agents.find(agent => agent.ref?.kind === "sub" && agent.status === "running" &&
+          agent.ref.session?.isStreaming && agent.ref.session.messages.some(m => m.role === "user" && messageText(m.content).includes(marker))) :
+          agents.find(agent => agent.id === ctx.agent.id);
+        if (!worker) throw new Error("Worker is not streaming yet or has finished. No guidance sent.");
+        await message(pi, ctx, worker, value, marker);
+      } else if (cmd.action === "stop" && running?.card === card) {
         running.stopped = true;
         ctx.abort();
       } else if (cmd.action === "approve" && value === allowed.approval && (value === "Ready" || value === "Done")) {

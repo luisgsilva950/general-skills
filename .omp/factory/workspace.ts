@@ -24,6 +24,12 @@ export async function workspace(directory: string): Promise<Workspace> {
   }
 }
 
+export function assertWorkspace(bound: Workspace | undefined, current: Workspace) {
+  if (bound && (bound.directory !== current.directory || bound.branch !== current.branch)) {
+    throw new Error(`Task belongs to ${bound.directory} · ${bound.branch}. Return to that checkout before continuing.`);
+  }
+}
+
 export function locationLabel(context: Workspace) {
   return `${context.project} · ${context.branch}`;
 }

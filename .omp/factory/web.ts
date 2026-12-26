@@ -5,6 +5,9 @@ import { column, columns, controls, priorities, reportText, staffingChoices, typ
 import { owner, team, workerResult } from "./team";
 
 export interface Command {
+  sessionId?: string;
+  directory?: string;
+  branch?: string;
   action: string;
   value: string;
   revision: number;
@@ -21,7 +24,7 @@ export function availableModels(ctx: ExtensionContext) {
 export async function snapshot(pi: ExtensionAPI, ctx: ExtensionContext, board: Board, since: string | null) {
   const current = await workspace(ctx.cwd);
   const live = {
-    current,
+    current, sessionId: ctx.sessionManager.getSessionId(),
     revision: board.revision, busy: !ctx.isIdle() || ctx.hasPendingMessages(),
     agents: roster(pi, ctx).map(({ id, status, model, started, progress }) => ({ id, status, model, started, progress })),
   };
@@ -32,7 +35,7 @@ export async function snapshot(pi: ExtensionAPI, ctx: ExtensionContext, board: B
     skills: ctx.skills.map(({ name, description }) => ({ name, description })),
     cards: [...board.cards.values()].map(card => ({
       id: card.id, request: card.request, stage: card.stage, priority: card.priority, column: column(card),
-      createdIn: card.createdIn, startedIn: card.startedIn,
+      createdIn: card.createdIn, startedIn: card.startedIn, sessionId: card.sessionId ?? live.sessionId,
       skill: card.skill, source: card.source, staffing: card.staffing, plan: card.plan, pending: !!card.pending,
       problem: card.problem, feedback: card.feedback, controls: controls(card),
     })),
@@ -60,9 +63,9 @@ interface Dashboard {
   apply(command: Command): Promise<void>;
 }
 
-const headers = {
+const baseHeaders = {
   "Cache-Control": "no-store",
-  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:*; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
@@ -76,11 +79,17 @@ export function serveDashboard(dashboard: Dashboard) {
     async fetch(request, host) {
       const url = new URL(request.url);
       const origin = `http://127.0.0.1:${host.port}`;
-      const error = (status: number, message: string) => Response.json({ error: message }, { status, headers });
       const source = request.headers.get("Origin");
-      if (closed || request.headers.get("Host") !== `127.0.0.1:${host.port}` || (source && source !== origin)) {
+      // Other local Factory tabs must still supply this session's private capability.
+      const peer = source && source !== origin && /^http:\/\/127\.0\.0\.1:\d+$/.test(source) && url.pathname.startsWith("/api/");
+      const headers = peer ? { ...baseHeaders, "Access-Control-Allow-Origin": source,
+        "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST",
+        "Access-Control-Max-Age": "600", Vary: "Origin" } : baseHeaders;
+      const error = (status: number, message: string) => Response.json({ error: message }, { status, headers });
+      if (closed || request.headers.get("Host") !== `127.0.0.1:${host.port}` || (source && source !== origin && !peer)) {
         return error(403, "Not a local Factory request.");
       }
+      if (peer && request.method === "OPTIONS") return new Response(null, { status: 204, headers });
       if (request.method === "GET") {
         const asset = url.pathname === "/" ? "index.html" : url.pathname === "/factory.js" ? "factory.js" :
           url.pathname === "/factory.css" ? "factory.css" : undefined;
@@ -96,19 +105,20 @@ export function serveDashboard(dashboard: Dashboard) {
         return entries ? Response.json(entries, { headers }) : error(404, "Unknown card.");
       }
       if (request.method !== "POST" || url.pathname !== "/api/action") return error(404, "Unknown endpoint.");
-      if (source !== origin || request.headers.get("Content-Type") !== "application/json") return error(403, "Invalid submission.");
+      if (!source || request.headers.get("Content-Type") !== "application/json") return error(403, "Invalid submission.");
       const body = await request.json().catch(() => null);
       if (closed || !body || typeof body.action !== "string" || !Number.isSafeInteger(body.revision) ||
           (body.value !== undefined && typeof body.value !== "string") || (body.id !== undefined && !Number.isSafeInteger(body.id)) ||
           (body.role !== undefined && typeof body.role !== "string")) return error(400, "Invalid Factory action.");
       try {
-        await dashboard.apply({ action: body.action, value: body.value ?? "", revision: body.revision, id: body.id, role: body.role });
+        await dashboard.apply({ action: body.action, value: body.value ?? "", revision: body.revision, id: body.id, role: body.role,
+          sessionId: body.sessionId, directory: body.directory, branch: body.branch });
         return Response.json(await dashboard.state(null), { headers });
       } catch (cause) {
         return error(409, cause instanceof Error ? cause.message : "Action not completed. Check OMP.");
       }
     },
-    error: () => new Response("Dashboard unavailable.", { status: 500, headers }),
+    error: () => new Response("Dashboard unavailable.", { status: 500, headers: baseHeaders }),
   });
   server.unref();
   // The fragment never reaches HTTP access logs. The client removes it on load.

@@ -4,9 +4,81 @@ const key = location.hash.slice(1) || sessionStorage.getItem('factory');
 if (key) sessionStorage.setItem('factory', key);
 history.replaceState(null, '', '/');
 let state, page = 'Board', sending = false, selected, generation = 0;
+const home = {origin:location.origin,key};
+const sessions = [home];
+let active = home;
+const allCards = () => sessions.flatMap(session => session.data?.cards ?? []);
+const shortId = sessionId => sessionId.slice(-8);
+function updateSession(session, update) {
+  if (!update.sessionId || !update.current || (session.data && session.data.sessionId !== update.sessionId)) {
+    throw new Error('Session changed. Reopen /factory-web and reconnect.');
+  }
+  if (update.cards) {
+    for (const card of update.cards) card.session = session;
+  }
+  session.data = {...session.data,...update};
+  session.offline = false;
+  if (active === session) state = session.data;
+}
+function focusSession(session) {
+  active = session;
+  state = session.data;
+  render();
+}
+function sessionList() {
+  selected = undefined;
+  detail.replaceChildren(el('h2','Connected sessions'),el('p','All cards share the board. Choose a session for new tasks, models, agents and skills.'));
+  for (const session of sessions) {
+    const row = el('div',null,'box');
+    const data = session.data;
+    row.append(locationRow(session.offline ? 'Offline' : 'Session',data.current),
+      el('small',`${data.current.directory} · ${data.sessionId}`));
+    const use = button(session === active ? 'Selected' : 'Use this session', () => {
+      dialog.close();
+      focusSession(session);
+    });
+    use.disabled = session === active || session.offline;
+    row.append(use);
+    if (session !== home) row.append(button('Disconnect', () => {
+      sessions.splice(sessions.indexOf(session),1);
+      if (session === active) focusSession(home);
+      else render();
+      sessionList();
+    }));
+    detail.append(row);
+  }
+  const form = el('form'), label = el('label','Private link from /factory-web --no-open'), input = el('input');
+  input.type = 'password';
+  input.autocomplete = 'off';
+  input.required = true;
+  label.append(input);
+  const connect = el('button','Connect session','primary');
+  form.append(label,el('small','Only connect trusted local projects. Connections last until page reload.'),connect);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const match = /^(http:\/\/127\.0\.0\.1:[1-9]\d{0,4})\/#([a-f0-9-]{36})$/.exec(input.value.trim());
+    input.value = '';
+    if (!match) return warn(new Error('Use a private local Factory link.'));
+    connect.disabled = true;
+    try {
+      const session = {origin:match[1],key:match[2]};
+      const data = await api('state',undefined,session);
+      if (!dialog.open || !form.isConnected) return;
+      if (sessions.some(s => s.data.sessionId === data.sessionId || s.origin === session.origin)) throw new Error('Session already connected.');
+      updateSession(session,data);
+      sessions.push(session);
+      dialog.close();
+      page = 'Board';
+      render();
+    } catch (error) { warn(error); }
+    finally { connect.disabled = false; }
+  };
+  detail.append(form);
+  dialog.showModal();
+}
 const pages = ['Board', 'Approvals', 'Team', 'Agents', 'Learning', 'Skills'];
 const subtitles = [
-  'Track work from intake to acceptance in this session.',
+  'Track work from intake to acceptance across connected sessions.',
   'Review the evidence before approving or requesting changes.',
   'Choose the model for each role’s next assignment.',
   'Main and the workers in this session.',
@@ -109,13 +181,14 @@ function chooseModel(role) {
   };
   detail.replaceChildren(form);
   dialog.showModal();
-  const active = options.querySelector(':checked') || options.querySelector('input');
-  active.focus({preventScroll:true});
-  active.scrollIntoView({block:'nearest'});
+  const checked = options.querySelector(':checked') || options.querySelector('input');
+  checked.focus({preventScroll:true});
+  checked.scrollIntoView({block:'nearest'});
 }
-async function api(path, command) {
-  const response = await fetch('/api/' + path, {
-    method: command ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+async function api(path, command, session = active) {
+  const response = await fetch(session.origin + '/api/' + path, {
+    credentials:'omit', signal: AbortSignal.timeout(command ? 30000 : 5000),
+    method: command ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + session.key, 'Content-Type': 'application/json' },
     body: command && JSON.stringify(command), redirect: 'error',
   });
   const result = await response.json();
@@ -131,8 +204,12 @@ async function send(action, value = '', id, role, revision = state.revision) {
   sending = true;
   generation++;
   try {
-    state = await api('action', { action, id, value, role, revision });
-    $('#notice').textContent = '';
+    const session = active;
+    const {sessionId,current} = state;
+    const update = await api('action', { action, id, value, role, revision, sessionId, directory:current.directory, branch:current.branch },session);
+    updateSession(session,update);
+    if (active !== session) return;
+    $('#notice').textContent = action === 'guide' ? `Guidance sent to #${id} · ${shortId(sessionId)}` : '';
     if (action === 'new' || action === 'learn') {
       page = action === 'new' ? 'Board' : 'Learning';
       id = state.cards.at(-1).id;
@@ -156,23 +233,27 @@ function locationRow(label, place) {
 }
 function showWorkspace() {
   const current = state.current;
-  $('#project').replaceChildren(locationRow('',current));
-  const active = state.cards.find(c => c.pending);
+  $('#project').replaceChildren(locationRow(shortId(state.sessionId),current));
+  $('#sessions').textContent = `Sessions (${sessions.length})`;
   const running = $('#running');
   running.replaceChildren();
-  if (active) {
-    running.append(button(`Running #${active.id} · ${active.stage} →`, () => inspect(active.id)), locationRow('Started in',active.startedIn));
+  for (const card of allCards().filter(c => c.pending)) {
+    const row = el('div',null,'row');
+    row.append(button(`${card.session.offline ? 'Offline' : 'Running'} #${card.id} · ${card.stage} →`, () => inspect(card.id,card.session)),
+      locationRow(shortId(card.sessionId),card.startedIn));
+    running.append(row);
   }
   const info = $('#workspace');
   if (!info) return;
   const card = state.cards.find(c => c.id === selected);
-  info.replaceChildren(locationRow('Current',current),el('small',current.directory));
+  info.replaceChildren(locationRow('Current',current),el('small',current.directory),el('small',`Session ${card?.sessionId ?? state.sessionId}`));
+  if (active.offline) info.append(el('p','Offline. Reconnect the original OMP session.', 'warning'));
   if (!card) return;
   info.append(locationRow('Created in',card.createdIn));
   if (card.startedIn) info.append(locationRow(card.pending ? 'Started in' : 'Last run',card.startedIn));
   const differs = p => p && (p.directory !== current.directory || p.branch !== current.branch);
   if (differs(card.createdIn) || differs(card.startedIn)) {
-    info.append(el('p','Workspace changed. New steps use the current checkout. Factory does not switch branches.', 'warning'));
+    info.append(el('p','Workspace changed. Return to the original checkout to run this task.', 'warning'));
   }
 }
 function workspaceInfo() {
@@ -188,7 +269,7 @@ function compose(action, title, id) {
   input.required = true;
   input.maxLength = 6000;
   label.append(input);
-  form.append(label, el('button', action === 'new' ? 'Create task' : 'Save feedback', 'primary'));
+  form.append(label, el('button', action === 'new' ? 'Create task' : action === 'guide' ? 'Send guidance' : 'Save feedback', 'primary'));
   form.onsubmit = e => { e.preventDefault(); send(action, input.value, id, undefined, revision); };
   detail.replaceChildren();
   workspaceInfo();
@@ -196,7 +277,8 @@ function compose(action, title, id) {
   dialog.showModal();
   input.focus();
 }
-function inspect(id) {
+function inspect(id, session = active) {
+  if (active !== session) focusSession(session);
   const card = state.cards.find(c => c.id === id);
   if (!card) return;
   selected = id;
@@ -205,6 +287,12 @@ function inspect(id) {
   const actions = el('div', null, 'actions');
   detail.replaceChildren(el('small', `#${id} / ${card.stage}`), el('h2', card.request));
   workspaceInfo();
+  if (active.offline || card.sessionId !== state.sessionId) {
+    detail.append(el('p','Read only. Open the original session to act on this task.'));
+    dialog.showModal();
+    return;
+  }
+  if (card.pending) actions.append(button('Send guidance', () => compose('guide',`Guidance for #${id} · ${card.stage}`,id),'primary'));
   if (card.problem) detail.append(el('p', card.problem, 'warning'));
   if (card.plan) detail.append(el('p', 'Implementation: ' + card.plan.join(' → ')));
   if (c.approval) detail.append(el('p', 'Your decision · ' + gate[c.approval], 'warning'));
@@ -220,7 +308,7 @@ function inspect(id) {
   if (c.task && !card.pending) actions.append(button('Record lesson', () => compose('learn', 'What did you learn?', id)));
   detail.append(actions);
   if (c.priority) detail.append(select('Priority', state.priorities.map(p => [p,p]), card.priority, v => act('priority',v)));
-  if (c.staff) detail.append(select('Specialists', [['','Tech Lead decides'], ...state.staffingChoices.map(s => [s.join(','),s.join(' + ')])], card.staffing?.join(',') || '', v => act('staff',v)));
+  if (c.staff) detail.append(select('Specialists', [['','Technical EM decides'], ...state.staffingChoices.map(s => [s.join(','),s.join(' + ')])], card.staffing?.join(',') || '', v => act('staff',v)));
   if (c.skill) detail.append(select('Additional skill', [['','Automatic'], ...state.skills.map(s => [s.name,s.name])], card.skill || '', v => act('skill',v)));
   const history = el('div');
   detail.append(el('h3', 'Decisions & evidence'), history);
@@ -230,10 +318,25 @@ function inspect(id) {
     if (!events.length) history.append(el('p', 'No reports yet.', 'empty'));
     for (const event of events) {
       const item = el('details');
-      item.open = !history.childElementCount;
+      item.open = !history.childElementCount || (!event.superseded &&
+        ((c.approval === 'Ready' && event.label === 'Specification') ||
+         (c.approval === 'Done' && event.label === 'Delivery') || event.label === 'Launch'));
       item.append(el('summary', event.label + (event.superseded ? ' · superseded' : '')));
       if (event.agent) item.append(el('small', [event.agent,event.model].filter(Boolean).join(' / ')));
-      if (event.text) item.append(el('pre',event.text));
+      if (event.text) {
+        const kit = event.label === 'Launch' && !event.superseded && event.text.endsWith('\nFACTORY: READY');
+        const text = kit ? event.text.replace(/\nFACTORY: READY$/, '') : event.text;
+        item.append(el('pre',text));
+        if (kit) {
+          const copy = button('Copy launch kit', async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              copy.textContent = 'Copied';
+            } catch { copy.textContent = 'Select the text above to copy'; }
+          });
+          item.append(copy);
+        }
+      }
       history.append(item);
     }
     if (['Ready','Done'].includes(c.approval)) actions.prepend(button(gate[c.approval], () => {
@@ -243,15 +346,16 @@ function inspect(id) {
 }
 function tile(card) {
   const c = card.controls;
-  const node = button('', () => inspect(card.id), 'tile');
-  node.append(el('small', `#${card.id}  /  ${card.priority}`), el('p',card.request),
+  const node = button('', () => inspect(card.id,card.session), 'tile');
+  node.append(el('small', `#${card.id}  /  ${card.priority} · ${shortId(card.sessionId)}${card.session.offline ? ' · Offline' : ''}`), el('p',card.request),
     el('span', gate[c.approval] || (card.problem ? 'Blocked · ' : card.pending ? 'Running · ' : '') + card.stage, c.approval || card.problem ? 'warning' : 'stage'));
   if (card.pending || card.createdIn) node.append(locationRow(card.pending ? 'Started' : '',card.pending ? card.startedIn : card.createdIn));
   if (c.step) node.append(el('span', 'Next · ' + (state.team[state.owner[c.step]]?.title || c.step)));
   return node;
 }
 function render() {
-  const approvals = state.cards.filter(c => c.controls.approval);
+  const combined = allCards();
+  const approvals = combined.filter(c => c.controls.approval);
   showWorkspace();
   $('h1').textContent = page === 'Board' ? 'Delivery board' : page;
   $('#subtitle').textContent = subtitles[pages.indexOf(page)];
@@ -264,7 +368,7 @@ function render() {
   }));
   content.replaceChildren();
   if (page === 'Board') {
-    const tasks = state.cards.filter(c => c.controls.task);
+    const tasks = combined.filter(c => c.controls.task);
     const metrics = el('section',null,'metrics');
     for (const [label,value,hint,target] of [
       ['Open tasks',tasks.filter(c => c.stage !== 'Done').length,`${tasks.filter(c => c.pending).length} running`],
@@ -290,7 +394,7 @@ function render() {
     const flow = el('section',null,'flow');
     flow.append(el('h3','Delivery workflow'));
     const steps = el('div');
-    for (const phase of ['Manager','Product','Your approval','Tech Lead','Specialists','Review','Security','QA','Product','Your acceptance']) {
+    for (const phase of ['EM intake','Product','Marketing','Your approval','EM architecture','Specialists','Review','Security','QA','Product','Launch kit','Your acceptance']) {
       if (steps.childElementCount) steps.append(' → ');
       steps.append(el(phase.startsWith('Your') ? 'b' : 'span',phase));
     }
@@ -298,7 +402,7 @@ function render() {
     content.append(flow);
   } else if (page === 'Team') {
     const groups = [
-      ['Planning', ['manager','product','lead']],
+      ['Planning', ['manager','product','marketing']],
       ['Implementation', ['frontend','backend','devops']],
       ['Verification', ['reviewer','security','qa']],
     ];
@@ -310,7 +414,8 @@ function render() {
         const member = state.team[role];
         const row = el('article');
         const identity = el('div');
-        identity.append(el('h3',member.title),el('small',member.skill));
+        identity.append(el('h3',member.title),el('small',member.skill ?? 'Role instructions'));
+        if (member.architectureSkill) identity.append(el('div',member.architectureSkill,'architecture-skill'));
         const current = state.selectedModels[role];
         const picker = button('', () => chooseModel(role), 'model-button');
         picker.id = `model-${role}`;
@@ -332,7 +437,7 @@ function render() {
     }
     content.append(list);
   } else {
-    const cards = page === 'Approvals' ? approvals : state.cards.filter(c => !c.controls.task);
+    const cards = page === 'Approvals' ? approvals : combined.filter(c => !c.controls.task);
     if (!cards.length) content.append(el('p',page === 'Approvals' ? 'No decisions waiting for you.' : 'Open a task and choose Record lesson.','empty'));
     const grid = el('div',null,'team');
     grid.append(...cards.map(tile));
@@ -341,24 +446,34 @@ function render() {
 }
 async function sync() {
   if (sending || document.hidden) return;
-  const stamp = ++generation;
-  try {
-    const update = await api('state?since=' + (state?.revision ?? ''));
-    if (stamp !== generation) return;
-    const changed = update.cards || (page === 'Agents' && JSON.stringify(state.agents) !== JSON.stringify(update.agents));
-    if (!update.current) {
-      $('#notice').textContent = 'Restart OMP and run /factory-web to load project and branch tracking.';
-      $('#connection').textContent = 'Restart required';
-      return;
-    }
-    const moved = update.current.directory !== state?.current.directory || update.current.branch !== state?.current.branch;
-    state = {...state,...update};
-    $('#connection').textContent = state.busy ? '● Working' : '● Connected';
-    if (changed) render();
-    else if (moved) showWorkspace();
-    if (update.cards && selected && dialog.open) inspect(selected);
-  } catch (error) { $('#connection').textContent = 'Disconnected · reopen /factory-web'; }
+  const stamp = generation;
+  await Promise.all(sessions.map(async session => {
+    if (session.polling) return;
+    session.polling = true;
+    try {
+      const previous = session.data;
+      const update = await api('state?since=' + (previous?.revision ?? ''), undefined, session);
+      if (stamp !== generation || !sessions.includes(session)) return;
+      const changed = update.cards || session.offline || (session === active && page === 'Agents' &&
+        JSON.stringify(previous.agents) !== JSON.stringify(update.agents));
+      const moved = update.current?.directory !== previous?.current.directory || update.current?.branch !== previous?.current.branch;
+      updateSession(session,update);
+      if (changed) render();
+      else if (moved) showWorkspace();
+      if (changed && session === active && selected && dialog.open) inspect(selected);
+    } catch (error) {
+      if (stamp !== generation || !sessions.includes(session)) return;
+      if (session.data && !session.offline) {
+        session.offline = true;
+        render();
+        if (session === active && selected && dialog.open) inspect(selected);
+      } else if (!session.data) $('#notice').textContent = 'Restart OMP and open /factory-web.';
+    } finally { session.polling = false; }
+  }));
+  const offline = sessions.filter(s => s.offline || !s.data).length;
+  $('#connection').textContent = offline ? `${offline} offline` : sessions.some(s => s.data.busy) ? '● Working' : '● Connected';
 }
+$('#sessions').onclick = () => state && sessionList();
 $('#close').onclick = () => dialog.close();
 $('#create').onclick = () => state && compose('new','What should we build?');
 sync();
