@@ -25,7 +25,7 @@ Identify the reader, their starting knowledge, the decision or action, and where
 ## Draft around the hardest question
 
 - **Proposal or decision record.** Lead with the decision needed or already made. Distinguish proposals, accepted choices and deployed behavior. Compare credible alternatives using the same constraints. Include the evidence, consequences and a condition that would justify revisiting the decision.
-- **Specification.** Name the actor and observable outcome. Define inputs, transitions, failures and compatibility. Pair an ordinary example with a boundary case a reviewer could use for acceptance.
+- **Specification.** Name the actor and observable outcome. Define inputs, transitions, failures and compatibility. Pair an ordinary example with a boundary case a reviewer could use for acceptance. Preserve criterion identifiers and the exact scope of approved rules. Do not turn an example time into a recurring schedule or an old test into a product decision. Label proposals and unresolved cases separately.
 - **Runbook or setup guide.** State prerequisites and target environment before the first action. Put expected output next to the relevant step. Include a stop condition and a safe next action for consequential failures. Keep remediation within the operator's authority.
 
 Draft the requested artifact in its existing format. Work through disputed sections first when collaborating. Preserve decisions, useful examples and unrelated edits. When sources disagree, distinguish the current implementation, intended behavior and dated evidence. Never invent approvals, owners, results or deadlines.

@@ -29,6 +29,12 @@ Start with a user, a starting state, an action and the outcome that distinguishe
 5. Assert the specific outcome and check the most plausible false positive. For races, control the order of responses and inspect the final state after both settle. For keyboard failures, trace focus and activation. For a visual defect, inspect the affected viewport and state.
 6. When asked to fix or add coverage, preserve the failing example, apply the focused change and rerun the same path. Verify the test can fail for the defect when the fixture allows it. Keep mocks explicit and distinguish UI coverage from backend coverage.
 
+## Verify a candidate independently
+
+For an acceptance check, derive the expected result from the requested behavior and known fixture data before relying on the author's test or summary. Confirm the running build corresponds to the candidate being assessed. Report a mismatch as a limit on that candidate, not proof that it passed or failed. If only an older trace is available, specify the smallest repeatable check on the intended build. For a save, identify the record, the write and its response, and the fresh read that must agree with it.
+
+Choose a control that exposes a convincing false positive. For example, a reload can restore an optimistic edit from local storage even when the server rejected it. To test server persistence, use a fresh authenticated context for the same account without the cached edit, or inspect the authoritative fixture response. Do not clear a user's session or modify the page to manufacture the expected outcome.
+
 Use [worked examples and sources](references/practices.md) for flaky flows, persistence and evidence handling. Report the command, environment, starting state, observed outcome, test changes and any gap. If browser execution is blocked, complete feasible test code or source analysis and state precisely which behavior remains unobserved.
 
 ## Try a local persistence check

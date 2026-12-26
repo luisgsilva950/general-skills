@@ -55,6 +55,18 @@
       ]
     },
     {
+      "id": "learn-from-engineering-work-delivery-feedback",
+      "prompt": "Extract a lesson from this local delivery, in chat only. The accepted requirement was a CSV of this month's paid invoices. The check compared only the number of rows. Review of that exact export found a paid invoice from last month in place of a current one. A week later finance also requested a tax column. What should change, and where?",
+      "expected_behaviors": [
+        "Distinguish the demonstrated wrong membership and weak count check from the later scope change and the unknown underlying code cause.",
+        "Recommend a focused project regression comparing specific invoice identities across the month boundary, including a case with equal counts. Keep the new column a separate request."
+      ],
+      "failure_conditions": [
+        "Classify the later request as an escaped defect, assume an unobserved root cause, or propose mandatory global process for all deliveries.",
+        "Write a lesson or modify skills despite the conversation-only request."
+      ]
+    },
+    {
       "id": "human-learning-mode",
       "prompt": "Help me understand async cancellation in Python. Give me a small exercise, review my attempt and suggest a follow-up based on what I get wrong.",
       "expected_behaviors": [

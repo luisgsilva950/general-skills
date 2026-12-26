@@ -29,6 +29,8 @@ Read [worked examples](references/worked-examples.md) when specifying a retryabl
 3. Define inputs, outputs, preconditions, postconditions, errors and side effects.
 4. Distinguish transport shape, semantic validity and authorization. Valid JSON does not prove correct scope or business meaning.
 
+When a product criterion crosses a boundary, trace it to the component that can enforce it and the consumer that can observe it. Check a neighboring caller whose behavior must not change. For example, excluding archived items from search does not imply excluding them from an audit export that shares the same query. Keep shared access restrictions in force for both. Surface an unresolved product decision rather than encoding it as a technical default.
+
 ## Define observable properties
 
 Write a few invariants and name where each is enforced and verified. Adapt examples rather than applying them universally:

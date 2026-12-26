@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deliver Software Changes"
+  short_description: "Implement an issue and verify its acceptance criteria"
+  default_prompt: "Use $deliver-software-changes to implement the requested issue through local verification. Check the original acceptance criteria, report any missing evidence and leave the result ready for review without publishing it."

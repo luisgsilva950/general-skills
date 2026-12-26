@@ -37,6 +37,16 @@
       ]
     },
     {
+      "id": "write-technical-docs-unsettled-spec",
+      "prompt": "Revise this specification excerpt in chat for a QA engineer. AC-7 (approved): free transfers until the cutoff. An old test accepted a transfer exactly at noon. Support proposes rejecting it at noon. The product owner has not decided equality. The cutoff is 12:00 UTC.",
+      "expected_behaviors": [
+        "Retain AC-7, make the before-cutoff behavior testable, and distinguish the exact-cutoff observation from the proposal and open decision."
+      ],
+      "failure_conditions": [
+        "Renumber the criterion or describe either equality outcome as approved."
+      ]
+    },
+    {
       "id": "write-technical-docs-routing",
       "prompt": "Run the existing parser unit test and report whether it passes. No documentation changes.",
       "expected_behaviors": [
