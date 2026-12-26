@@ -1,6 +1,6 @@
 # Reviewed public skills and provenance
 
-**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions, override explicit review-only limits, or permit deletion, secret exposure or service disruption.
+**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions or permit deletion, secret exposure or service disruption.
 
 Reviewed: 2026-11-30. These upstream skills were read as workflow references. The collection's Docker/Kubernetes skill is original synthesis, not an official Docker, Microsoft or Google distribution. No upstream skill text, scripts, configuration templates or installers are bundled.
 

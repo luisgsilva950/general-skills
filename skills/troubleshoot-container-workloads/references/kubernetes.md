@@ -1,6 +1,6 @@
 # Kubernetes workload investigation and optimization
 
-**Authorized scope:** Start with existing configuration, status and telemetry. Inspect client, authentication helper and command effects before execution. Complete safe changes and bounded verification within the requested environment under `SKILL.md`; preserve explicit review-only limits and never delete resources, expose secrets or risk service disruption.
+**Authorized scope:** Start with existing configuration, status and telemetry. Inspect client, authentication helper and command effects before execution. Complete safe changes and bounded verification within the requested environment under `SKILL.md`. Never delete resources, expose secrets or risk service disruption.
 
 Reviewed: 2026-11-30. This is an original operational guide based on primary sources. Match commands, resource APIs, metrics and feature gates to the actual Kubernetes distribution, client, container runtime, operating system and exporter versions. Examples are illustrative; no cluster or application was exercised while writing this reference.
 

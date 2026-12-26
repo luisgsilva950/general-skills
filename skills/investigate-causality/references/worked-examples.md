@@ -1,6 +1,6 @@
 # Worked investigations
 
-Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission.
 
 Reviewed 2026-11-30. All timings and artifacts below are synthetic examples. They demonstrate a method; they are not measurements from the user's systems.
 
@@ -51,7 +51,7 @@ An index may still matter elsewhere, but it cannot directly account for most of 
 
 Choose the narrowest relevant inspection; do not collect every log or sensitive payload. Correlate timestamps and units, and account for sampling. Do not compare a warm-cache local run with a cold production interval as if the environments were equivalent.
 
-If evidence shows a connection held unnecessarily during a slow HTTP request, move the remote operation outside that checkout or transaction boundary when authorized and the invariant allows it. Check reduced wait and unchanged correctness with a bounded representative test; for review-only work, describe that correction and check. Increasing pool size without understanding database capacity may shift rather than solve the bottleneck.
+If evidence shows a connection held unnecessarily during a slow HTTP request, move the remote operation outside that checkout or transaction boundary when authorized and the invariant allows it. Check reduced wait and unchanged correctness with a bounded representative test. Increasing pool size without understanding database capacity may shift rather than solve the bottleneck.
 
 If an incident needs immediate mitigation, reducing competing background concurrency may be justified before a complete diagnosis. Label it as mitigation and retain relevant evidence. Perform a runtime change only within the authorized environment after resolving service-disruption risk; a local fix request does not authorize it.
 
@@ -97,7 +97,7 @@ For each proposed abstraction, state the present behavior it clarifies or protec
 
 Select a check that would have failed for the original problem. For a timing issue, include the ordering that creates it. For a performance issue, compare representative workloads and disclose changed conditions. A successful build alone does not establish either property.
 
-Stop after the requested correction and meaningful supporting checks are complete, or the review-only result is concrete. Additional speculative cleanup can obscure the cause and increase the review surface.
+Stop once the requested diagnosis or verified correction is complete. Additional speculative cleanup can obscure the cause and increase the review surface.
 
 ## Write a useful result
 

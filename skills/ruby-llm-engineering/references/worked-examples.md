@@ -33,7 +33,7 @@ For an invoice-reading tool, let the model supply a constrained invoice identifi
 
 An empty array should not simultaneously mean no matches and a failed database connection. Model-readable descriptions help interpretation, but code enforces permission and domain validity. An existing Rails model or query may own the operation; do not add a generic tool service hierarchy unless it has a concrete responsibility.
 
-When reviewing a proposed write-capable application feature, describe the effect, authorization, durable operation identity, repetition semantics and outcome reconciliation. Keep a review-only request within that scope. When the user authorizes implementation, complete the local correction and safe verification without redundant approval; a product approval mechanism alone does not authorize live external effects.
+When reviewing a proposed write-capable application feature, describe the effect, authorization, durable operation identity, repetition semantics and outcome reconciliation. When the user authorizes implementation, complete the local correction and safe verification without redundant approval; a product approval mechanism alone does not authorize live external effects.
 
 ## Verify at the layer that can answer the question
 

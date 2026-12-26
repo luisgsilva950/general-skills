@@ -29,7 +29,7 @@ These statements can observe different committed states. If the endpoint require
 
 ## Give a domain transition a clear home
 
-If approval belongs to a persisted document and requires one row's current status, an explicit model method can be sufficient. For a review-only task, inspect this example without invoking the transition. For authorized implementation, verify it with controlled records after inspecting lock and callback effects:
+If approval belongs to a persisted document and requires one row's current status, an explicit model method can be sufficient. Verify the transition with controlled records after inspecting lock and callback effects:
 
 ```ruby
 def approve!

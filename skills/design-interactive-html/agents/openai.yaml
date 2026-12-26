@@ -1,4 +1,4 @@
 interface:
   display_name: "Design Interactive HTML"
   short_description: "Build and verify interactive HTML and visual media"
-  default_prompt: "Use $design-interactive-html to build or review the requested browser experience with a meaningful diagram, accessible evidence highlights and stable navigation, then verify implemented behavior and report any missing checks. Respect explicit review-only scope and continue when the user authorizes implementation without asking for the same permission again."
+  default_prompt: "Use $design-interactive-html to build or review the requested browser experience with a meaningful diagram, accessible evidence highlights and stable navigation, then verify implemented behavior and report any missing checks."
