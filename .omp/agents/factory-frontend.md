@@ -1,6 +1,7 @@
 ---
 name: factory-frontend
 description: Implement and verify the client and presentation slice of a Factory card.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

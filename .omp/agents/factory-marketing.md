@@ -1,6 +1,7 @@
 ---
 name: factory-marketing
 description: Prepare positioning, organic launch copy and paid acquisition experiments for verified Factory work.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

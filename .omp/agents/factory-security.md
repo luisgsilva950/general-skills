@@ -1,6 +1,7 @@
 ---
 name: factory-security
 description: Assess the Factory candidate against project permissions, data boundaries and defensive requirements.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

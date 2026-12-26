@@ -1,5 +1,72 @@
-import type { AgentRef, ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import type { AgentRef, ExtensionAPI, ExtensionContext, TaskToolDetails } from "@oh-my-pi/pi-coding-agent";
 import { clean, messageText } from "./board";
+import { isFactoryAgent, team, verifiedReport, type Job } from "./team";
+import { workerWorktree, worktreeCallId, type TaskWorktree } from "./workspace";
+
+// OMP 19.8's task tool inherits Main's cwd and has no per-item cwd. Bind only the
+// child's live session, before its first model request and again on cold revival.
+export function bindWorkerWorktree(pi: ExtensionAPI) {
+  let directory: string | undefined;
+  pi.on("before_agent_start", async (event, ctx) => {
+    if (ctx.agent.kind !== "sub" || !isFactoryAgent(ctx.agent.name)) return;
+    directory = undefined;
+    const session = pi.pi.AgentRegistry.global().get(ctx.agent.id)?.session;
+    const init = ctx.sessionManager.getBranch().find(entry => entry.type === "session_init");
+    if (!(session instanceof pi.pi.AgentSession) || session.agentKind !== "sub" ||
+        session.sessionManager !== ctx.sessionManager || init?.agent !== ctx.agent.name) {
+      ctx.abort();
+      return;
+    }
+    try {
+      const origin = ctx.sessionManager.getRecordedCwd() ?? ctx.cwd;
+      const tree = await workerWorktree(origin, init.parentToolCallId);
+      session.sessionManager.setCwdWithoutRelocation(tree.directory);
+      directory = tree.directory;
+      return { systemPrompt: [...event.systemPrompt, `Factory task working directory: ${tree.directory} · ${tree.branch}. Resolve all project paths here.`] };
+    } catch {
+      ctx.abort();
+    }
+  });
+  pi.on("tool_call", (_event, ctx) => {
+    if (ctx.agent.kind === "sub" && isFactoryAgent(ctx.agent.name) &&
+        (!directory || ctx.sessionManager.getCwd() !== directory)) {
+      return { block: true, reason: "Factory task worktree is not bound. Stop and report the blocker." };
+    }
+  });
+}
+
+// Use the owning session's enabled, permission-wrapped tool, not a raw TaskTool
+// or a second Main turn. A blocking profile blocks only this card's promise.
+export function nativeTask(pi: ExtensionAPI, ctx: ExtensionContext) {
+  const session = pi.pi.AgentRegistry.global().get(ctx.agent.id)?.session;
+  if (ctx.agent.kind !== "main" || !(session instanceof pi.pi.AgentSession) ||
+      session.sessionManager.getSessionId() !== ctx.sessionManager.getSessionId() || !session.hasBuiltInTool("task")) {
+    throw new Error("Factory needs the local Main session and OMP's native task tool.");
+  }
+  const tool = session.getToolForEvalBridge("task");
+  if (!tool) throw new Error("The native task tool is unavailable in this session.");
+  return async (job: Job, controller: AbortController, tree: TaskWorktree) => {
+    job.callId = worktreeCallId(tree, job.callId);
+    const input = { agent: `factory-${job.role}`, name: job.name, task: job.task, solutionSpace: team[job.role].duty };
+    const result = await tool.execute(job.callId, input, controller.signal, update => {
+      const details: TaskToolDetails | undefined = update.details;
+      const worker = details?.progress?.[0];
+      if (worker?.assignment === job.task) job.workerId = worker.id;
+    }, {
+      sessionManager: session.sessionManager, modelRegistry: ctx.modelRegistry, model: ctx.model, settings: session.settings,
+      hasUI: ctx.hasUI, ui: ctx.ui, isIdle: ctx.isIdle, hasQueuedMessages: ctx.hasPendingMessages,
+      abort: () => controller.abort(),
+    });
+    const report = verifiedReport(job, result);
+    if (report) {
+      const worker = pi.pi.AgentRegistry.global().get(report.id);
+      if (worker?.session && worker.session.sessionManager.getCwd() !== tree.directory) {
+        throw new Error("Worker did not use the assigned worktree.");
+      }
+    }
+    return report;
+  };
+}
 
 export interface Agent {
   id: string;

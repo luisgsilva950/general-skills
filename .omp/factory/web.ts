@@ -1,8 +1,8 @@
 import { workspace } from "./workspace";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { roster } from "./agents";
-import { column, columns, controls, priorities, reportText, staffingChoices, type Board } from "./board";
-import { owner, team, workerResult } from "./team";
+import { column, columns, controls, priorities, reportText, staffingChoices, teamSummary, type Board } from "./board";
+import { optionalRoles, owner, team, workerResult } from "./team";
 
 export interface Command {
   sessionId?: string;
@@ -25,19 +25,20 @@ export async function snapshot(pi: ExtensionAPI, ctx: ExtensionContext, board: B
   const current = await workspace(ctx.cwd);
   const live = {
     current, sessionId: ctx.sessionManager.getSessionId(),
-    revision: board.revision, busy: !ctx.isIdle() || ctx.hasPendingMessages(),
+    revision: board.revision, busy: !ctx.isIdle() || ctx.hasPendingMessages() || [...board.cards.values()].some(card => card.pending),
     agents: roster(pi, ctx).map(({ id, status, model, started, progress }) => ({ id, status, model, started, progress })),
   };
   if (since === String(board.revision)) return live;
   return {
-    ...live, team, owner, priorities, columns, staffingChoices,
-    models: availableModels(ctx), selectedModels: board.models,
+    ...live, team, owner, optionalRoles, priorities, columns, staffingChoices,
+    models: availableModels(ctx), selectedModels: board.models, modelRevision: board.modelRevision,
     skills: ctx.skills.map(({ name, description }) => ({ name, description })),
     cards: [...board.cards.values()].map(card => ({
-      id: card.id, request: card.request, stage: card.stage, priority: card.priority, column: column(card),
-      createdIn: card.createdIn, startedIn: card.startedIn, sessionId: card.sessionId ?? live.sessionId,
-      skill: card.skill, source: card.source, staffing: card.staffing, plan: card.plan, pending: !!card.pending,
-      problem: card.problem, feedback: card.feedback, controls: controls(card),
+      id: card.id, revision: board.changed.get(card.id), request: card.request, stage: card.stage, priority: card.priority, column: column(card),
+      createdIn: card.createdIn, startedIn: card.startedIn, worktree: card.worktree, sessionId: card.sessionId ?? live.sessionId,
+      skill: card.skill, source: card.source, disabledRoles: card.disabledRoles, staffing: card.staffing, plan: card.plan, pending: !!card.pending,
+      teamSummary: teamSummary(card), marketingOverride: card.marketingOverride,
+      problem: card.problem, feedback: card.feedback, chatBuild: card.chatBuild ?? null, controls: controls(card),
     })),
   };
 }
@@ -58,9 +59,9 @@ export function history(ctx: ExtensionContext, board: Board, id: number) {
 }
 
 interface Dashboard {
-  state(since: string | null): unknown;
+  state(since: string | null): object | Promise<object>;
   history(id: number): unknown;
-  apply(command: Command): Promise<void>;
+  apply(command: Command): Promise<number | void>;
 }
 
 const baseHeaders = {
@@ -108,12 +109,13 @@ export function serveDashboard(dashboard: Dashboard) {
       if (!source || request.headers.get("Content-Type") !== "application/json") return error(403, "Invalid submission.");
       const body = await request.json().catch(() => null);
       if (closed || !body || typeof body.action !== "string" || !Number.isSafeInteger(body.revision) ||
-          (body.value !== undefined && typeof body.value !== "string") || (body.id !== undefined && !Number.isSafeInteger(body.id)) ||
+          ((body.action === "agents" || body.value !== undefined) && typeof body.value !== "string") ||
+          (body.id !== undefined && !Number.isSafeInteger(body.id)) ||
           (body.role !== undefined && typeof body.role !== "string")) return error(400, "Invalid Factory action.");
       try {
-        await dashboard.apply({ action: body.action, value: body.value ?? "", revision: body.revision, id: body.id, role: body.role,
+        const createdId = await dashboard.apply({ action: body.action, value: body.value ?? "", revision: body.revision, id: body.id, role: body.role,
           sessionId: body.sessionId, directory: body.directory, branch: body.branch });
-        return Response.json(await dashboard.state(null), { headers });
+        return Response.json({ ...await dashboard.state(null), createdId }, { headers });
       } catch (cause) {
         return error(409, cause instanceof Error ? cause.message : "Action not completed. Check OMP.");
       }

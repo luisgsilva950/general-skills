@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { ExtensionAPI, ExtensionContext, SessionEntry } from "@oh-my-pi/pi-coding-agent";
 import { message, roster, stop } from "./agents";
-import { decision, dispatch, settle } from "./board";
+import { decision, dispatch, learningReply, settle } from "./board";
 
 function session() {
   let startTime = 1;
@@ -43,12 +43,12 @@ test("guidance sent to Main keeps the new report on the original card", async ()
   pi.sendUserMessage = async content => {
     branch.push({ type: "message", message: { role: "user", content } } as SessionEntry);
   };
-  await pi.sendUserMessage(run.prompt);
+  await pi.sendUserMessage(run.prompt!);
   await message(pi, ctx, roster(pi, ctx)[0], "Include guests", run.card.pending);
   branch.push({ type: "message", id: "reply", message: {
     role: "assistant", stopReason: "stop", content: [{ type: "text", text: "Guests cannot access drafts.\nFACTORY: READY" }],
   } } as SessionEntry);
-  const result = settle(run, branch);
+  const result = settle(run, learningReply(run.card, branch));
   expect(result.reports.Proposal).toBe("reply");
   expect(decision(result)).toBe("Applying");
 });

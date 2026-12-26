@@ -1,6 +1,7 @@
 ---
 name: factory-backend
 description: Implement and verify the service, data and application logic slice of a Factory card.
+thinking: xhigh
 blocking: true
 memory: false
 mcp: none

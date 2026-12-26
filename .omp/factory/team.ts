@@ -1,7 +1,7 @@
-import type { SessionEntry } from "@oh-my-pi/pi-coding-agent";
+import type { SessionEntry, SingleResult, TaskToolDetails } from "@oh-my-pi/pi-coding-agent";
 
 export const team = {
-  manager: { title: "Technical Engineering Manager", skill: "deliver-software-changes", architectureSkill: "design-contracts-and-invariants", duty: "Frame risks for Product, design the approved change and assign work and corrections." },
+  manager: { title: "Technical Engineering Manager", skill: "deliver-software-changes", architectureSkill: "design-contracts-and-invariants", duty: "Choose specialists and decide whether Marketing is needed at Intake. Design the approved change and assign work and corrections." },
   product: { title: "Product Manager", skill: "specify-software-changes", duty: "Specify scope and criteria, then assess the verified delivery." },
   marketing: { title: "Marketing & Paid Acquisition", skill: null, duty: "Plan positioning and draft launch copy and paid experiments. No publishing or spend." },
   frontend: { title: "Frontend Developer", skill: "design-system-development", duty: "Implement and exercise the client and user interface." },
@@ -13,6 +13,8 @@ export const team = {
 } as const;
 export type Role = keyof typeof team;
 export const roles = Object.keys(team) as Role[];
+export const optionalRoles = ["marketing", "frontend", "backend", "devops"] as const satisfies readonly Role[];
+export type OptionalRole = typeof optionalRoles[number];
 export const owner = {
   Intake: "manager", Specification: "product", Architecture: "manager",
   Positioning: "marketing", Launch: "marketing",
@@ -24,42 +26,52 @@ export const specialists = ["Frontend", "Backend", "DevOps"] as const;
 export type Specialist = typeof specialists[number];
 export const verification = ["Review", "Security", "Acceptance", "Delivery"] as const;
 
-export function assignments(text: string): Specialist[] | undefined {
+function rosterLine(text: string, prefix: "TEAM:" | "ASSIGN:") {
   const lines = text.split("\n");
-  const plan = lines.at(-2)?.match(/^ASSIGN:\s*(.+)$/)?.[1];
-  if (!plan || lines.slice(0, -2).some(line => line.startsWith("ASSIGN:"))) return;
-  const names = plan.split(",").map(s => s.trim());
-  if (new Set(names).size === names.length && names.every((s): s is Specialist => specialists.some(name => name === s))) return names;
+  const line = lines.at(-2);
+  if (!line?.startsWith(prefix) || lines.slice(0, -2).some(s => s.trimStart().startsWith(prefix))) return;
+  const names = line.slice(prefix.length).split(",").map(s => s.trim());
+  if (new Set(names).size === names.length) return names;
 }
 
-// Main is a relay. Only a native, single-worker task can produce evidence. Supply the
-// exact assignment before OMP's approval gate; never trust a model to copy the handoff.
+function isSpecialist(value: string): value is Specialist {
+  return specialists.some(name => name === value);
+}
+
+export interface IntakeTeam {
+  specialists: Specialist[];
+  marketing: boolean;
+}
+
+export function intakeTeam(text: string): IntakeTeam | undefined {
+  const names = rosterLine(text, "TEAM:");
+  if (!names) return;
+  const selected = names.filter(isSpecialist);
+  const marketing = names.includes("Marketing");
+  if (selected.length && selected.length + Number(marketing) === names.length) return { specialists: selected, marketing };
+}
+
+export function assignments(text: string): Specialist[] | undefined {
+  const names = rosterLine(text, "ASSIGN:");
+  if (names?.every(isSpecialist)) return names;
+}
+
 export interface Job {
   role: Role;
   name: string;
   task: string;
   model?: string;
-  callId?: string;
+  callId: string;
   spawned?: boolean;
+  workerId?: string;
 }
 
-export function claim(job: Job, callId: string, input: Record<string, unknown>) {
-  const agent = `factory-${job.role}`;
-  const batch = Array.isArray(input.tasks);
-  const items = batch ? input.tasks as Record<string, unknown>[] : [input];
-  if (job.callId || items.length !== 1 || items[0]?.agent !== agent) {
-    return { block: true, reason: job.callId ? "Already dispatched. Finish without another tool call." : `Call task with only ${agent}.` };
-  }
-  const item = {
-    agent, name: job.name, solutionSpace: team[job.role].duty,
-    ...(Array.isArray(items[0].steps) ? { steps: [job.task] } : { task: job.task }),
-  };
-  job.callId = callId;
-  return { input: batch ? { context: "Handle only this Factory assignment.", tasks: [item] } : item };
+export function isFactoryAgent(agent: unknown) {
+  return typeof agent === "string" && agent.startsWith("factory-") && roles.some(role => agent === `factory-${role}`);
 }
 
 export function route(job: Job, event: { agent: string; invocationKind: string; parentToolCallId?: string; itemIndex?: number }) {
-  if (!job.callId || job.spawned || event.invocationKind !== "task" || event.parentToolCallId !== job.callId ||
+  if (job.spawned || event.invocationKind !== "task" || event.parentToolCallId !== job.callId ||
       event.itemIndex !== 0 || event.agent !== `factory-${job.role}`) {
     return { block: true, reason: "Not the assigned Factory worker." };
   }
@@ -68,25 +80,37 @@ export function route(job: Job, event: { agent: string; invocationKind: string; 
   if (job.model) return { model: job.model, note: "Factory team selection" };
 }
 
-interface WorkerResult {
-  agent: string;
-  id: string;
-  assignment?: string;
-  task: string;
-  output: string;
-  resolvedModel?: string;
-  exitCode: number;
-  truncated?: boolean;
-  aborted?: boolean;
-  error?: string;
-}
+export const reportEntryType = "general-skills.omp-factory.report.v1";
+type Report = Pick<SingleResult, "agent" | "id" | "output" | "resolvedModel"> & { callId: string };
 
-export function workerResult(entry?: SessionEntry): WorkerResult | undefined {
-  if (entry?.type !== "message" || entry.message.role !== "toolResult" || entry.message.toolName !== "task" || entry.message.isError) return;
-  const details = entry.message.details as { results?: WorkerResult[]; async?: unknown } | undefined;
+function singleResult(details?: TaskToolDetails) {
   if (details?.async || details?.results?.length !== 1) return;
   const result = details.results[0];
   if (result?.exitCode !== 0 || result.aborted || result.error || result.truncated || !result.id ||
       typeof result.output !== "string" || typeof result.task !== "string") return;
   return result;
+}
+
+// Bind evidence before dropping the assignment, which can itself contain earlier reports.
+export function verifiedReport(job: Job, result: { isError?: boolean; details?: TaskToolDetails }): Report | undefined {
+  const worker = !result.isError && job.spawned ? singleResult(result.details) : undefined;
+  if (!worker || worker.agent !== `factory-${job.role}` || (worker.assignment ?? worker.task) !== job.task ||
+      (job.workerId && worker.id !== job.workerId)) return;
+  const { agent, id, output, resolvedModel } = worker;
+  return { callId: job.callId, agent, id, output, resolvedModel };
+}
+
+function isReport(data: unknown): data is Report {
+  return !!data && typeof data === "object" && "agent" in data && isFactoryAgent(data.agent) &&
+    "id" in data && typeof data.id === "string" && "callId" in data && typeof data.callId === "string" &&
+    "output" in data && typeof data.output === "string" &&
+    (!("resolvedModel" in data) || data.resolvedModel === undefined || typeof data.resolvedModel === "string");
+}
+
+export function workerResult(entry?: SessionEntry) {
+  if (entry?.type === "custom" && entry.customType === reportEntryType && isReport(entry.data)) return entry.data;
+  // Older sessions stored the evidence in Main's native tool messages.
+  if (entry?.type === "message" && entry.message.role === "toolResult" && entry.message.toolName === "task" && !entry.message.isError) {
+    return singleResult(entry.message.details as TaskToolDetails | undefined);
+  }
 }
