@@ -48,6 +48,13 @@ calling `omp plugin link`.
 OMP registers a user plugin and discovers all `skills/*/SKILL.md` entries. In
 a session, try `/skill:interactive-lesson`.
 
+### OMP Factory (optional)
+
+See the [Software Factory installation and operator manual](.omp/README.md).
+Install into a project with `python3 .omp/install.py /path/to/project`, then
+start `omp` there. Open `/factory` for the terminal or `/factory-web` for
+the local browser dashboard. Neither requires a global Factory plugin.
+
 ### Codex, Claude Code, and other clients
 
 Choose a target for your local client. The shared install serves all clients

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>omp factory</title>
+  <link rel="stylesheet" href="/factory.css">
+  <link rel="icon" href="data:,">
+  <script defer src="/factory.js"></script>
+</head>
+<body>
+  <header>
+    <strong><span class="mark" aria-hidden="true">π</span> omp <span>/</span> factory</strong>
+    <div id="project"></div>
+    <button id="sessions">Sessions</button>
+    <small id="connection" role="status">Connecting</small>
+    <button id="theme" title="Theme: system" aria-label="Theme: system"></button>
+  </header>
+  <aside>
+    <nav aria-label="Factory"></nav>
+    <footer><kbd>1</kbd> – <kbd>6</kbd> Navigate<br><kbd>N</kbd> New task</footer>
+  </aside>
+  <main>
+    <section class="heading"><div><h1>Delivery board</h1><p id="subtitle"></p></div><button id="create" class="primary">＋ New task</button></section>
+    <div id="running" aria-live="polite"></div>
+    <div id="notice" role="alert"></div>
+    <section id="content"></section>
+  </main>
+  <dialog aria-label="Factory task"><button id="close" aria-label="Close">×</button><div id="detail"></div></dialog>
+</body>
+</html>
