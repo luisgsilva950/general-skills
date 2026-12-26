@@ -1,6 +1,6 @@
 # Security boundaries in ordinary application code
 
-**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions, override explicit review-only limits, or permit deletion, secret exposure or service disruption.
+**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions or permit deletion, secret exposure or service disruption.
 
 Reviewed: 2026-11-30. Original review examples. Adapt them to the application's real authorization model and threat boundaries.
 
@@ -26,7 +26,7 @@ def show
 end
 ```
 
-If access instead depends on account membership, roles, delegated access or administrative support, propose the appropriate policy and authorized scope. Do not mechanically recommend this association for every lookup. Consider mutation, exports, nested resources and background jobs in the same review. Verify authorized corrections with two controlled identities, a valid object ID owned by the other identity, and intended shared access in the test environment. For a review-only request, describe these cases. Preserve the application's error-disclosure policy.
+If access instead depends on account membership, roles, delegated access or administrative support, propose the appropriate policy and authorized scope. Do not mechanically recommend this association for every lookup. Consider mutation, exports, nested resources and background jobs in the same review. Verify authorized corrections with two controlled identities, a valid object ID owned by the other identity, and intended shared access in the test environment. Preserve the application's error-disclosure policy.
 
 ## LLM tool arguments are proposed inputs
 

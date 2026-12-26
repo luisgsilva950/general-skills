@@ -1,6 +1,6 @@
 # Worked transaction decisions
 
-Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission.
 
 Reviewed 2026-11-30. These are original design examples, not executed database tests. Adapt schema, authorization, syntax and transaction behavior to the project's versions. Examples deliberately expose assumptions instead of supplying a universal transaction wrapper.
 
@@ -64,7 +64,7 @@ end
 
 Choose one clear approach for the rule. The snippet assumes both models use the same transactional connection and that authorization and repeat-request handling have been addressed. It does not by itself make retrying a successful reservation safe. Add a stable reservation key and a unique constraint when repeated requests must represent one reservation.
 
-For a transfer involving two rows, use deterministic lock acquisition and complete business-rule checking before either change. A review-only request does not authorize transfers; verify an implementation with controlled data in the authorized test environment. If that adds needless complexity for the actual requirement, choose another representation. Lock ordering reduces one source of deadlocks; it is not a universal proof that deadlocks cannot occur. See [explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html).
+For a transfer involving two rows, use deterministic lock acquisition and complete business-rule checking before either change. Verify the implementation with controlled data in the authorized test environment. If that adds needless complexity for the actual requirement, choose another representation. Lock ordering reduces one source of deadlocks; it is not a universal proof that deadlocks cannot occur. See [explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html).
 
 ## Commit and publication are separate outcomes
 

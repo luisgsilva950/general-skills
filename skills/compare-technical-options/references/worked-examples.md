@@ -1,6 +1,6 @@
 # Worked technical decisions
 
-Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission.
 
 Reviewed 2026-11-30. Original comparison examples reflecting the preference for simple integrated stacks. They are conditional recommendations, not benchmarks or claims that one stack universally wins.
 
@@ -79,7 +79,7 @@ Do not turn "wait for evidence" into a rigid rule that every abstraction needs e
 
 ## Use an experiment that could change the answer
 
-Identify the most consequential unknown, inspect existing evidence, then choose the smallest check that could resolve it. Run it when safe and within the requested scope, or specify the missing evidence for a comparison-only request. These are possible experiment designs to adapt:
+Identify the most consequential unknown, inspect existing evidence, then choose the smallest check that could resolve it. Run it when safe and within the requested scope, or specify the missing evidence. These are possible experiment designs to adapt:
 
 - **Database choice:** exercise the query, concurrency property or deployment constraint that could rule out the simpler option.
 - **Queue choice:** inspect restart recovery and transaction publication behavior, not only enqueue throughput.

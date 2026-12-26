@@ -1,6 +1,6 @@
 # Docker investigation and application optimization
 
-**Authorized scope:** Start with existing configuration, status and telemetry. Inspect client, authentication helper and command effects before execution. Complete safe changes and bounded verification within the requested environment under `SKILL.md`; preserve explicit review-only limits and never delete resources, expose secrets or risk service disruption.
+**Authorized scope:** Start with existing configuration, status and telemetry. Inspect client, authentication helper and command effects before execution. Complete safe changes and bounded verification within the requested environment under `SKILL.md`. Never delete resources, expose secrets or risk service disruption.
 
 Reviewed: 2026-11-30. Original guidance based on primary sources. Check the installed Docker Engine, CLI, host kernel, cgroup version and application runtime before using version-sensitive fields. The commands below are diagnostic examples; they were not executed against a live daemon during authoring.
 

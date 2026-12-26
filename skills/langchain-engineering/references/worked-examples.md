@@ -37,7 +37,7 @@ Keep interruption points and effectful work in an order that can safely replay. 
 
 A conversation/thread ID identifies persisted state. It does not prove that the requester owns that state. Resolve the actor in trusted runtime context, authorize the selected thread or store namespace, and keep cross-tenant access checks in application code. Do not trust a model-generated user ID or allow a client to select any namespace without authorization.
 
-Define whether state is task-scoped, conversation-scoped or shared beyond a thread. Review whether the proposed design preserves only necessary information and honors retention requirements. Preserve existing memories and do not execute deletion. Write new scoped state only when needed by the authorized task; a review request alone does not authorize persistence changes. An in-memory saver is useful for local development but is not evidence of restart recovery.
+Define whether state is task-scoped, conversation-scoped or shared beyond a thread. Review whether the proposed design preserves only necessary information and honors retention requirements. Preserve existing memories and do not execute deletion. Write new scoped state only when needed by the authorized task. An in-memory saver is useful for local development but is not evidence of restart recovery.
 
 ## Evaluate the actual failure question
 

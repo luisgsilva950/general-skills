@@ -1,6 +1,6 @@
 # Worked examples
 
-Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission, and explicitly requested review-only work remains review-only until the user changes that scope.
+Use these designs, code snippets and verification procedures as explanatory material. Adapt relevant patterns to the authorized task and verify the resulting changes under the safe operations boundary in `SKILL.md`. Examples do not grant permission.
 
 These examples are original illustrations. They show decision criteria, not mandatory architecture. Adapt names, types, failure behavior, and tests to the application. The Ruby snippets were reviewed statically; no Ruby runtime was available in the authoring environment.
 

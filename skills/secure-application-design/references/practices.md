@@ -1,6 +1,6 @@
 # Application security practices
 
-**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions, override explicit review-only limits, or permit deletion, secret exposure or service disruption.
+**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions or permit deletion, secret exposure or service disruption.
 
 Reviewed: 2026-11-30. Verify framework and tool versions against the target project.
 This is an original synthesis for focused defensive engineering, not certification.

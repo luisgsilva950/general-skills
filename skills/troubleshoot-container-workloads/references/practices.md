@@ -1,6 +1,6 @@
 # Measurement principles and primary sources
 
-**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions, override explicit review-only limits, or permit deletion, secret exposure or service disruption.
+**Authorized scope:** Use existing evidence first, then complete the requested safe changes and relevant verification under the boundary in `SKILL.md`. These examples guide the work; they do not authorize actions or permit deletion, secret exposure or service disruption.
 
 Reviewed: 2026-11-30. This is original synthesis. Documentation linked through `current`, `latest` or a default branch is an entry point; select the version matching the actual workload before applying commands, fields or guarantees.
 
